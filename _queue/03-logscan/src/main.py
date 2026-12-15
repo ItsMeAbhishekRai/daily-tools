@@ -16,8 +16,12 @@ LINE = re.compile(
 )
 
 
-def scan(text: str, top: int = 10) -> dict:
-    """Count the interesting things in a log. Unparsed lines are counted, not raised."""
+def scan(text, top: int = 10) -> dict:
+    """Count the interesting things in a log. Unparsed lines are counted, not raised.
+
+    DT-20261215-043: ``text`` may be an iterable of lines, so a multi-gigabyte
+    access log is never held in memory.
+    """
     total = 0
     matched = 0
     ips = Counter()
@@ -27,7 +31,8 @@ def scan(text: str, top: int = 10) -> dict:
     errors = 0
     bytes_sent = 0
 
-    for line in text.splitlines():
+    lines = text.splitlines() if isinstance(text, str) else text
+    for line in lines:
         line = line.strip()
         if not line:
             continue
@@ -102,15 +107,14 @@ def main(argv=None) -> int:
 
     if args.logfile:
         try:
-            with open(args.logfile, "r", encoding="utf-8", errors="replace") as handle:
-                text = handle.read()
+            handle = open(args.logfile, "r", encoding="utf-8", errors="replace")
         except OSError as exc:
             print("logscan: {0}".format(exc), file=sys.stderr)
             return 2
+        with handle:
+            report = scan(handle, args.top)
     else:
-        text = sys.stdin.read()
-
-    report = scan(text, args.top)
+        report = scan(sys.stdin, args.top)
     if report["parsed"] == 0:
         print("logscan: no access-log lines found", file=sys.stderr)
         return 2

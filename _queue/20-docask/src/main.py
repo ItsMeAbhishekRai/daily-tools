@@ -52,10 +52,18 @@ def chunk_text(text: str, max_chars: int = 900):
     return chunks
 
 
-def load_docs(folder: str):
-    """Every readable chunk in a folder, with its source file."""
+def load_docs(folder: str, errors=None):
+    """Every readable chunk in a folder, with its source file.
+
+    DT-20261215-044: walk errors are collected instead of swallowed.
+    """
+
+    def onerror(err):
+        if errors is not None:
+            errors.append(err)
+
     docs = []
-    for root, _dirs, files in os.walk(folder, onerror=lambda err: None):
+    for root, _dirs, files in os.walk(folder, onerror=onerror):
         for name in sorted(files):
             if not name.lower().endswith(SUFFIXES):
                 continue
