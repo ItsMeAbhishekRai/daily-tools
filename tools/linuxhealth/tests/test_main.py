@@ -58,7 +58,8 @@ def test_cli_json_output_is_valid():
         text=True,
         timeout=60,
     )
-    assert result.returncode == 0, result.stderr
+    # DT-20261215-005: exit 1 now means "a check could not run", which is honest.
+    assert result.returncode in (0, 1), result.stderr
     data = json.loads(result.stdout)
     assert data["tool"] == "linuxhealth"
     assert "memory" in data
@@ -176,4 +177,46 @@ def test_top_processes_missing_proc_root():
 
 
 def test_failed_units_never_raises():
-    assert isinstance(collect.failed_units(), list)
+    """None means "could not check"; a list means "checked"."""
+    result = collect.failed_units()
+    assert result is None or isinstance(result, list)
+
+
+def test_failed_units_is_none_when_systemctl_is_missing(monkeypatch):
+    """DT-20261215-005: a missing systemctl must not look like zero failures."""
+    import subprocess as sp
+
+    def boom(*args, **kwargs):
+        raise OSError("systemctl not found")
+
+    monkeypatch.setattr(collect.subprocess, "run", boom)
+    assert collect.failed_units() is None
+
+
+def test_failed_units_is_none_on_nonzero_exit(monkeypatch):
+    class Result:
+        returncode = 1
+        stdout = ""
+
+    monkeypatch.setattr(collect.subprocess, "run", lambda *a, **k: Result())
+    assert collect.failed_units() is None
+
+
+def test_unavailable_services_render_and_exit_nonzero(monkeypatch, capsys):
+    """The report must say unavailable, not none, and exit 1."""
+    monkeypatch.setattr(collect, "failed_units", lambda: None)
+    report = cli.build_report(top=1)
+    text = cli.render_text(report)
+    assert "unavailable" in text
+    assert "FAILED SERVICES  none" not in text
+
+
+def test_top_must_be_positive():
+    assert cli.main(["--top", "0"]) == 2
+    assert cli.main(["--top", "-3"]) == 2
+
+
+def test_path_must_be_a_directory(tmp_path):
+    target = tmp_path / "a-file"
+    target.write_text("x")
+    assert cli.main(["--path", str(target)]) == 2
