@@ -1,10 +1,15 @@
-"""jsonfmt - format, minify and validate JSON, with the line and column when it breaks."""
+"""Compatibility shim.
+
+The real module is ``jsonfmt_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
+"""
 from __future__ import annotations
 
-import argparse
-import json
 import sys
 
+from jsonfmt_main import *  # noqa: F401,F403
+from jsonfmt_main import main  # noqa: F401
 
 def parse(text: str):
     """Parse JSON and raise ValueError with a readable location on failure."""

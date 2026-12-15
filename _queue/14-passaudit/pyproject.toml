@@ -17,11 +17,11 @@ dependencies = []
 dev = ["pytest>=7"]
 
 [project.scripts]
-passaudit = "main:main"
+passaudit = "passaudit_main:main"
 
 [project.urls]
 Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/14-passaudit"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
-py-modules = ["main"]
+py-modules = ["passaudit_main"]

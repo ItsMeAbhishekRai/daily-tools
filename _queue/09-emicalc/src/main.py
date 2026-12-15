@@ -1,10 +1,17 @@
-"""emicalc - loan EMI, total interest, and a year by year summary."""
+"""Compatibility shim.
+
+The real module is ``emicalc_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
+"""
 from __future__ import annotations
 
 import argparse
 import math
 import sys
 
+from emicalc_main import *  # noqa: F401,F403
+from emicalc_main import main  # noqa: F401
 
 def emi(principal: float, annual_rate: float, months: int) -> float:
     """The equated monthly instalment. Handles a zero interest loan."""

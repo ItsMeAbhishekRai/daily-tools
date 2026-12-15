@@ -17,11 +17,11 @@ dependencies = []
 dev = ["pytest>=7"]
 
 [project.scripts]
-aitext = "main:main"
+aitext = "aitext_main:main"
 
 [project.urls]
 Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/19-aitext"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
-py-modules = ["main"]
+py-modules = ["aitext_main"]

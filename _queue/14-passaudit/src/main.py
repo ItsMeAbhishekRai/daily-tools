@@ -1,18 +1,15 @@
-"""passaudit - how strong is this password, and why."""
+"""Compatibility shim.
+
+The real module is ``passaudit_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
+"""
 from __future__ import annotations
 
-import argparse
-import math
-import re
 import sys
 
-COMMON = {
-    "password", "123456", "12345678", "qwerty", "abc123", "letmein", "welcome",
-    "monkey", "dragon", "iloveyou", "admin", "login", "passw0rd", "sunshine",
-    "princess", "football", "charlie", "aa123456", "qwerty123", "1q2w3e4r",
-    "password1", "password123", "hunter2", "trustno1", "master", "shadow",
-}
-SEQUENCES = ("0123456789", "abcdefghijklmnopqrstuvwxyz", "qwertyuiop", "asdfghjkl", "zxcvbnm")
+from passaudit_main import *  # noqa: F401,F403
+from passaudit_main import main  # noqa: F401
 
 
 def charset_size(password: str) -> int:

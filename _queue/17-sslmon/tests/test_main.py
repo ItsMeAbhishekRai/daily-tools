@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-import main as cli
+import sslmon_main as cli
 import sslhelper
 
 CERT = {

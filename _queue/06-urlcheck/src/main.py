@@ -1,17 +1,15 @@
-"""urlcheck - check a list of URLs, with a useful exit code.
+"""Compatibility shim.
 
-Useful in a cron job or a CI step: give it the URLs you care about, get a table
-back, and get a non-zero exit when something is down.
+The real module is ``urlcheck_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
 """
 from __future__ import annotations
 
-import argparse
 import sys
-import time
-import urllib.error
-import urllib.request
 
-USER_AGENT = "urlcheck/0.1 (+https://github.com/ItsMeAbhishekRai/daily-tools)"
+from urlcheck_main import *  # noqa: F401,F403
+from urlcheck_main import main  # noqa: F401
 
 
 def check(url: str, timeout: float = 10.0, opener=None):

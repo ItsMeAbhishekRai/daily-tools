@@ -1,6 +1,6 @@
 import json
 
-import main as cli
+import renamer_main as cli
 
 
 def _touch(folder, *names):

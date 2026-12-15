@@ -1,13 +1,15 @@
-"""dupfind - find duplicate files by size and hash, without trusting the name."""
+"""Compatibility shim.
+
+The real module is ``dupfind_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
+"""
 from __future__ import annotations
 
-import argparse
-import hashlib
-import os
 import sys
-from collections import defaultdict
 
-CHUNK = 1 << 20
+from dupfind_main import *  # noqa: F401,F403
+from dupfind_main import main  # noqa: F401
 
 
 def sha256_of(path: str, chunk: int = CHUNK) -> str:

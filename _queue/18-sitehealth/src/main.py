@@ -1,16 +1,15 @@
-"""sitehealth - one command that answers: is this site healthy right now?"""
+"""Compatibility shim.
+
+The real module is ``sitehealth_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
+"""
 from __future__ import annotations
 
-import argparse
-import ssl
 import sys
-import time
-import urllib.error
-import urllib.request
-from datetime import datetime, timezone
-from urllib.parse import urlparse
 
-import sslhelper
+from sitehealth_main import *  # noqa: F401,F403
+from sitehealth_main import main  # noqa: F401
 
 USER_AGENT = "sitehealth/0.1 (+https://github.com/ItsMeAbhishekRai/daily-tools)"
 

@@ -1,32 +1,15 @@
-"""docask - ask questions about your own text files, offline.
+"""Compatibility shim.
 
-The default mode is plain retrieval: it scores every paragraph in a folder against
-your question and shows the best passages. No model, no network, no API key.
-
-Add `--model` and the best passages are sent to a local Ollama model to be written
-up as an answer. Retrieval still happens locally either way.
+The real module is ``docask_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
 """
 from __future__ import annotations
 
-import argparse
-import json
-import math
-import os
-import re
 import sys
-import urllib.error
-import urllib.request
-from collections import Counter
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
-DEFAULT_MODEL = "llama3.2"
-SUFFIXES = (".md", ".txt", ".rst", ".py", ".json", ".yml", ".yaml")
-STOPWORDS = {
-    "the", "and", "for", "are", "but", "not", "you", "all", "any", "can", "how",
-    "what", "why", "when", "where", "with", "this", "that", "from", "have", "has",
-    "does", "did", "was", "were", "will", "would", "should", "could", "into",
-    "about", "there", "their", "them", "then", "than", "out", "its", "our", "your",
-}
+from docask_main import *  # noqa: F401,F403
+from docask_main import main  # noqa: F401
 
 
 def tokenize(text: str):

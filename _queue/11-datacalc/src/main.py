@@ -1,20 +1,17 @@
-"""datacalc - how far does your daily data allowance actually go?"""
+"""Compatibility shim.
+
+The real module is ``datacalc_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
+"""
 from __future__ import annotations
 
 import argparse
 import math
 import sys
 
-# megabytes per hour, from published operator figures
-ACTIVITIES = {
-    "sd": ("SD video", 700.0),
-    "hd": ("HD video", 1500.0),
-    "video4k": ("4K video", 7000.0),
-    "call": ("Video call", 180.0),
-    "music": ("Music streaming", 60.0),
-    "browse": ("Web browsing", 200.0),
-    "game": ("Online gaming", 300.0),
-}
+from datacalc_main import *  # noqa: F401,F403
+from datacalc_main import main  # noqa: F401
 
 
 def daily_allowance(plan_gb: float, days: int) -> float:

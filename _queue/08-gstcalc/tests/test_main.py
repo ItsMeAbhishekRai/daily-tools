@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-import main as cli
+import gstcalc_main as cli
 
 
 def test_add_gst_at_18_percent():

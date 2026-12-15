@@ -1,6 +1,6 @@
 import pytest
 
-import main as cli
+import datacalc_main as cli
 
 
 def test_daily_allowance_splits_the_plan():

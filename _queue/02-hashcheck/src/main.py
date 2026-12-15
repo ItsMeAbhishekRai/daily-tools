@@ -1,17 +1,15 @@
-"""hashcheck - create and verify sha256 checksum manifests.
+"""Compatibility shim.
 
-The manifest format is the one ``sha256sum`` writes:
-
-    9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08  file.txt
+The real module is ``hashcheck_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
 """
 from __future__ import annotations
 
-import argparse
-import hashlib
-import os
 import sys
 
-CHUNK = 1 << 20
+from hashcheck_main import *  # noqa: F401,F403
+from hashcheck_main import main  # noqa: F401
 
 
 def sha256_of(path: str, chunk: int = CHUNK) -> str:

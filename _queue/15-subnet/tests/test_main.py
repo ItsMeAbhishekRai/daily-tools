@@ -1,6 +1,6 @@
 import pytest
 
-import main as cli
+import subnet_main as cli
 
 
 def test_slash_24_basics():

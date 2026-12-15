@@ -1,13 +1,15 @@
-"""Command line entry point for linuxhealth."""
+"""Compatibility shim.
+
+The real module is ``linuxhealth_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
+"""
 from __future__ import annotations
 
-import argparse
-import json
-import os
-import platform
 import sys
 
-import collect
+from linuxhealth_main import *  # noqa: F401,F403
+from linuxhealth_main import main  # noqa: F401
 
 __version__ = "0.1.0"
 

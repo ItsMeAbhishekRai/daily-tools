@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-import main as cli
+import jsonfmt_main as cli
 
 
 def test_parse_returns_the_data():

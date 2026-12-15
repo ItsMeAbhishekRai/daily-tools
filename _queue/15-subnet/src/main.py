@@ -1,4 +1,9 @@
-"""subnet - IPv4 and IPv6 subnet calculator."""
+"""Compatibility shim.
+
+The real module is ``subnet_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
+"""
 from __future__ import annotations
 
 import argparse
@@ -6,6 +11,8 @@ import ipaddress
 import itertools
 import sys
 
+from subnet_main import *  # noqa: F401,F403
+from subnet_main import main  # noqa: F401
 
 def describe(network) -> dict:
     """Everything worth knowing about one network."""

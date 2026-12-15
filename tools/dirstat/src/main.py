@@ -1,10 +1,15 @@
-"""dirstat - find out what is eating your disk."""
+"""Compatibility shim.
+
+The real module is ``dirstat_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
+"""
 from __future__ import annotations
 
-import argparse
-import os
 import sys
 
+from dirstat_main import *  # noqa: F401,F403
+from dirstat_main import main  # noqa: F401
 
 def human(num: float) -> str:
     """Format a byte count the way du -h does."""

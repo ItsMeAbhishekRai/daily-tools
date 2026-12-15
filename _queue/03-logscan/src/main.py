@@ -1,19 +1,15 @@
-"""logscan - what is actually in this access log?
+"""Compatibility shim.
 
-Understands the common log format and the combined log format, which is what
-nginx and Apache write by default.
+The real module is ``logscan_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
 """
 from __future__ import annotations
 
-import argparse
-import re
 import sys
-from collections import Counter
 
-LINE = re.compile(
-    r'^(?P<ip>\S+) \S+ \S+ \[(?P<time>[^\]]+)\] "(?P<method>\S+) (?P<path>\S+)[^"]*" '
-    r"(?P<status>\d{3}) (?P<size>\S+)"
-)
+from logscan_main import *  # noqa: F401,F403
+from logscan_main import main  # noqa: F401
 
 
 def scan(text, top: int = 10) -> dict:

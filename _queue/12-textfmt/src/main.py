@@ -1,9 +1,15 @@
-"""textfmt - clean up pasted text: trim, dedupe, sort, collapse blanks, wrap, case."""
+"""Compatibility shim.
+
+The real module is ``textfmt_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
+"""
 from __future__ import annotations
 
-import argparse
 import sys
 
+from textfmt_main import *  # noqa: F401,F403
+from textfmt_main import main  # noqa: F401
 
 MAX_INPUT_CHARS = 64_000_000
 

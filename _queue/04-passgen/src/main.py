@@ -1,22 +1,15 @@
-"""passgen - strong passwords and passphrases.
+"""Compatibility shim.
 
-Uses ``secrets``, not ``random``: ``random`` is a Mersenne Twister and its output
-is predictable once you see enough of it, which is exactly what a password must
-not be.
+The real module is ``passgen_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
 """
 from __future__ import annotations
 
-import argparse
-import math
-import secrets
-import string
 import sys
 
-AMBIGUOUS = "Il1O0o"
-LOWER = string.ascii_lowercase
-UPPER = string.ascii_uppercase
-DIGITS = string.digits
-SYMBOLS = "!@#$%^&*()-_=+[]{};:,.?/"
+from passgen_main import *  # noqa: F401,F403
+from passgen_main import main  # noqa: F401
 
 WORDS = (
     "amber anchor apple arrow autumn badger bamboo basil beacon birch bishop "

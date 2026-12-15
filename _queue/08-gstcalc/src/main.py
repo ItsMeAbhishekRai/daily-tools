@@ -1,12 +1,17 @@
-"""gstcalc - add or remove GST, split into CGST and SGST."""
+"""Compatibility shim.
+
+The real module is ``gstcalc_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
+"""
 from __future__ import annotations
 
 import argparse
 import math
 import sys
-from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
 
-PAISE = Decimal("0.01")
+from gstcalc_main import *  # noqa: F401,F403
+from gstcalc_main import main  # noqa: F401
 
 
 def money(value) -> Decimal:

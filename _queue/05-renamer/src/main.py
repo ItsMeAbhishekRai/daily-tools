@@ -1,15 +1,15 @@
-"""renamer - bulk rename files with a pattern, safely.
+"""Compatibility shim.
 
-Dry-run is the default. Nothing on disk changes until you pass --apply, and even
-then a rename that would overwrite an existing file is refused.
+The real module is ``renamer_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
 """
 from __future__ import annotations
 
-import argparse
-import json
-import os
 import sys
 
+from renamer_main import *  # noqa: F401,F403
+from renamer_main import main  # noqa: F401
 
 def new_name(pattern: str, index: int, stem: str, ext: str) -> str:
     """Format the pattern. Supported fields: {n}, {stem}, {ext}, {name}."""

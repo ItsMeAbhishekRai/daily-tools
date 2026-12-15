@@ -1,22 +1,15 @@
-"""aitext - summarise, rewrite or explain text with a model that runs on your machine.
+"""Compatibility shim.
 
-The default provider is a local Ollama server, so nothing leaves the machine and no
-API key is needed. If you already have an OpenAI-compatible endpoint, point the tool
-at it with environment variables. Without either, --dry-run still shows the exact
-prompt that would be sent.
+The real module is ``aitext_main``, which is what gets installed and what gives
+this tool a unique import name (DT-20261215-054). ``python src/main.py`` and
+``python -m main`` keep working exactly as before.
 """
 from __future__ import annotations
 
-import argparse
-import json
-import os
 import sys
-import urllib.error
-import urllib.request
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
-DEFAULT_MODEL = "llama3.2"
-MAX_INPUT = 12000
+from aitext_main import *  # noqa: F401,F403
+from aitext_main import main  # noqa: F401
 
 TASKS = {
     "summarize": "Summarise the text below in {bullets} short bullet points. Keep every name, number and date exact. Do not invent anything.\n\nTEXT:\n{text}",

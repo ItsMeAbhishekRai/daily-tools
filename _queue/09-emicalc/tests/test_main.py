@@ -1,6 +1,6 @@
 import pytest
 
-import main as cli
+import emicalc_main as cli
 
 
 def test_emi_is_in_the_expected_range():
