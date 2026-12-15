@@ -132,6 +132,9 @@ def render_text(report: dict) -> str:
             )
 
     lines.append("")
+    if report["failed_units"] is None:
+        lines.append("FAILED SERVICES  unavailable (systemctl could not be run here)")
+        return "\n".join(lines)
     if report["failed_units"]:
         lines.append("FAILED SERVICES ({0})".format(len(report["failed_units"])))
         for unit in report["failed_units"]:
@@ -157,6 +160,13 @@ def main(argv=None) -> int:
     parser.add_argument("--version", action="version", version="%(prog)s " + __version__)
     args = parser.parse_args(argv)
 
+    if args.top < 1:
+        print("linuxhealth: --top must be at least 1", file=sys.stderr)
+        return 2
+    if not os.path.isdir(args.path):
+        print("linuxhealth: {0} is not a folder".format(args.path), file=sys.stderr)
+        return 2
+
     try:
         report = build_report(top=args.top, disk_path=args.path)
     except FileNotFoundError as exc:
@@ -175,7 +185,8 @@ def main(argv=None) -> int:
         print(json.dumps(report, indent=2))
     else:
         print(render_text(report))
-    return 0
+    # DT-20261215-005: a check that could not run is not a healthy result.
+    return 1 if report["failed_units"] is None else 0
 
 
 if __name__ == "__main__":  # pragma: no cover

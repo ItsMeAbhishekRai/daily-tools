@@ -30,11 +30,20 @@ def charset_size(password: str) -> int:
 
 
 def entropy(password: str) -> float:
-    """Bits of entropy if the password were fully random over its character set."""
+    """Bits of entropy if the password were fully random over its character set.
+
+    DT-20261215-036: repetition and sequences are not random draws, so the figure
+    is capped by the number of distinct characters actually used. Twelve copies of
+    "a" used to score 56.4 bits and "fair".
+    """
     size = charset_size(password)
     if size <= 1 or not password:
         return 0.0
-    return round(len(password) * math.log(size, 2), 1)
+    bits = len(password) * math.log(size, 2)
+    if has_repeat(password) or has_sequence(password):
+        # A run of repeats or a keyboard/alphabet sequence is not a random draw.
+        bits = min(bits, len(set(password)) * math.log(size, 2), 30.0)
+    return round(bits, 1)
 
 
 def has_sequence(password: str) -> bool:
@@ -88,6 +97,9 @@ def audit(password: str) -> dict:
         score = 4
     if password.lower() in COMMON:
         score = 0
+    elif has_repeat(password) or has_sequence(password):
+        # DT-20261215-036: a repeated or sequential pattern is not "fair".
+        score = min(score, 1)
     elif issues:
         score = min(score, 2)
     if len(password) < 8:
@@ -98,6 +110,7 @@ def audit(password: str) -> dict:
         "score": score,
         "verdict": labels[score],
         "entropy_bits": bits,
+        "entropy_is_upper_bound": True,
         "length": len(password),
         "charset": charset_size(password),
         "issues": issues,
@@ -109,7 +122,8 @@ def render(result: dict) -> str:
     bar = "#" * result["score"] + "-" * (4 - result["score"])
     lines = [
         "verdict   {0}  [{1}]".format(result["verdict"], bar),
-        "entropy   {0} bits over {1} characters".format(result["entropy_bits"], result["length"]),
+        "entropy   {0} bits over {1} characters (upper bound)".format(
+            result["entropy_bits"], result["length"]),
         "charset   {0} possible characters".format(result["charset"]),
     ]
     if result["issues"]:
@@ -130,13 +144,39 @@ def main(argv=None) -> int:
         prog="passaudit",
         description="Score a password and explain every point it lost. Runs offline.",
     )
-    parser.add_argument("password", nargs="?", help="the password to check")
-    parser.add_argument("--stdin", action="store_true", help="read the password from stdin")
+    parser.add_argument(
+        "password", nargs="?",
+        help="the password to check. Visible in the process list and shell history; "
+             "requires --allow-argv. Prefer --stdin.")
+    parser.add_argument(
+        "--stdin", action="store_true",
+        help="read the password from stdin (recommended, and the default when no "
+             "argument is given)")
+    parser.add_argument(
+        "--allow-argv", action="store_true",
+        help="accept the password as a command-line argument (not recommended: it "
+             "is readable by other users and kept in your shell history)")
     parser.add_argument("--json", action="store_true", help="print JSON")
     parser.add_argument("--version", action="version", version="passaudit 0.1.0")
     args = parser.parse_args(argv)
 
-    password = sys.stdin.readline().rstrip("\n") if args.stdin else args.password
+    # DT-20261215-037: the password is never echoed and never logged.
+    if args.password is not None and not args.stdin:
+        if not args.allow_argv:
+            print(
+                "passaudit: a password on the command line is visible to other users "
+                "(/proc/<pid>/cmdline) and stays in your shell history.\n"
+                "  Use --stdin, or pass --allow-argv if you accept that.",
+                file=sys.stderr)
+            return 2
+        print("passaudit: warning: this password is visible in the process list",
+              file=sys.stderr)
+        password = args.password
+    else:
+        try:
+            password = sys.stdin.readline().rstrip("\n")
+        except (OSError, ValueError):
+            password = ""
     if not password:
         print("passaudit: give a password, or use --stdin", file=sys.stderr)
         return 2

@@ -30,11 +30,17 @@ def check(url: str, timeout: float = 10.0, opener=None):
         reason = getattr(exc, "reason", exc)
         return (False, None, round(time.time() - started, 3), str(reason))
 
-    status = getattr(response, "status", None) or getattr(response, "code", 0)
+    # DT-20261215-035: both attributes can exist and be None (file:// and data:
+    # responses), which used to reach int(None) and crash the whole run.
+    status = getattr(response, "status", None)
+    if status is None:
+        status = getattr(response, "code", None)
     try:
         response.close()
     except Exception:  # pragma: no cover - closing must never break a check
         pass
+    if status is None:
+        return (False, None, round(time.time() - started, 3), "no status in the response")
     return (200 <= int(status) < 400, int(status), round(time.time() - started, 3), None)
 
 

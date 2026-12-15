@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import ipaddress
+import itertools
 import sys
 
 
@@ -23,9 +24,10 @@ def describe(network) -> dict:
         "is_global": net.is_global,
     }
     if net.version == 4 and net.num_addresses > 2:
-        hosts = list(net.hosts())
-        data["first_host"] = str(hosts[0])
-        data["last_host"] = str(hosts[-1])
+        # DT-20261215-025: list(net.hosts()) materialised every address, so a
+        # /8 or 0.0.0.0/0 died with MemoryError. Compute the range instead.
+        data["first_host"] = str(net.network_address + 1)
+        data["last_host"] = str(net.broadcast_address - 1)
     else:
         data["first_host"] = str(net.network_address)
         data["last_host"] = str(net.broadcast_address) if net.version == 4 else str(net[-1])
@@ -42,7 +44,8 @@ def split(network, count: int) -> list:
     new_prefix = net.prefixlen + (count - 1).bit_length()
     if new_prefix > net.max_prefixlen:
         raise ValueError("not enough address space for {0} subnets".format(count))
-    return [str(subnet) for subnet in net.subnets(new_prefix=new_prefix)][:count]
+    # DT-20261215-026: build only as many subnets as were asked for.
+    return [str(subnet) for subnet in itertools.islice(net.subnets(new_prefix=new_prefix), count)]
 
 
 def render(data: dict) -> str:

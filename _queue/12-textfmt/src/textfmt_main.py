@@ -5,6 +5,9 @@ import argparse
 import sys
 
 
+MAX_INPUT_CHARS = 64_000_000
+
+
 def normalise(text: str) -> str:
     """One newline style, no carriage returns, no trailing newline."""
     return text.replace("\r\n", "\n").replace("\r", "\n").rstrip("\n")
@@ -84,6 +87,14 @@ def main(argv=None) -> int:
             return 2
     else:
         text = sys.stdin.read()
+
+    # DT-20261215-043: dedupe and sort need the whole input, so this tool cannot
+    # stream. It now refuses an input it cannot hold instead of dying halfway.
+    if len(text) > MAX_INPUT_CHARS:
+        print("textfmt: input is {0:.0f} MB; this tool holds the text in memory and "
+              "refuses anything over {1:.0f} MB".format(
+                  len(text) / 1e6, MAX_INPUT_CHARS / 1e6), file=sys.stderr)
+        return 2
 
     if args.wrap is not None and args.wrap < 10:
         print("textfmt: --wrap needs at least 10 columns", file=sys.stderr)

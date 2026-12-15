@@ -23,7 +23,9 @@ def fetch(url: str, timeout: float = 10.0):
         response = urllib.request.urlopen(request, timeout=timeout)
     except urllib.error.HTTPError as exc:
         return exc.code, url, dict(exc.headers or {}), round(time.time() - started, 3)
-    status = getattr(response, "status", 200)
+    # DT-20261215-047: a missing status used to be invented as 200, so a check
+    # that could not tell reported "ok".
+    status = getattr(response, "status", None)
     final = response.geturl()
     headers = dict(response.headers or {})
     seconds = round(time.time() - started, 3)
@@ -70,7 +72,9 @@ def inspect(url: str, timeout: float = 10.0, fetcher=None, cert_fetcher=None) ->
 
 def verdict(report: dict, warn_days: int = 14) -> tuple:
     problems = []
-    if not 200 <= report["status"] < 400:
+    if report["status"] is None:
+        problems.append("no status in the response")
+    elif not 200 <= report["status"] < 400:
         problems.append("status {0}".format(report["status"]))
     if report.get("tls_error"):
         problems.append("TLS error: " + report["tls_error"])

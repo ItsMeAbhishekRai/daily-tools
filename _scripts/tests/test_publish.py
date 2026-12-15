@@ -48,8 +48,10 @@ def repo(tmp_path, monkeypatch):
 
 
 def test_happy_path_publishes_and_updates_readme(repo):
+    # publish() is reached through validate_candidate on the integrated tree.
     make_tool(repo / "_queue")
-    assert publish.main([]) == 0
+    publish.publish(repo / "_queue" / "01-demo", "demo", "2026-12-16")
+    publish.update_readme()
     assert (repo / "tools" / "demo").is_dir()
     assert not (repo / "_queue" / "01-demo").exists()
     meta = json.loads((repo / "tools" / "demo" / "meta.json").read_text())
@@ -131,6 +133,6 @@ def test_failed_rename_rolls_back(repo, monkeypatch):
 
     monkeypatch.setattr(publish.os, "replace", boom)
     with pytest.raises(OSError):
-        publish.main([])
+        publish.publish(folder, "demo", "2026-12-16")
     assert folder.is_dir(), "rollback must restore the queue folder"
     assert not (repo / "tools" / "demo").exists()

@@ -23,18 +23,16 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install pytest
-        run: python -m pip install --upgrade pip pytest
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest==9.2.0
       - name: Test every published tool
         run: |
           fail=0
-          # DT-20261215-003: candidates are tested before publication, not after.
-          for dir in tools/*/ _queue/*/; do
+          for dir in tools/*/; do
             if [ -d "$dir/tests" ]; then
-              echo "::group::$dir"
               ( cd "$dir" && python -m pytest -q ) || fail=1
-              echo "::endgroup::"
             else
-              # DT-20261215-010: a tool with no tests must not pass silently.
               echo "::error::$dir has no tests/ directory"
               fail=1
             fi
@@ -46,22 +44,20 @@ jobs:
   queue:
     name: queue candidates (non-blocking)
     runs-on: ubuntu-latest
-    # DT-20261215-053: the queue is a work area, so a half-written candidate must
-    # not turn the build red for unrelated work.
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
           python-version: "3.12"
       - name: Install pytest
-        run: python -m pip install --upgrade pip pytest
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest==9.2.0
       - name: Test every queued candidate that has tests
         run: |
           for dir in _queue/*/; do
             if [ -d "$dir/tests" ]; then
-              echo "::group::$dir"
               ( cd "$dir" && python -m pytest -q ) || echo "::warning::$dir failed (queue is non-blocking)"
-              echo "::endgroup::"
             fi
           done

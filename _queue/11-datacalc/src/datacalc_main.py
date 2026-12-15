@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 
 # megabytes per hour, from published operator figures
@@ -20,6 +21,8 @@ def daily_allowance(plan_gb: float, days: int) -> float:
     """Megabytes per day from a monthly plan."""
     if days <= 0:
         raise ValueError("days must be at least 1")
+    if not math.isfinite(plan_gb):
+        raise ValueError("plan size must be a finite number")
     if plan_gb < 0:
         raise ValueError("plan size cannot be negative")
     return plan_gb * 1000.0 / days

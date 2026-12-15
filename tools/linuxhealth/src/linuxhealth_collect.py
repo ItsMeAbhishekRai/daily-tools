@@ -167,8 +167,12 @@ def top_processes(limit: int = 5, proc_root: str = "/proc") -> List[ProcInfo]:
     return found[:limit]
 
 
-def failed_units() -> List[str]:
-    """Names of failed systemd units, or an empty list when systemd is absent."""
+def failed_units():
+    """Names of failed systemd units, or None when the check could not run.
+
+    DT-20261215-005: an empty list means "no failed units" and must never be
+    returned for "systemctl is missing or refused to answer".
+    """
     try:
         result = subprocess.run(
             ["systemctl", "--failed", "--no-legend", "--plain"],
@@ -177,9 +181,9 @@ def failed_units() -> List[str]:
             timeout=5,
         )
     except (OSError, subprocess.SubprocessError):
-        return []
+        return None
     if result.returncode != 0:
-        return []
+        return None
 
     units = []
     for line in result.stdout.splitlines():
