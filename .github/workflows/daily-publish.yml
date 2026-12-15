@@ -11,6 +11,10 @@ name: publish (manual)
 # (DT-20261215-003, -052).
 on:
   workflow_dispatch:
+  # DT-20261215-012: the daily publish now has an in-repo schedule instead of
+  # resting on an agent outside this repository. 03:30 UTC is 09:00 IST.
+  schedule:
+    - cron: "30 3 * * *"
 
 permissions:
   contents: read
