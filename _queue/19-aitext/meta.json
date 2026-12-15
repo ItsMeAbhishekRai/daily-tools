@@ -6,7 +6,21 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "python src/main.py notes.txt --task summarize --dry-run"
+    [
+      "python",
+      "src/main.py",
+      "notes.txt",
+      "--task",
+      "summarize",
+      "--dry-run"
+    ]
   ],
-  "demo_setup": "printf 'Server migration notes\\n\\nThe old box ran Debian 11 and served 40k requests a day. We moved to Debian 12 on 3 December 2026, cut the p95 latency from 420ms to 180ms, and retired the nginx cache tier. Rollback window closed on 5 December.\\n' > notes.txt"
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "notes.txt",
+        "text": "Server migration notes\n\nThe old box ran Debian 11 and served 40k requests a day. We moved to Debian 12 on 3 December 2026, cut the p95 latency from 420ms to 180ms, and retired the nginx cache tier. Rollback window closed on 5 December.\n"
+      }
+    }
+  ]
 }

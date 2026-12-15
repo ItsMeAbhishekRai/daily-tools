@@ -6,6 +6,11 @@
   "language": "Python",
   "added": "2026-12-15",
   "demo": [
-    "python src/main.py --top 3"
+    [
+      "python",
+      "src/main.py",
+      "--top",
+      "3"
+    ]
   ]
 }

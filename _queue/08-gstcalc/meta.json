@@ -6,7 +6,23 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "python src/main.py 1000 --rate 18 --split",
-    "python src/main.py 1180 --rate 18 --mode remove --split"
+    [
+      "python",
+      "src/main.py",
+      "1000",
+      "--rate",
+      "18",
+      "--split"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "1180",
+      "--rate",
+      "18",
+      "--mode",
+      "remove",
+      "--split"
+    ]
   ]
 }

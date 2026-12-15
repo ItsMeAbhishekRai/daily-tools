@@ -6,8 +6,25 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "cat messy.txt",
-    "python src/main.py messy.txt --trim --dedupe --no-blank"
+    [
+      "cat",
+      "messy.txt"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "messy.txt",
+      "--trim",
+      "--dedupe",
+      "--no-blank"
+    ]
   ],
-  "demo_setup": "printf '  apple  \\nalpha\\n\\nalpha\\n   \\nbanana\\napple\\n\\n\\ncherry  \\n' > messy.txt"
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "messy.txt",
+        "text": "  apple  \nalpha\n\nalpha\n   \nbanana\napple\n\n\ncherry  \n"
+      }
+    }
+  ]
 }

@@ -6,8 +6,47 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "find dupes -type f | sort",
-    "python src/main.py dupes"
+    [
+      "find",
+      "dupes",
+      "-type",
+      "f"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "dupes"
+    ]
   ],
-  "demo_setup": "mkdir -p dupes/backup && printf 'quarterly report data\\n' > dupes/report.txt && printf 'quarterly report data\\n' > dupes/backup/report-copy.txt && printf 'holiday photo bytes\\n' > dupes/photo.jpg && printf 'unique notes\\n' > dupes/notes.txt"
+  "demo_fixture": [
+    {
+      "mkdir": [
+        "dupes/backup"
+      ]
+    },
+    {
+      "write": {
+        "path": "dupes/report.txt",
+        "text": "quarterly report data\n"
+      }
+    },
+    {
+      "write": {
+        "path": "dupes/backup/report-copy.txt",
+        "text": "quarterly report data\n"
+      }
+    },
+    {
+      "write": {
+        "path": "dupes/photo.jpg",
+        "text": "holiday photo bytes\n"
+      }
+    },
+    {
+      "write": {
+        "path": "dupes/notes.txt",
+        "text": "unique notes\n"
+      }
+    }
+  ]
 }

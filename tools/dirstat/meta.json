@@ -6,7 +6,51 @@
   "language": "Python",
   "added": "2026-12-15",
   "demo": [
-    "python src/main.py projects --top 5"
+    [
+      "python",
+      "src/main.py",
+      "projects",
+      "--top",
+      "5"
+    ]
   ],
-  "demo_setup": "mkdir -p projects/src projects/videos projects/photos && head -c 420000 /dev/urandom > projects/videos/clip.mp4 && head -c 180000 /dev/urandom > projects/photos/beach.jpg && head -c 90000 /dev/urandom > projects/src/app.py && head -c 12000 /dev/urandom > projects/notes.txt && head -c 3000 /dev/urandom > projects/readme.md"
+  "demo_fixture": [
+    {
+      "mkdir": [
+        "projects/src",
+        "projects/videos",
+        "projects/photos"
+      ]
+    },
+    {
+      "random": {
+        "path": "projects/videos/clip.mp4",
+        "bytes": 420000
+      }
+    },
+    {
+      "random": {
+        "path": "projects/photos/beach.jpg",
+        "bytes": 180000
+      }
+    },
+    {
+      "random": {
+        "path": "projects/src/app.py",
+        "bytes": 90000
+      }
+    },
+    {
+      "random": {
+        "path": "projects/notes.txt",
+        "bytes": 12000
+      }
+    },
+    {
+      "random": {
+        "path": "projects/readme.md",
+        "bytes": 3000
+      }
+    }
+  ]
 }
