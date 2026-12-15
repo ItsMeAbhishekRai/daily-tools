@@ -6,8 +6,30 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "wc -l access.log && head -3 access.log",
-    "python src/main.py access.log --top 3"
+    [
+      "wc",
+      "-l",
+      "access.log"
+    ],
+    [
+      "head",
+      "-3",
+      "access.log"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "access.log",
+      "--top",
+      "3"
+    ]
   ],
-  "demo_setup": "printf '%s\\n' '203.0.113.7 - - [15/Dec/2026:09:01:11 +0530] \"GET /index.html HTTP/1.1\" 200 512' '203.0.113.7 - - [15/Dec/2026:09:01:12 +0530] \"GET /style.css HTTP/1.1\" 200 128' '198.51.100.22 - - [15/Dec/2026:09:01:13 +0530] \"GET /admin HTTP/1.1\" 403 96' '198.51.100.22 - - [15/Dec/2026:09:01:14 +0530] \"POST /login HTTP/1.1\" 500 0' '203.0.113.7 - - [15/Dec/2026:09:01:15 +0530] \"GET /pricing HTTP/1.1\" 200 2048' '192.0.2.55 - - [15/Dec/2026:09:01:16 +0530] \"GET /index.html HTTP/1.1\" 200 512' > access.log"
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "access.log",
+        "text": "203.0.113.7 - - [15/Dec/2026:09:01:11 +0530] \"GET /index.html HTTP/1.1\" 200 512\n203.0.113.7 - - [15/Dec/2026:09:01:12 +0530] \"GET /style.css HTTP/1.1\" 200 128\n198.51.100.22 - - [15/Dec/2026:09:01:13 +0530] \"GET /admin HTTP/1.1\" 403 96\n198.51.100.22 - - [15/Dec/2026:09:01:14 +0530] \"POST /login HTTP/1.1\" 500 0\n203.0.113.7 - - [15/Dec/2026:09:01:15 +0530] \"GET /pricing HTTP/1.1\" 200 2048\n192.0.2.55 - - [15/Dec/2026:09:01:16 +0530] \"GET /index.html HTTP/1.1\" 200 512\n"
+      }
+    }
+  ]
 }

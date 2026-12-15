@@ -6,9 +6,35 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "cat messy.json",
-    "python src/main.py messy.json --indent 2",
-    "python src/main.py broken.json"
+    [
+      "cat",
+      "messy.json"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "messy.json",
+      "--indent",
+      "2"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "broken.json"
+    ]
   ],
-  "demo_setup": "printf '{\"name\":\"demo\",\"tags\":[\"b\",\"a\"],\"nested\":{\"ok\":true,\"count\":3}}' > messy.json && printf '{\\n  \"name\": \"demo\",\\n  \"tags\": [\"a\",]\\n}\\n' > broken.json"
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "messy.json",
+        "text": "{\"name\":\"demo\",\"tags\":[\"b\",\"a\"],\"nested\":{\"ok\":true,\"count\":3}}"
+      }
+    },
+    {
+      "write": {
+        "path": "broken.json",
+        "text": "{\n  \"name\": \"demo\",\n  \"tags\": [\"a\",]\n}\n"
+      }
+    }
+  ]
 }

@@ -6,10 +6,38 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "printf 'release build\\n' > app.bin && sha256sum app.bin",
-    "python src/main.py --create app.bin > SHA256SUMS && cat SHA256SUMS",
-    "printf 'tampered\\n' >> app.bin && echo 'file changed on disk'",
-    "python src/main.py -f SHA256SUMS"
+    [
+      "sha256sum",
+      "app.bin"
+    ],
+    [
+      "cat",
+      "SHA256SUMS"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "-f",
+      "SHA256SUMS"
+    ]
   ],
-  "demo_setup": "true"
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "app.bin",
+        "text": "release build\n"
+      }
+    },
+    {
+      "run": {
+        "argv": [
+          "python",
+          "src/main.py",
+          "--create",
+          "app.bin"
+        ],
+        "stdout_to": "SHA256SUMS"
+      }
+    }
+  ]
 }

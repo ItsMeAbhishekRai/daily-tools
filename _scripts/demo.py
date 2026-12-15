@@ -15,7 +15,7 @@ A tool's meta.json supplies the demo:
     "demo_setup": "mkdir -p photos && ...",     optional shell snippet, runs first
     "demo": ["python -m dirstat.cli photos --top 4"]
 
-Output goes to ``<tool>/docs/demo.gif`` and ``<tool>/docs/demo.png``.
+Output goes to ``<tool>/screenshots/demo.gif`` and ``<tool>/screenshots/preview.png``.
 """
 from __future__ import annotations
 
@@ -63,8 +63,86 @@ def wrap(text: str, width: int):
     return pieces
 
 
+# DT-20261215-001: nothing from meta.json is ever handed to a shell.
+# A demo entry is an argv array and the program must be on this list.
+ALLOWED_BINARIES = {
+    "python", "python3", "ls", "cat", "find", "wc", "head", "tail",
+    "echo", "printf", "sha256sum", "openssl", "sort",
+}
+FIXTURE_OPS = {"mkdir", "write", "append", "random", "touch", "copy", "run"}
+EXIT_MARKER = "@exit"
+
+
+def _check_argv(entry, where: str):
+    """Validate one argv array. Raises SystemExit with an actionable message."""
+    if not isinstance(entry, list) or not entry:
+        raise SystemExit(
+            "{0}: every demo entry must be a non-empty argv array, got {1!r}. "
+            "Shell strings are no longer accepted - see meta.json in tools/linuxhealth."
+            .format(where, entry))
+    for part in entry:
+        if not isinstance(part, str):
+            raise SystemExit("{0}: argv elements must be strings, got {1!r}".format(where, part))
+    program = os.path.basename(entry[0])
+    if program not in ALLOWED_BINARIES:
+        raise SystemExit(
+            "{0}: {1!r} is not an allowed demo program. Allowed: {2}"
+            .format(where, program, ", ".join(sorted(ALLOWED_BINARIES))))
+    return list(entry)
+
+
+def _apply_fixture(tmpdir: str, ops, env: dict):
+    """Build the demo fixture from declarative operations, never from a shell."""
+    if not ops:
+        return
+    if not isinstance(ops, list):
+        raise SystemExit("demo_fixture must be a list of operations")
+    for op in ops:
+        if not isinstance(op, dict) or len(op) != 1:
+            raise SystemExit("demo_fixture entries must be single-key objects, got {0!r}".format(op))
+        name, value = next(iter(op.items()))
+        if name not in FIXTURE_OPS:
+            raise SystemExit(
+                "demo_fixture: {0!r} is not a supported operation. Supported: {1}"
+                .format(name, ", ".join(sorted(FIXTURE_OPS))))
+        if name == "mkdir":
+            for path in value:
+                os.makedirs(os.path.join(tmpdir, path), exist_ok=True)
+        elif name == "touch":
+            for path in value:
+                full = os.path.join(tmpdir, path)
+                os.makedirs(os.path.dirname(full) or tmpdir, exist_ok=True)
+                open(full, "a").close()
+        elif name == "write":
+            full = os.path.join(tmpdir, value["path"])
+            os.makedirs(os.path.dirname(full) or tmpdir, exist_ok=True)
+            with open(full, "w", encoding="utf-8") as handle:
+                handle.write(value.get("text", ""))
+        elif name == "append":
+            full = os.path.join(tmpdir, value["path"])
+            with open(full, "a", encoding="utf-8") as handle:
+                handle.write(value.get("text", ""))
+        elif name == "random":
+            full = os.path.join(tmpdir, value["path"])
+            os.makedirs(os.path.dirname(full) or tmpdir, exist_ok=True)
+            with open(full, "wb") as handle:
+                handle.write(os.urandom(int(value["bytes"])))
+        elif name == "copy":
+            shutil.copyfile(os.path.join(tmpdir, value["from"]), os.path.join(tmpdir, value["to"]))
+        elif name == "run":
+            argv = _check_argv(value["argv"], "demo_fixture.run")
+            result = subprocess.run(argv, cwd=tmpdir, env=env, shell=False,
+                                    capture_output=True, text=True, timeout=180)
+            target = value.get("stdout_to")
+            if target:
+                with open(os.path.join(tmpdir, target), "w", encoding="utf-8") as handle:
+                    handle.write(result.stdout or "")
+            elif result.returncode != 0:
+                raise SystemExit("demo_fixture.run failed: {0}\n{1}".format(argv, result.stderr))
+
+
 def build_script(tool_dir: pathlib.Path, meta: dict, tmpdir: str):
-    """Run the demo commands and return (script, prompt) where script is a list of (kind, text)."""
+    """Run the demo commands and return a list of (kind, text) for the renderer."""
     commands = meta.get("demo") or []
     if isinstance(commands, str):
         commands = [commands]
@@ -80,16 +158,25 @@ def build_script(tool_dir: pathlib.Path, meta: dict, tmpdir: str):
     env["COLUMNS"] = "120"
     env["NO_COLOR"] = "1"
 
-    setup = meta.get("demo_setup")
-    if setup:
-        subprocess.run(setup, shell=True, cwd=tmpdir, env=env,
-                       capture_output=True, text=True, timeout=120)
+    _apply_fixture(tmpdir, meta.get("demo_fixture"), env)
+
+    if meta.get("demo_setup"):
+        raise SystemExit(
+            "{0}: demo_setup is a shell string and is no longer executed. "
+            "Replace it with demo_fixture operations.".format(tool_dir))
 
     script = []
-    for command in commands:
-        script.append(("cmd", command))
-        result = subprocess.run(command, shell=True, cwd=tmpdir, env=env,
+    last_returncode = 0
+    for entry in commands:
+        if entry == EXIT_MARKER:
+            script.append(("cmd", "echo exit code: {0}".format(last_returncode)))
+            script.append(("out", "exit code: {0}".format(last_returncode)))
+            continue
+        argv = _check_argv(entry, "{0}: demo".format(tool_dir))
+        script.append(("cmd", " ".join(argv)))
+        result = subprocess.run(argv, cwd=tmpdir, env=env, shell=False,
                                 capture_output=True, text=True, timeout=180)
+        last_returncode = result.returncode
         output = (result.stdout or "") + (result.stderr or "")
         if not output.strip():
             output = "(no output)"

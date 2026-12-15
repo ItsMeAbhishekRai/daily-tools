@@ -6,7 +6,17 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "python src/main.py 192.168.1.10/24",
-    "python src/main.py 192.168.1.0/24 --split 4"
+    [
+      "python",
+      "src/main.py",
+      "192.168.1.10/24"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "192.168.1.0/24",
+      "--split",
+      "4"
+    ]
   ]
 }

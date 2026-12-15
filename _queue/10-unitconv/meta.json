@@ -6,8 +6,26 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "python src/main.py 5 km mi",
-    "python src/main.py 37 c f",
-    "python src/main.py 1.5 GB MiB"
+    [
+      "python",
+      "src/main.py",
+      "5",
+      "km",
+      "mi"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "37",
+      "c",
+      "f"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "1.5",
+      "GB",
+      "MiB"
+    ]
   ]
 }
