@@ -20,7 +20,7 @@ dev = ["pytest>=7"]
 logscan = "main:main"
 
 [project.urls]
-Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/logscan"
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/03-logscan"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

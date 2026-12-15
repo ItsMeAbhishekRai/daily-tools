@@ -20,7 +20,7 @@ dev = ["pytest>=7"]
 agecalc = "main:main"
 
 [project.urls]
-Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/agecalc"
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/07-agecalc"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

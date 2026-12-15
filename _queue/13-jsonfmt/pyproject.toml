@@ -20,7 +20,7 @@ dev = ["pytest>=7"]
 jsonfmt = "main:main"
 
 [project.urls]
-Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/jsonfmt"
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/13-jsonfmt"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

@@ -29,4 +29,4 @@ twenty biggest entries in a folder
 
 ## Notes
 
-- Sizes are apparent sizes from `lstat`, the same numbers `du` reports.
+- Sizes are apparent sizes from `lstat`, the same numbers `du --apparent-size` reports.

@@ -20,7 +20,7 @@ dev = ["pytest>=7"]
 dirstat = "main:main"
 
 [project.urls]
-Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/dirstat"
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/01-dirstat"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
