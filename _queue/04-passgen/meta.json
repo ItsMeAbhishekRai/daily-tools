@@ -4,7 +4,8 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "python -m passgen.cli --length 24",
-    "python -m passgen.cli --phrase 5"
+    "python -m passgen.cli --length 8",
+    "python -m passgen.cli --length 8 --no-entropy",
+    "python -m passgen.cli --length 24"
   ]
 }

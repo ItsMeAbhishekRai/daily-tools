@@ -4,6 +4,7 @@
   "language": "Python",
   "added": "",
   "demo": [
+    "du -sh projects/*",
     "python -m dirstat.cli projects --top 5"
   ],
   "demo_setup": "mkdir -p projects/src projects/videos projects/photos && head -c 420000 /dev/urandom > projects/videos/clip.mp4 && head -c 180000 /dev/urandom > projects/photos/beach.jpg && head -c 90000 /dev/urandom > projects/src/app.py && head -c 12000 /dev/urandom > projects/notes.txt && head -c 3000 /dev/urandom > projects/readme.md"

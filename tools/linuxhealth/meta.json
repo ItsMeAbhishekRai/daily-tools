@@ -4,6 +4,8 @@
   "language": "Python",
   "added": "2026-12-15",
   "demo": [
+    "uptime",
+    "free -m | head -3",
     "python -m linuxhealth.cli --top 3"
   ]
 }

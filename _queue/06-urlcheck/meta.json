@@ -4,6 +4,6 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "python -m urlcheck.cli https://github.com https://example.com https://github.com/this-page-does-not-exist"
+    "python -m urlcheck.cli https://github.com https://example.com https://github.com/this-page-does-not-exist; echo \"exit code: $?\""
   ]
 }

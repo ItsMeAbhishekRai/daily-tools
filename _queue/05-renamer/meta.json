@@ -4,7 +4,10 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "python -m renamer.cli photos -p 'trip_{n:03d}'"
+    "ls photos",
+    "python -m renamer.cli photos -p 'trip_{n:03d}'",
+    "python -m renamer.cli photos -p 'trip_{n:03d}' --apply",
+    "ls photos"
   ],
   "demo_setup": "mkdir -p photos && touch photos/IMG_0441.JPG photos/IMG_0442.JPG photos/IMG_0443.JPG photos/IMG_0444.JPG"
 }

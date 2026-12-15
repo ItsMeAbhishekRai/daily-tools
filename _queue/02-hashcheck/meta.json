@@ -4,8 +4,10 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "python -m hashcheck.cli --create app.bin app.conf | tee SHA256SUMS",
+    "printf 'release build\\n' > app.bin && sha256sum app.bin",
+    "python -m hashcheck.cli --create app.bin > SHA256SUMS && cat SHA256SUMS",
+    "printf 'tampered\\n' >> app.bin && echo 'file changed on disk'",
     "python -m hashcheck.cli -f SHA256SUMS"
   ],
-  "demo_setup": "printf 'release build\\n' > app.bin && printf 'port = 8080\\n' > app.conf"
+  "demo_setup": "true"
 }
