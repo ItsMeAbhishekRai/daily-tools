@@ -22,10 +22,58 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install test tooling
+        run: python -m pip install --upgrade pip pytest
+
+      # Gate added for DT-20261215-003. The candidate is validated BEFORE
+      # publish.py moves it, so a failing tool never reaches tools/ or main.
+      - name: Validate the next queued tool
+        id: validate
+        run: |
+          set -euo pipefail
+          OUT=$(python _scripts/publish.py --dry-run)
+          echo "$OUT"
+          FOLDER=$(printf '%s\n' "$OUT" | sed -n 's/^would publish \(.*\) as tools\/.*$/\1/p')
+          if [ -z "$FOLDER" ]; then
+            echo "queue is empty - nothing to publish"
+            echo "skip_publish=1" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "skip_publish=0" >> "$GITHUB_OUTPUT"
+          SRC="_queue/$FOLDER"
+          test -d "$SRC" || { echo "::error::candidate $SRC does not exist"; exit 1; }
+          echo "validating $SRC"
+
+          echo "::group::layout gate (before any move)"
+          python - "$SRC" <<'PY'
+          import pathlib, sys
+          sys.path.insert(0, "_scripts")
+          import publish
+          publish.check_layout(pathlib.Path(sys.argv[1]))
+          print("layout ok:", sys.argv[1])
+          PY
+          echo "::endgroup::"
+
+          echo "::group::candidate tests"
+          python -m pytest -q "$SRC/tests"
+          echo "::endgroup::"
+
+          echo "::group::syntax"
+          PYTHONPYCACHEPREFIX=/tmp/pycache python -m compileall -q "$SRC/src"
+          echo "compileall ok"
+          echo "::endgroup::"
+
+          echo "::group::package build"
+          python -m pip install --no-deps "$SRC"
+          echo "package installs"
+          echo "::endgroup::"
+
       - name: Publish the next queued tool
+        if: steps.validate.outputs.skip_publish != '1'
         run: python _scripts/publish.py
 
       - name: Commit and push
+        if: steps.validate.outputs.skip_publish != '1'
         run: |
           git config user.name "daily-tools bot"
           git config user.email "actions@users.noreply.github.com"
