@@ -62,3 +62,51 @@ def test_main_on_a_folder(tmp_path, capsys):
     (tmp_path / "x.txt").write_bytes(b"x" * 5)
     assert cli.main([str(tmp_path)]) == 0
     assert "x.txt" in capsys.readouterr().out
+
+
+# --- regression tests for DT-20261215-008, -009, -015, -016 -----------------
+
+def _fixture(tmp_path):
+    root = tmp_path / "folder"
+    (root / "sub").mkdir(parents=True)
+    (root / "big.bin").write_bytes(b"x" * 8000)
+    (root / "sub" / "mid.bin").write_bytes(b"y" * 4000)
+    (root / "tiny").write_bytes(b"z")
+    return root
+
+
+def test_total_is_the_folder_total_not_the_displayed_sum(tmp_path):
+    """DT-20261215-008: the headline must not change with --top."""
+    root = _fixture(tmp_path)
+    one = cli.render(str(root), 1)
+    three = cli.render(str(root), 3)
+    assert "11.7K" in one and "11.7K" in three
+    assert "top 1 of 3 entries" in one
+    assert "top 3 of 3 entries" in three
+
+
+def test_unreadable_folder_is_reported(tmp_path):
+    """DT-20261215-009: an unreadable folder is not 0B and is not a success."""
+    root = tmp_path / "locked"
+    root.mkdir()
+    (root / "secret.bin").write_bytes(b"s" * 4000)
+    root.chmod(0o000)
+    try:
+        errors = []
+        text = cli.render(str(root), 10, errors)
+        assert errors, "the permission error must be collected"
+        assert "WARNING" in text
+        assert cli.main([str(root)]) == 1
+    finally:
+        root.chmod(0o755)
+
+
+def test_top_zero_is_rejected():
+    """DT-20261215-016: --top 0 used to print 'nothing readable here'."""
+    assert cli.main(["--top", "0"]) == 2
+
+
+def test_negative_top_is_rejected(tmp_path):
+    """DT-20261215-015: a negative --top used to return all but the last N."""
+    root = _fixture(tmp_path)
+    assert cli.main([str(root), "--top", "-1"]) == 2

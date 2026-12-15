@@ -18,10 +18,19 @@ def human(num: float) -> str:
     return "{0:.1f}T".format(num)  # pragma: no cover
 
 
-def dir_size(path: str) -> int:
-    """Total size of every regular file under ``path``, in bytes."""
+def dir_size(path: str, errors=None) -> int:
+    """Total size of every regular file under ``path``, in bytes.
+
+    DT-20261215-009: walk errors are collected instead of swallowed, so an
+    unreadable folder can be reported instead of being shown as 0 bytes.
+    """
     total = 0
-    for root, _dirs, files in os.walk(path, onerror=lambda err: None):
+
+    def onerror(err):
+        if errors is not None:
+            errors.append(err)
+
+    for root, _dirs, files in os.walk(path, onerror=onerror):
         for name in files:
             try:
                 total += os.lstat(os.path.join(root, name)).st_size
@@ -40,11 +49,13 @@ def entry_size(path: str) -> int:
     return dir_size(path)
 
 
-def top_entries(path: str, limit: int = 10):
+def top_entries(path: str, limit: int = 10, errors=None):
     """The ``limit`` biggest entries inside ``path``, largest first."""
     try:
         names = sorted(os.listdir(path))
-    except OSError:
+    except OSError as exc:
+        if errors is not None:
+            errors.append(exc)
         return []
     entries = []
     for name in names:
@@ -61,13 +72,27 @@ def bar(size: int, largest: int, width: int = 16) -> str:
     return "#" * max(filled, 0) + "-" * (width - max(filled, 0))
 
 
-def render(path: str, limit: int = 10) -> str:
-    entries = top_entries(path, limit)
-    total = sum(size for _name, size, _isdir in entries)
+def render(path: str, limit: int = 10, errors=None) -> str:
+    entries = top_entries(path, limit, errors)
+    # DT-20261215-008: the headline figure is the folder total, not the sum of
+    # the entries that happen to be displayed.
+    total = dir_size(path, errors)
     largest = max([size for _name, size, _isdir in entries] or [0])
-    lines = ["dirstat {0}  ({1} in {2} entries)".format(path, human(total), len(entries)), ""]
+    try:
+        count = len(os.listdir(path))
+    except OSError:
+        count = len(entries)
+    lines = [
+        "dirstat {0}  (top {1} of {2} entries, {3} total)".format(
+            path, len(entries), count, human(total)),
+        "",
+    ]
     if not entries:
         lines.append("nothing readable here")
+    if errors:
+        lines.append("")
+        lines.append("WARNING: {0} item(s) could not be read".format(len(errors)))
+    if not entries:
         return "\n".join(lines)
     for name, size, is_dir in entries:
         lines.append(
@@ -89,8 +114,12 @@ def main(argv=None) -> int:
     if not os.path.isdir(args.path):
         print("dirstat: {0} is not a folder".format(args.path), file=sys.stderr)
         return 2
-    print(render(args.path, args.top))
-    return 0
+    if args.top < 1:
+        print("dirstat: --top must be at least 1", file=sys.stderr)
+        return 2
+    errors = []
+    print(render(args.path, args.top, errors))
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":  # pragma: no cover
