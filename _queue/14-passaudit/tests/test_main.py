@@ -9,7 +9,9 @@ def test_charset_size_counts_each_class():
 
 
 def test_entropy_grows_with_length():
-    assert cli.entropy("abcdefgh") < cli.entropy("abcdefghijklmnop")
+    # Use strings with no sequence or repeat: those are capped by design
+    # (DT-20261215-036), so they would not demonstrate growth.
+    assert cli.entropy("kxvqmtzp") < cli.entropy("kxvqmtzprjwhbnfd")
 
 
 def test_entropy_of_empty_is_zero():
@@ -61,9 +63,56 @@ def test_render_mentions_the_verdict():
 
 
 def test_main_exit_code_reflects_strength(capsys):
-    assert cli.main(["password"]) == 1
-    assert cli.main(["v7Kq2!mZx9#Lp4Rt"]) == 0
+    # DT-20261215-037: argv now needs an explicit opt-in.
+    assert cli.main(["password", "--allow-argv"]) == 1
+    assert cli.main(["v7Kq2!mZx9#Lp4Rt", "--allow-argv"]) == 0
+
+
+def test_argv_without_opt_in_is_refused(capsys):
+    """The password must not be accepted from argv by default."""
+    assert cli.main(["SuperSecret123!"]) == 2
+    err = capsys.readouterr().err
+    assert "--stdin" in err and "--allow-argv" in err
+    assert "SuperSecret123!" not in err
+
+
+def test_argv_opt_in_warns(capsys):
+    cli.main(["v7Kq2!mZx9#Lp4Rt", "--allow-argv"])
+    err = capsys.readouterr().err
+    assert "visible in the process list" in err
+    assert "v7Kq2!mZx9#Lp4Rt" not in err
 
 
 def test_main_without_a_password_is_an_error(capsys):
     assert cli.main([]) == 2
+
+
+# --- regression tests for DT-20261215-036 -----------------------------------
+
+def test_repeated_characters_are_not_strong():
+    """Twelve identical characters used to score 56.4 bits and 'fair'."""
+    result = cli.audit("aaaaaaaaaaaa")
+    assert result["entropy_bits"] < 20, result["entropy_bits"]
+    assert result["verdict"] in ("weak", "very weak"), result["verdict"]
+
+
+def test_sequence_is_not_strong():
+    result = cli.audit("abcdefghijkl")
+    assert result["entropy_bits"] < 40
+    assert result["score"] <= 1
+
+
+def test_a_genuinely_random_password_still_scores_well():
+    result = cli.audit("v7Kq2!mZx9#Lp4Rt")
+    assert result["score"] >= 3
+
+
+def test_entropy_is_labelled_an_upper_bound():
+    assert cli.audit("v7Kq2!mZx9#Lp4Rt")["entropy_is_upper_bound"] is True
+
+
+def test_the_password_is_never_in_the_output(capsys):
+    cli.main(["v7Kq2!mZx9#Lp4Rt", "--allow-argv", "--json"])
+    out = capsys.readouterr()
+    assert "v7Kq2!mZx9#Lp4Rt" not in out.out
+    assert "v7Kq2!mZx9#Lp4Rt" not in out.err
