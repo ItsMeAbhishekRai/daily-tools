@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -50,18 +51,58 @@ def next_item():
     return None, None
 
 
+META_KEYS = ("name", "description", "category", "difficulty")
+
+
+def read_meta(folder: pathlib.Path) -> dict:
+    """The candidate's own metadata, which must already be complete.
+
+    DT-20261215-006: the publisher used to invent a missing meta.json and then
+    validate its own invention. It now refuses instead.
+    """
+    meta_path = folder / "meta.json"
+    if not meta_path.exists():
+        raise SystemExit("_queue/{0} has no meta.json - refusing to publish".format(folder.name))
+    try:
+        meta = json.loads(meta_path.read_text())
+    except ValueError as exc:
+        raise SystemExit("_queue/{0}/meta.json is not valid JSON: {1}".format(folder.name, exc))
+    missing = [key for key in META_KEYS if not str(meta.get(key, "")).strip()]
+    if missing:
+        raise SystemExit(
+            "_queue/{0}/meta.json is missing: {1}".format(folder.name, ", ".join(missing))
+        )
+    return meta
+
+
 def publish(folder: pathlib.Path, name: str, today: str) -> pathlib.Path:
+    """Validate, then move atomically.
+
+    DT-20261215-002: validation runs before the move, and the move goes through a
+    temporary name so a failure puts the candidate back in the queue instead of
+    leaving a half-published tool in tools/.
+    """
     TOOLS.mkdir(parents=True, exist_ok=True)
     target = TOOLS / name
     if target.exists():
         raise SystemExit("tools/{0} already exists".format(name))
-    shutil.move(str(folder), str(target))
 
-    meta_path = target / "meta.json"
-    meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
-    meta["name"] = name
-    meta["added"] = today
-    meta_path.write_text(json.dumps(meta, indent=2) + "\n")
+    check_layout(folder)
+    meta = read_meta(folder)
+
+    incoming = TOOLS / ".{0}.incoming".format(name)
+    if incoming.exists():
+        shutil.rmtree(str(incoming))
+    shutil.move(str(folder), str(incoming))
+    try:
+        meta["name"] = name
+        meta["added"] = today
+        (incoming / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+        os.replace(str(incoming), str(target))
+    except BaseException:
+        if incoming.exists() and not target.exists():
+            shutil.move(str(incoming), str(folder))
+        raise
     return target
 
 
@@ -141,7 +182,6 @@ def main(argv=None) -> int:
         return 0
 
     publish(folder, name, args.date)
-    check_layout(TOOLS / name)
     update_readme()
     print("published tools/{0}".format(name))
     return 0
