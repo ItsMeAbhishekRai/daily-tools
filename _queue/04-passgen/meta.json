@@ -1,11 +1,13 @@
 {
   "name": "passgen",
-  "description": "Generate strong passwords and passphrases with the standard library's secrets module, and see their real entropy.",
+  "description": "Strong passwords and passphrases from secrets, with the real entropy shown.",
+  "category": "Cyber Security",
+  "difficulty": "easy",
   "language": "Python",
   "added": "",
   "demo": [
-    "python -m passgen.cli --length 8",
-    "python -m passgen.cli --length 8 --no-entropy",
-    "python -m passgen.cli --length 24"
+    "python src/main.py --length 8",
+    "python src/main.py --length 8 --no-entropy",
+    "python src/main.py --length 24"
   ]
 }

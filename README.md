@@ -1,49 +1,53 @@
 # daily-tools
 
-Small, genuinely useful open-source tools — **one new tool published every day
-at 09:00 IST**.
+Small, genuinely useful open-source tools — **one new tool published every day at
+09:00 IST**. Every tool solves a real annoyance, uses only the Python standard
+library, ships with tests and a recorded demo, and is short enough to read in one
+sitting.
 
-Every tool solves a real annoyance, uses only the Python standard library, ships
-with unit tests that run in CI, and is short enough to read in one sitting.
+## Categories
 
-Each one also comes with a **recorded demo** (`docs/demo.gif`) rendered from its
-real output - so you can see it working before you install anything. Generate one
-for any tool with:
+| Category | What lives there |
+| --- | --- |
+| **Linux Tools** | system and server work: health, disk usage, processes |
+| **Cyber Security** | defensive tooling: integrity, logs, passwords |
+| **Networking** | URL and service checks |
+| **Automation** | file and workflow automation |
+| **Daily Utilities** | calculators and everyday productivity |
+| **Developer Tools** | text, JSON and code helpers |
+| **AI Tools** | local-first AI helpers (coming; no API key required) |
 
-```bash
-python _scripts/demo.py tools/linuxhealth
-```
+## Tools
 
 <!-- TOOLS:START -->
+| # | Tool | What it does | Category | Difficulty | Added |
+| --- | --- | --- | --- | --- | --- |
+| 1 | [linuxhealth](tools/linuxhealth) | One screen, one command: is this Linux box healthy or not? | Linux Tools | medium | 2026-12-15 |
 <!-- TOOLS:END -->
 
-## How the daily publishing works
+## What every tool folder contains
 
 ```
-_queue/<nn>-<tool>/     tools waiting for their day, one folder each
-_scripts/publish.py     picks the first queued tool, moves it into tools/
-.github/workflows/daily-publish.yml   manual fallback - run it from the Actions tab
-.github/workflows/tools-ci.yml        tests every tool on Python 3.10 - 3.13
+tools/<tool-name>/
+├── src/main.py              the tool
+├── tests/test_main.py       tests, run with pytest
+├── docs/usage.md            longer usage notes
+├── screenshots/preview.png  still of the demo
+├── screenshots/demo.gif     animated demo, from real output
+├── README.md                intro, features, install, usage, troubleshooting
+├── LICENSE                  MIT
+├── CHANGELOG.md             keep-a-changelog history
+├── CONTRIBUTING.md          how to send a patch
+├── SECURITY.md              how to report a vulnerability
+├── requirements.txt         dependencies (none, by design)
+├── pyproject.toml           installable as a command
+├── .gitignore
+└── meta.json                name, category, difficulty, demo commands
 ```
 
-The daily run of `publish.py`:
-
-1. takes the first folder in `_queue/` that is not in `tools/` yet
-2. moves it to `tools/<name>/`, stamps today's date into its `meta.json`
-3. regenerates the tools table above
-4. the change is committed and pushed
-
-You can also run it yourself at any time from the Actions tab
-("publish (manual)").
-
-### Adding more tools to the queue
-
-Create `_queue/07-your-tool/` with `meta.json`, the package, `tests/` and a
-`README.md`. The next daily run publishes it.
-
-```json
-{ "name": "your-tool", "description": "One line.", "language": "Python", "added": "" }
-```
+GitHub only executes workflows stored in `.github/workflows/` at the repository
+root, so CI lives there and covers every tool in one matrix
+([`tools-ci.yml`](.github/workflows/tools-ci.yml)).
 
 ## Running a tool
 
@@ -51,9 +55,56 @@ Every folder is self-contained:
 
 ```bash
 git clone https://github.com/ItsMeAbhishekRai/daily-tools.git
-cd daily-tools/tools/dirstat
-python -m dirstat.cli --help
+cd daily-tools/tools/linuxhealth
+python src/main.py --help
 ```
+
+Or install it:
+
+```bash
+pip install -e .
+linuxhealth --help
+```
+
+## The demos are real
+
+`screenshots/demo.gif` in each tool is generated, not drawn: the commands in that
+tool's `meta.json` are executed, their output captured, and the result played back
+frame by frame. If the tool breaks, the demo breaks with it.
+
+```bash
+python _scripts/demo.py tools/linuxhealth
+```
+
+## How publishing works
+
+```
+_queue/<nn>-<tool>/     tools waiting for their day
+_scripts/publish.py     publishes the next queued tool, rebuilds the table above
+_scripts/scaffold.py    writes a tool folder to the standard layout
+_scripts/demo.py        renders screenshots/demo.gif and preview.png
+.github/workflows/      CI for every tool, plus a manual publish workflow
+```
+
+`publish.py` takes the first queued tool that is not published yet, moves it into
+`tools/`, stamps today's date, checks the folder is complete, regenerates the
+table above, and the change is committed and pushed.
+
+## Adding a tool
+
+```bash
+mkdir -p _queue/14-your-tool
+# write src/main.py, tests/test_main.py, and a spec, then:
+python -c "from _scripts.scaffold import write_tool; write_tool('_queue/14-your-tool', spec)"
+```
+
+`_scripts/scaffold.py` writes the README, CHANGELOG, CONTRIBUTING, SECURITY,
+pyproject and the rest from one spec dict. See any existing tool for the shape.
+
+## Backlog
+
+[`_queue/BACKLOG.md`](_queue/BACKLOG.md) lists the tools planned next, grouped by
+category, with a difficulty estimate.
 
 ## License
 

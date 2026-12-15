@@ -1,0 +1,11 @@
+{
+  "name": "emicalc",
+  "description": "Loan EMI, total interest and a year-by-year repayment summary.",
+  "category": "Daily Utilities",
+  "difficulty": "easy",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    "python src/main.py 500000 --rate 9.5 --months 60 --schedule"
+  ]
+}

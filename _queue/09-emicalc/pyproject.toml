@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "emicalc"
+version = "0.1.0"
+description = "Loan EMI, total interest and a year-by-year repayment summary."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abhishek Rai" }]
+keywords = ["emi", "loan", "finance", "calculator", "india"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+emicalc = "main:main"
+
+[project.urls]
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/emicalc"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["main"]

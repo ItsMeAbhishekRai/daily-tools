@@ -1,0 +1,57 @@
+# Backlog
+
+Tools queued for the days after the current batch. Grouped the way the repo is
+grouped; difficulty is about the amount of work, not the value.
+
+## Networking
+
+| Tool | What it will do | Difficulty |
+| --- | --- | --- |
+| sslmon | certificate expiry, issuer and chain for a host:port, non-zero exit when it is close | medium |
+| brokenlinks | crawl one page and report every 4xx/5xx link it finds | medium |
+| healthcheck | multi-site status board with latency and a summary line | medium |
+
+## Developer Tools
+
+| Tool | What it will do | Difficulty |
+| --- | --- | --- |
+| robots | fetch and parse robots.txt: allowed paths, sitemaps, wildcards | medium |
+| sitemap | validate a sitemap.xml: URL count, duplicates, bad entries | medium |
+| seoaudit | title, meta description, headings, alt text and load size for one page | medium |
+| minifier | strip whitespace and comments from HTML and CSS, with a size report | easy |
+
+## Automation
+
+| Tool | What it will do | Difficulty |
+| --- | --- | --- |
+| folderbackup | timestamped zip of a folder with a checksum and a restore listing | medium |
+| sitebackup | archive a website's public pages for offline reading | hard |
+| watchdir | run a command when files in a folder change, without a daemon | medium |
+
+## Cyber Security
+
+| Tool | What it will do | Difficulty |
+| --- | --- | --- |
+| secaudit | server hardening checklist: sshd config, open ports, world-writable files | hard |
+| phishingurl | score a URL for phishing signals and explain every point it added | medium |
+| logsum | summarise auth.log: failed logins, source IPs, successful logins after failures | medium |
+
+## Daily Utilities
+
+| Tool | What it will do | Difficulty |
+| --- | --- | --- |
+| qrcode | generate a QR code as PNG or terminal blocks, no dependencies | medium |
+| taxcalc | income tax under the new and old regimes, side by side | medium |
+| datediff | working days between two dates, with holidays | easy |
+| currency | offline currency conversion from a rates file you control | easy |
+
+## AI Tools
+
+Local-first only: these use a local model or no model at all, and never require an
+API key to be committed anywhere.
+
+| Tool | What it will do | Difficulty |
+| --- | --- | --- |
+| aitext | summarise or rewrite text through a local model (Ollama), with a dry-run mode | hard |
+| logtriage | cluster log lines and label the unusual ones, using simple statistics | hard |
+| docask | question answering over your own text files, offline | hard |

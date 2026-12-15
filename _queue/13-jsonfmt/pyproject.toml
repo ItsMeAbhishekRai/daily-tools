@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jsonfmt"
+version = "0.1.0"
+description = "Format, minify and validate JSON, with the exact line and column when it breaks."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abhishek Rai" }]
+keywords = ["json", "format", "validate", "developer", "cli"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+jsonfmt = "main:main"
+
+[project.urls]
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/jsonfmt"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["main"]

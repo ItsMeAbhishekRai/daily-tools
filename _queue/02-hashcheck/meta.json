@@ -1,13 +1,15 @@
 {
   "name": "hashcheck",
-  "description": "Create and verify sha256 checksum manifests, in the format sha256sum already understands.",
+  "description": "Create and verify sha256 manifests, in the format sha256sum already understands.",
+  "category": "Cyber Security",
+  "difficulty": "medium",
   "language": "Python",
   "added": "",
   "demo": [
     "printf 'release build\\n' > app.bin && sha256sum app.bin",
-    "python -m hashcheck.cli --create app.bin > SHA256SUMS && cat SHA256SUMS",
+    "python src/main.py --create app.bin > SHA256SUMS && cat SHA256SUMS",
     "printf 'tampered\\n' >> app.bin && echo 'file changed on disk'",
-    "python -m hashcheck.cli -f SHA256SUMS"
+    "python src/main.py -f SHA256SUMS"
   ],
   "demo_setup": "true"
 }

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hashcheck"
+version = "0.1.0"
+description = "Create and verify sha256 manifests, in the format sha256sum already understands."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abhishek Rai" }]
+keywords = ["sha256", "checksum", "integrity", "security", "cli"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+hashcheck = "main:main"
+
+[project.urls]
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/hashcheck"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["main"]

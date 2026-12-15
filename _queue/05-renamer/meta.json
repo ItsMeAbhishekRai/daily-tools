@@ -1,12 +1,14 @@
 {
   "name": "renamer",
   "description": "Bulk rename files with a pattern: dry-run first, collision-safe, undo file included.",
+  "category": "Automation",
+  "difficulty": "medium",
   "language": "Python",
   "added": "",
   "demo": [
     "ls photos",
-    "python -m renamer.cli photos -p 'trip_{n:03d}'",
-    "python -m renamer.cli photos -p 'trip_{n:03d}' --apply",
+    "python src/main.py photos -p 'trip_{n:03d}'",
+    "python src/main.py photos -p 'trip_{n:03d}' --apply",
     "ls photos"
   ],
   "demo_setup": "mkdir -p photos && touch photos/IMG_0441.JPG photos/IMG_0442.JPG photos/IMG_0443.JPG photos/IMG_0444.JPG"

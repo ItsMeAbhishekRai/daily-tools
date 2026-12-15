@@ -1,0 +1,12 @@
+{
+  "name": "datacalc",
+  "description": "Work out how far your daily data allowance actually goes.",
+  "category": "Daily Utilities",
+  "difficulty": "easy",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    "python src/main.py --plan 1.5 --days 30",
+    "python src/main.py --plan 1.5 --activity hd"
+  ]
+}

@@ -1,9 +1,11 @@
 {
   "name": "urlcheck",
-  "description": "Check a list of URLs and report status codes and response times, with a non-zero exit for failures.",
+  "description": "Check a list of URLs, get status codes and response times, and a non-zero exit when one is down.",
+  "category": "Networking",
+  "difficulty": "easy",
   "language": "Python",
   "added": "",
   "demo": [
-    "python -m urlcheck.cli https://github.com https://example.com https://github.com/this-page-does-not-exist; echo \"exit code: $?\""
+    "python src/main.py https://github.com https://example.com https://github.com/this-page-does-not-exist; echo \"exit code: $?\""
   ]
 }

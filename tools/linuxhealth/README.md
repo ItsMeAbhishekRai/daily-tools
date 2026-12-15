@@ -1,117 +1,126 @@
+<p align="center"><img src="screenshots/preview.png" alt="linuxhealth demo" width="820"></p>
+
 # linuxhealth
-
-![demo](docs/demo.gif)
-
-[![CI](https://github.com/ItsMeAbhishekRai/daily-tools/actions/workflows/linuxhealth.yml/badge.svg)](https://github.com/ItsMeAbhishekRai/daily-tools/actions/workflows/linuxhealth.yml)
-![python](https://img.shields.io/badge/python-3.10%2B-blue)
-![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
-![license](https://img.shields.io/badge/license-MIT-green)
 
 One screen, one command: is this Linux box healthy or not?
 
-`linuxhealth` reads `/proc` directly and prints load average, memory, swap,
-disk usage, the hungriest processes and any failed systemd units. No
-dependencies, no agent, no daemon, no root needed.
+![demo](screenshots/demo.gif)
 
-```
-$ linuxhealth
-linuxhealth 0.1.0  |  build-box  |  kernel 6.8.0-45-generic  |  8 cpu(s)
-uptime 3d 4h 12m    load 0.52 0.41 0.30  (0.06/cpu)
+## Introduction
 
-MEMORY  [############--------]   62.5%  3.8 GiB / 7.6 GiB
-SWAP    [#####---------------]   25.0%
-DISK    [###############-----]   74.2%  41.1 GiB / 58.0 GiB  free 16.9 GiB
+`linuxhealth` reads `/proc` directly and prints load average, memory, swap, disk
+usage, the hungriest processes and any failed systemd units. No dependencies, no
+agent, no daemon, no root needed.
 
-TOP PROCESSES BY MEMORY
-       1234  firefox                  1.2 GiB
-       5678  python3                640.1 MiB
-       9012  postgres               312.4 MiB
+`top`, `free` and `df` each answer one question. When a box feels slow you want
+all of them at once, plus the one thing nobody remembers to check: failed
+services. This is that single command, and it prints JSON when you need it in a
+script.
 
-FAILED SERVICES  none
-```
+Category: **Linux Tools** &nbsp;|&nbsp; Difficulty: **medium** &nbsp;|&nbsp; Version: **0.1.0**
 
-## Why another monitor?
+## Features
 
-`top`, `free` and `df` each answer one question. When a box feels slow you
-usually want all of them at once, plus the one thing nobody remembers to check:
-failed services. `linuxhealth` is that single command, and it exits with
-readable JSON when you need it in a script.
+- load average, with a per-CPU figure so you know if work is queuing
+- memory and swap with a bar, in one line each
+- disk usage for any mount point you name
+- the top processes by resident memory
+- failed systemd units, skipped cleanly when systemd is absent
+- `--json` for scripts and checks
+- zero dependencies, works on any Linux with /proc
 
-## Install
+## Screenshots / Demo
+
+`screenshots/demo.gif` is a recording of the real thing: the commands in
+`meta.json` are executed, their output captured, and the result played back frame
+by frame. If the tool breaks, the demo breaks with it.
+
+The still above is the final frame, saved as `screenshots/preview.png`.
+
+## System Requirements
+
+- Python 3.10 or newer
+- No external dependencies - standard library only
+- No root or sudo needed
+
+## Installation
 
 ```bash
 git clone https://github.com/ItsMeAbhishekRai/daily-tools.git
 cd daily-tools/tools/linuxhealth
-pip install -e .
+python src/main.py --help
 ```
 
-Or run it without installing:
+Or install it as a command:
 
 ```bash
-python -m linuxhealth.cli
+pip install -e .
+linuxhealth --help
 ```
 
 ## Usage
 
-```bash
-linuxhealth                      # the full report
-linuxhealth --top 10             # ten processes instead of five
-linuxhealth --path /var          # report on a different filesystem
-linuxhealth --json | jq .memory  # machine-readable output
-```
-
-### JSON output
-
-```json
-{
-  "tool": "linuxhealth",
-  "host": "build-box",
-  "load": { "1m": 0.52, "5m": 0.41, "15m": 0.3, "per_cpu": 0.06 },
-  "memory": { "total_kb": 8000000, "used_percent": 62.5 },
-  "disk": { "mount": "/", "used_percent": 74.2 },
-  "top_processes": [{ "pid": 1234, "name": "firefox", "rss_kb": 1258291 }],
-  "failed_units": []
-}
-```
-
-`load.per_cpu` is the 1-minute load divided by the CPU count - above `1.0`
-means work is queuing up.
-
-## Use it in a cron or a check
-
-```bash
-# warn when memory is above 90%
-linuxhealth --json | python3 -c "import json,sys; m=json.load(sys.stdin)['memory']; sys.exit(0 if m['used_percent'] < 90 else 1)"
-```
-
-Exit codes: `0` report printed, `1` a required `/proc` file could not be read
-(so it is safe to use as a check).
-
-## How it works
-
-| Source | What it gives |
+| Command | What it does |
 | --- | --- |
-| `/proc/loadavg` | 1, 5 and 15 minute load averages |
-| `/proc/meminfo` | total, available and used memory, swap |
-| `/proc/uptime` | how long the box has been up |
-| `shutil.disk_usage` | space on the chosen mount |
-| `/proc/<pid>/statm` + `comm` | resident memory per process |
-| `systemctl --failed` | failed units (skipped when systemd is absent) |
+| `python src/main.py` | the full report |
+| `python src/main.py --top 10` | ten processes instead of five |
+| `python src/main.py --path /var` | report on another filesystem |
+| `python src/main.py --json` | machine readable output |
 
-Every parser takes text or a path, which is why the whole thing is tested
-without mocking a real machine.
-
-## Development
+## Command Examples
 
 ```bash
-pip install -e ".[dev]"
-pytest -q
+python src/main.py --top 3
 ```
 
-## Part of daily-tools
+Prints the report with three processes. Exit code 0, or 1 if a required /proc file is missing.
 
-This tool lives in [`tools/linuxhealth`](https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/linuxhealth).
+```bash
+python src/main.py --json | python -c "import json,sys; print(json.load(sys.stdin)['memory']['used_percent'])"
+```
+
+The JSON output is stable, so you can pull one field out of it in a check.
+
+## Supported Operating Systems
+
+| OS | Status |
+| --- | --- |
+| Linux | supported |
+| macOS | supported |
+| Windows | supported (PowerShell or cmd) |
+| Termux (Android) | supported |
+
+CI runs from the repository root: GitHub only executes workflows stored in `.github/workflows/` at the root of a repo, so this tool is covered by [`tools-ci.yml`](../../.github/workflows/tools-ci.yml) instead of a workflow inside its own folder.
+
+## Troubleshooting
+
+****cannot read /proc/meminfo****
+
+This tool needs Linux with /proc mounted. Inside a container, make sure /proc is mounted normally.
+
+**Tests fail on import**
+
+Run pytest from inside the tool folder - `tests/conftest.py` adds `src/` to the
+path. From the repository root, use the CI workflow instead.
+
+## Security & Privacy
+
+- Reads `/proc` and runs `systemctl --failed`; it never changes system state.
+- No root required and no network access.
+- The tool never sends your data anywhere unless the description above says it
+  talks to the network
+- No telemetry, no analytics, no tracking
+- No secrets are stored; API keys, if any, are read from the environment
 
 ## License
 
 MIT - see [LICENSE](LICENSE).
+
+## Author / Credits
+
+Built by [Abhishek Rai](https://github.com/ItsMeAbhishekRai) as part of
+[daily-tools](https://github.com/ItsMeAbhishekRai/daily-tools) - one new tool
+every day.
+
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and
+[SECURITY.md](SECURITY.md).

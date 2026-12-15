@@ -23,6 +23,7 @@ import argparse
 import json
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -70,8 +71,12 @@ def build_script(tool_dir: pathlib.Path, meta: dict, tmpdir: str):
     if not commands:
         raise SystemExit("{0}: meta.json has no 'demo' entry".format(tool_dir))
 
+    src = tool_dir / "src"
+    if src.is_dir():
+        shutil.copytree(str(src), os.path.join(tmpdir, "src"))
+
     env = dict(os.environ)
-    env["PYTHONPATH"] = str(tool_dir.resolve()) + os.pathsep + env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = os.path.join(tmpdir, "src") + os.pathsep + env.get("PYTHONPATH", "")
     env["COLUMNS"] = "120"
     env["NO_COLOR"] = "1"
 
@@ -163,10 +168,10 @@ def main(argv=None) -> int:
         frames.append(image.convert("P", palette=Image.ADAPTIVE, colors=64))
         durations.append(args.hold_ms if index == total - 1 else args.frame_ms)
 
-    docs = tool_dir / "docs"
+    docs = tool_dir / "screenshots"
     docs.mkdir(exist_ok=True)
     gif_path = docs / "demo.gif"
-    png_path = docs / "demo.png"
+    png_path = docs / "preview.png"
     frames[0].save(gif_path, save_all=True, append_images=frames[1:],
                    duration=durations, loop=0, optimize=True, disposal=2)
     render_state(states[-1], args.width, height, font, small, title, cursor=False).save(png_path)

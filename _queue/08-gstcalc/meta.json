@@ -1,0 +1,12 @@
+{
+  "name": "gstcalc",
+  "description": "Add or remove GST, split into CGST and SGST, without opening a website.",
+  "category": "Daily Utilities",
+  "difficulty": "easy",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    "python src/main.py 1000 --rate 18 --split",
+    "python src/main.py 1180 --rate 18 --mode remove --split"
+  ]
+}

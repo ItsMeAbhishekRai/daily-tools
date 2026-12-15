@@ -79,18 +79,33 @@ def tool_meta():
     return metas
 
 
+REQUIRED = ("README.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md",
+            "SECURITY.md", "requirements.txt", "pyproject.toml", ".gitignore",
+            "meta.json", "src/main.py", "tests/test_main.py")
+
+
+def check_layout(target: pathlib.Path) -> None:
+    """A published tool must carry every file the project promises."""
+    missing = [name for name in REQUIRED if not (target / name).exists()]
+    if missing:
+        raise SystemExit(
+            "tools/{0} is incomplete, missing: {1}".format(target.name, ", ".join(missing))
+        )
+
+
 def table() -> str:
     lines = [
-        "| # | Tool | What it does | Language | Added |",
-        "| --- | --- | --- | --- | --- |",
+        "| # | Tool | What it does | Category | Difficulty | Added |",
+        "| --- | --- | --- | --- | --- | --- |",
     ]
     for index, meta in enumerate(tool_meta(), 1):
         lines.append(
-            "| {0} | [{1}](tools/{1}) | {2} | {3} | {4} |".format(
+            "| {0} | [{1}](tools/{1}) | {2} | {3} | {4} | {5} |".format(
                 index,
                 meta.get("name", "?"),
                 meta.get("description", "").replace("|", "/"),
-                meta.get("language", "Python"),
+                meta.get("category", "Developer Tools"),
+                meta.get("difficulty", "easy"),
                 meta.get("added") or "-",
             )
         )
@@ -126,6 +141,7 @@ def main(argv=None) -> int:
         return 0
 
     publish(folder, name, args.date)
+    check_layout(TOOLS / name)
     update_readme()
     print("published tools/{0}".format(name))
     return 0

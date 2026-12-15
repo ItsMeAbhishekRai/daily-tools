@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datacalc"
+version = "0.1.0"
+description = "Work out how far your daily data allowance actually goes."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abhishek Rai" }]
+keywords = ["data", "internet", "plan", "calculator", "utility"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+datacalc = "main:main"
+
+[project.urls]
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/datacalc"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["main"]

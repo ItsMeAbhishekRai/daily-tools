@@ -1,11 +1,11 @@
 {
   "name": "linuxhealth",
-  "description": "One-screen Linux health report: load, memory, swap, disk, top processes and failed systemd units, with JSON output.",
+  "description": "One screen, one command: is this Linux box healthy or not?",
+  "category": "Linux Tools",
+  "difficulty": "medium",
   "language": "Python",
   "added": "2026-12-15",
   "demo": [
-    "uptime",
-    "free -m | head -3",
-    "python -m linuxhealth.cli --top 3"
+    "python src/main.py --top 3"
   ]
 }

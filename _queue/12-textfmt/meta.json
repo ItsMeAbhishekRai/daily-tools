@@ -1,0 +1,13 @@
+{
+  "name": "textfmt",
+  "description": "Clean up pasted text: trim, dedupe, sort, collapse blanks, wrap, change case.",
+  "category": "Developer Tools",
+  "difficulty": "easy",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    "cat messy.txt",
+    "python src/main.py messy.txt --trim --dedupe --no-blank"
+  ],
+  "demo_setup": "printf '  apple  \\nalpha\\n\\nalpha\\n   \\nbanana\\napple\\n\\n\\ncherry  \\n' > messy.txt"
+}

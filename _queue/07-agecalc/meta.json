@@ -1,0 +1,12 @@
+{
+  "name": "agecalc",
+  "description": "Exact age in years, months and days, plus the next birthday countdown.",
+  "category": "Daily Utilities",
+  "difficulty": "easy",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    "python src/main.py --dob 1995-04-12 --on 2026-12-15",
+    "python src/main.py --dob 2000-02-29 --on 2026-12-15"
+  ]
+}

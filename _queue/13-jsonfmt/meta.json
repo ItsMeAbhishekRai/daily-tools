@@ -1,0 +1,14 @@
+{
+  "name": "jsonfmt",
+  "description": "Format, minify and validate JSON, with the exact line and column when it breaks.",
+  "category": "Developer Tools",
+  "difficulty": "easy",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    "cat messy.json",
+    "python src/main.py messy.json --indent 2",
+    "python src/main.py broken.json"
+  ],
+  "demo_setup": "printf '{\"name\":\"demo\",\"tags\":[\"b\",\"a\"],\"nested\":{\"ok\":true,\"count\":3}}' > messy.json && printf '{\\n  \"name\": \"demo\",\\n  \"tags\": [\"a\",]\\n}\\n' > broken.json"
+}
