@@ -1,0 +1,6 @@
+{
+  "name": "dirstat",
+  "description": "Find out where your disk space went: total size and the biggest files and folders, sorted.",
+  "language": "Python",
+  "added": ""
+}

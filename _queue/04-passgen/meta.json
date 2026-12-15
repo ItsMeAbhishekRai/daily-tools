@@ -1,0 +1,6 @@
+{
+  "name": "passgen",
+  "description": "Generate strong passwords and passphrases with the standard library's secrets module, and see their real entropy.",
+  "language": "Python",
+  "added": ""
+}

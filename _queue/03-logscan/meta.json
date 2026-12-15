@@ -1,0 +1,6 @@
+{
+  "name": "logscan",
+  "description": "Summarise an nginx or Apache access log: top IPs, status codes, paths and error rate.",
+  "language": "Python",
+  "added": ""
+}

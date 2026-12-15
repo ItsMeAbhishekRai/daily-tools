@@ -1,0 +1,6 @@
+{
+  "name": "renamer",
+  "description": "Bulk rename files with a pattern: dry-run first, collision-safe, undo file included.",
+  "language": "Python",
+  "added": ""
+}

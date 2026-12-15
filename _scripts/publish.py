@@ -1,0 +1,135 @@
+"""Publish one queued tool into tools/ and refresh the README table.
+
+Run by .github/workflows/daily-publish.yml once a day. Also usable locally:
+
+    python _scripts/publish.py            # publish the next tool
+    python _scripts/publish.py --dry-run  # say what would be published
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import re
+import shutil
+import sys
+from datetime import date
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+QUEUE = ROOT / "_queue"
+TOOLS = ROOT / "tools"
+README = ROOT / "README.md"
+MARK_START = "<!-- TOOLS:START -->"
+MARK_END = "<!-- TOOLS:END -->"
+
+
+def queued_items():
+    """Queue folders that still contain something, in name order."""
+    if not QUEUE.is_dir():
+        return []
+    items = []
+    for folder in sorted(QUEUE.iterdir()):
+        if folder.is_dir() and any(folder.iterdir()):
+            items.append(folder)
+    return items
+
+
+def published_names():
+    if not TOOLS.is_dir():
+        return set()
+    return {folder.name for folder in TOOLS.iterdir() if folder.is_dir()}
+
+
+def next_item():
+    """The first queued folder whose tool name is not published yet."""
+    done = published_names()
+    for folder in queued_items():
+        name = re.sub(r"^\d+[-_]", "", folder.name)
+        if name not in done:
+            return folder, name
+    return None, None
+
+
+def publish(folder: pathlib.Path, name: str, today: str) -> pathlib.Path:
+    TOOLS.mkdir(parents=True, exist_ok=True)
+    target = TOOLS / name
+    if target.exists():
+        raise SystemExit("tools/{0} already exists".format(name))
+    shutil.move(str(folder), str(target))
+
+    meta_path = target / "meta.json"
+    meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+    meta["name"] = name
+    meta["added"] = today
+    meta_path.write_text(json.dumps(meta, indent=2) + "\n")
+    return target
+
+
+def tool_meta():
+    metas = []
+    if not TOOLS.is_dir():
+        return metas
+    for folder in sorted(TOOLS.iterdir()):
+        meta_path = folder / "meta.json"
+        if folder.is_dir() and meta_path.exists():
+            meta = json.loads(meta_path.read_text())
+            meta.setdefault("name", folder.name)
+            metas.append(meta)
+    metas.sort(key=lambda m: (m.get("added", ""), m.get("name", "")))
+    return metas
+
+
+def table() -> str:
+    lines = [
+        "| # | Tool | What it does | Language | Added |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for index, meta in enumerate(tool_meta(), 1):
+        lines.append(
+            "| {0} | [{1}](tools/{1}) | {2} | {3} | {4} |".format(
+                index,
+                meta.get("name", "?"),
+                meta.get("description", "").replace("|", "/"),
+                meta.get("language", "Python"),
+                meta.get("added") or "-",
+            )
+        )
+    if len(lines) == 2:
+        lines.append("| - | _coming soon_ | | | |")
+    return "\n".join(lines)
+
+
+def update_readme() -> None:
+    text = README.read_text(encoding="utf-8")
+    if MARK_START not in text or MARK_END not in text:
+        raise SystemExit("README.md is missing the TOOLS markers")
+    block = MARK_START + "\n" + table() + "\n" + MARK_END
+    new = re.sub(
+        re.escape(MARK_START) + r".*?" + re.escape(MARK_END), lambda _: block, text, flags=re.S
+    )
+    README.write_text(new, encoding="utf-8")
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="Publish the next queued tool.")
+    parser.add_argument("--dry-run", action="store_true", help="only print what would happen")
+    parser.add_argument("--date", default=date.today().isoformat(), help="date to stamp")
+    args = parser.parse_args(argv)
+
+    folder, name = next_item()
+    if folder is None:
+        print("queue is empty - nothing to publish")
+        return 0
+
+    if args.dry_run:
+        print("would publish {0} as tools/{1}".format(folder.name, name))
+        return 0
+
+    publish(folder, name, args.date)
+    update_readme()
+    print("published tools/{0}".format(name))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

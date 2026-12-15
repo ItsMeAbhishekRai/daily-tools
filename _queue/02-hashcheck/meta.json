@@ -1,0 +1,6 @@
+{
+  "name": "hashcheck",
+  "description": "Create and verify sha256 checksum manifests, in the format sha256sum already understands.",
+  "language": "Python",
+  "added": ""
+}
