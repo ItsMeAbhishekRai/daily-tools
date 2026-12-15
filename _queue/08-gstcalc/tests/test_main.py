@@ -59,3 +59,20 @@ def test_main_prints_the_breakdown(capsys):
 def test_negative_amount_is_rejected(capsys):
     assert cli.main(["-5"]) == 2
     assert "gstcalc:" in capsys.readouterr().err
+
+
+# --- regression tests for DT-20261215-029 and -030 --------------------------
+
+def test_nan_amount_is_rejected(capsys):
+    assert cli.main(["nan"]) == 2
+    assert "finite" in capsys.readouterr().err
+
+
+def test_infinite_amount_is_rejected(capsys):
+    """Used to raise decimal.InvalidOperation with a traceback."""
+    assert cli.main(["inf", "--rate", "18"]) == 2
+    assert "finite" in capsys.readouterr().err
+
+
+def test_infinite_rate_is_rejected():
+    assert cli.main(["1000", "--rate", "inf"]) == 2

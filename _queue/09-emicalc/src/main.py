@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 
 
@@ -9,8 +10,14 @@ def emi(principal: float, annual_rate: float, months: int) -> float:
     """The equated monthly instalment. Handles a zero interest loan."""
     if months <= 0:
         raise ValueError("months must be at least 1")
+    # DT-20261215-028: 3,000,000 months printed a 250,000-year loan as valid.
+    if months > 1200:
+        raise ValueError("months must be 1200 or less (100 years)")
     if principal < 0:
         raise ValueError("principal cannot be negative")
+    # DT-20261215-027: a large rate raised an uncaught OverflowError.
+    if not math.isfinite(annual_rate) or annual_rate < 0 or annual_rate > 100:
+        raise ValueError("annual rate must be between 0 and 100 percent")
     monthly_rate = annual_rate / 12.0 / 100.0
     if monthly_rate == 0:
         return round(principal / months, 2)

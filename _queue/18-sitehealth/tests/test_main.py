@@ -93,3 +93,13 @@ def test_main_returns_one_when_down(monkeypatch, capsys):
     })
     assert cli.main(["https://example.com"]) == 1
     assert "DOWN" in capsys.readouterr().out
+
+
+# --- regression test for DT-20261215-047 ------------------------------------
+
+def test_missing_status_is_not_healthy():
+    """A response with no status used to be invented as 200 -> 'ok'."""
+    report = {"status": None, "tls_days": None, "final_url": "http://x", "url": "http://x"}
+    state, problems = cli.verdict(report)
+    assert state == "down"
+    assert any("no status" in p for p in problems)

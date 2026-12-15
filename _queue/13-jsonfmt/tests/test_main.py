@@ -73,3 +73,13 @@ def test_main_minify(tmp_path, capsys):
     target.write_text('{"a": 1, "b": 2}')
     assert cli.main([str(target), "--minify"]) == 0
     assert capsys.readouterr().out.strip() == '{"a":1,"b":2}'
+
+
+# --- regression test for DT-20261215-041 ------------------------------------
+
+def test_huge_indent_is_rejected(tmp_path, capsys):
+    """--indent 200000 produced 800 KB of output from an 11-byte document."""
+    target = tmp_path / "a.json"
+    target.write_text('{"a":{"b":1}}')
+    assert cli.main([str(target), "-i", "200000"]) == 2
+    assert "16 or less" in capsys.readouterr().err
