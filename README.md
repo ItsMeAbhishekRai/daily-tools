@@ -1,9 +1,10 @@
 # daily-tools
 
 Small, genuinely useful open-source tools — **one new tool published every day at
-09:00 IST**. Every tool solves a real annoyance, uses only the Python standard
-library, ships with tests and a recorded demo, and is short enough to read in one
-sitting.
+09:00 IST**, enforced by the `schedule:` trigger in
+[`daily-publish.yml`](.github/workflows/daily-publish.yml) (03:30 UTC). Every tool
+solves a real annoyance, uses only the Python standard library, ships with tests
+and a recorded demo, and is short enough to read in one sitting.
 
 ## Categories
 
@@ -86,9 +87,12 @@ _scripts/demo.py        renders screenshots/demo.gif and preview.png
 .github/workflows/      CI for every tool, plus a manual publish workflow
 ```
 
-`publish.py` takes the first queued tool that is not published yet, moves it into
-`tools/`, stamps today's date, checks the folder is complete, regenerates the
-table above, and the change is committed and pushed.
+`publish.py` takes the first queued tool that is not published yet and validates
+it first: the folder layout, its `meta.json`, its own tests, a compile check and a
+build in a throwaway copy. Only a candidate that passes all of that is moved into
+`tools/` — atomically, with rollback — stamped with today's date, and added to the
+table above. The workflow runs that validation in a read-only job and the publish
+in a separate job, so a candidate's build code never runs with write access.
 
 ## Adding a tool
 
