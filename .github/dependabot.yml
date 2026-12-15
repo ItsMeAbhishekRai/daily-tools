@@ -1,0 +1,19 @@
+version: 2
+updates:
+  # The tools use only the standard library; the pipeline does not.
+  - package-ecosystem: "pip"
+    directory: "/_scripts"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+
+  # Keep the workflow actions current, so a pinned SHA can be reviewed.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(ci)"

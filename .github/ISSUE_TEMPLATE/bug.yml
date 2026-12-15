@@ -1,0 +1,34 @@
+name: Bug report
+description: A tool or the pipeline did something wrong
+labels: ["bug"]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Which tool or area
+      placeholder: tools/linuxhealth, _queue/15-subnet, _scripts/publish.py
+    validations:
+      required: true
+  - type: textarea
+    id: ran
+    attributes:
+      label: What you ran
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened instead
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Python version and OS
+      placeholder: Python 3.12 on Ubuntu 24.04
+  - type: markdown
+    attributes:
+      value: |
+        For a security problem, please use the private route in SECURITY.md
+        instead of this form.
