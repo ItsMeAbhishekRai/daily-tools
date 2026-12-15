@@ -307,6 +307,31 @@
         "external publisher still NOT VERIFIED",
         "403 and therefore unknown: branch protection, code-scanning setup and alerts, dependabot alerts, actions permissions and secrets"
       ]
+    },
+    {
+      "id": "mission-activation-2026-12-16",
+      "date": "2026-12-16",
+      "mode": "operating-policy",
+      "read_only": false,
+      "action": "append-only",
+      "change": "Created the daily agent schedule (09:00 IST, read-only audit) and recorded the real state of every automation.",
+      "cron_id": "01M9XH6X3VYGWKGXX48Z6W70BM",
+      "record": "metadata/operating-policy-2026-12-16.json",
+      "active": [
+        "agent daily audit 09:00 IST",
+        "tools CI on push and PR",
+        "CodeQL default setup",
+        "dependency graph"
+      ],
+      "prepared_not_active": [
+        "repository daily publish at 09:00 IST (branch DT-20261215-012)",
+        "19 improvement branches"
+      ],
+      "blocked": [
+        "403 on protection/scanning/permissions/secrets",
+        "Slack not authorised",
+        "external publisher unverified"
+      ]
     }
   ]
 }

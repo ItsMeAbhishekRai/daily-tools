@@ -1,0 +1,48 @@
+{
+  "schema": "agent-history/operating-policy@1",
+  "as_of": "2026-12-16",
+  "repository": "ItsMeAbhishekRai/daily-tools",
+  "agent_schedule": {
+    "cron_id": "01M9XH6X3VYGWKGXX48Z6W70BM",
+    "name": "daily-tools daily audit (09:00 IST)",
+    "schedule": "0 9 * * *",
+    "timezone": "Asia/Kolkata",
+    "next_fire_at": "2026-12-16 09:00 IST",
+    "status": "enabled",
+    "delivery_channel": "web",
+    "scope": "read-only audit: SHAs, all test suites, open findings, merge readiness",
+    "may_not": [
+      "merge",
+      "push",
+      "publish",
+      "open a pull request",
+      "post to Slack"
+    ]
+  },
+  "repository_schedule": {
+    "exists_on_branch": "agent-improvement/DT-20261215-012",
+    "commit": "e5b4485",
+    "workflow": ".github/workflows/daily-publish.yml",
+    "cron": "30 3 * * * (09:00 IST)",
+    "active_on_main": false,
+    "note": "merging DT-012 to main activates a daily publish that acts without a human; merge it last, after the gate is on main"
+  },
+  "external_publisher": {
+    "named_in": ".github/workflows/daily-publish.yml:3-4",
+    "status": "NOT VERIFIED",
+    "evidence": "no run, log or configuration for it exists in this repository; Actions history has 0 schedule events and 0 publish runs"
+  },
+  "blocked": [
+    "branch protection, code scanning setup and alerts, dependabot alerts, actions permissions and secrets all return 403 for this connection",
+    "Slack is not authorised, so failure notification cannot be sent there",
+    "no standing approval for unattended pushes, so a scheduled run stops at proposals"
+  ],
+  "operating_cycle": [
+    "verify the ground",
+    "test",
+    "audit",
+    "discover",
+    "report"
+  ],
+  "rule": "a finding is closed only with the command and its output; nothing is claimed as running unless it is"
+}
