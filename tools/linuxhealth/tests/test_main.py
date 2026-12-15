@@ -53,7 +53,7 @@ def test_render_text_mentions_the_sections():
 @pytest.mark.skipif(not sys.platform.startswith("linux"), reason="needs /proc")
 def test_cli_json_output_is_valid():
     result = subprocess.run(
-        [sys.executable, "-m", "linuxhealth.cli", "--json", "--top", "2"],
+        [sys.executable, "src/main.py", "--json", "--top", "2"],
         capture_output=True,
         text=True,
         timeout=60,
