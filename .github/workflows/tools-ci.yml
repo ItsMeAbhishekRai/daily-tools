@@ -27,7 +27,8 @@ jobs:
       - name: Test every tool that has tests
         run: |
           fail=0
-          for dir in tools/*/; do
+          # DT-20261215-003: candidates are tested before publication, not after.
+          for dir in tools/*/ _queue/*/; do
             if [ -d "$dir/tests" ]; then
               echo "::group::$dir"
               ( cd "$dir" && python -m pytest -q ) || fail=1
