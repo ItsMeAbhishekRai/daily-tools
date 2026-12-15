@@ -1,0 +1,509 @@
+{
+  "schema": "agent-history/fix-status@1",
+  "as_of": "2026-12-16",
+  "base_commit": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
+  "note": "FIXED_PENDING_VERIFICATION means the fix exists, has regression tests and was verified on its branch, but is not merged to main. Nothing is RESOLVED until it is merged and CI is green on main.",
+  "counts": {
+    "fixed_pending_verification": 52,
+    "open": 1,
+    "resolved": 1,
+    "total": 54
+  },
+  "branches": {
+    "01": {
+      "branch": "agent-improvement/DT-20261215-001",
+      "commit": "33282f7",
+      "findings": [
+        "DT-20261215-001",
+        "DT-20261215-045",
+        "DT-20261215-046"
+      ]
+    },
+    "02": {
+      "branch": "agent-improvement/DT-20261215-002",
+      "commit": "cbe91a4",
+      "findings": [
+        "DT-20261215-002",
+        "DT-20261215-006"
+      ]
+    },
+    "03": {
+      "branch": "agent-improvement/DT-20261215-003",
+      "commit": "179f576",
+      "findings": [
+        "DT-20261215-003",
+        "DT-20261215-007",
+        "DT-20261215-050",
+        "DT-20261215-051",
+        "DT-20261215-052"
+      ]
+    },
+    "04": {
+      "branch": "agent-improvement/DT-20261215-004",
+      "commit": "7e5bd1c",
+      "findings": [
+        "DT-20261215-004",
+        "DT-20261215-054"
+      ]
+    },
+    "05": {
+      "branch": "agent-improvement/DT-20261215-005",
+      "commit": "cb4a284",
+      "findings": [
+        "DT-20261215-005",
+        "DT-20261215-017"
+      ]
+    },
+    "06": {
+      "branch": "agent-improvement/DT-20261215-008",
+      "commit": "844493e",
+      "findings": [
+        "DT-20261215-008",
+        "DT-20261215-009",
+        "DT-20261215-015",
+        "DT-20261215-016"
+      ]
+    },
+    "07": {
+      "branch": "agent-improvement/DT-20261215-010",
+      "commit": "f49721d",
+      "findings": [
+        "DT-20261215-010",
+        "DT-20261215-053"
+      ]
+    },
+    "08": {
+      "branch": "agent-improvement/DT-20261215-012",
+      "commit": "e5b4485",
+      "findings": [
+        "DT-20261215-012"
+      ]
+    },
+    "09": {
+      "branch": "agent-improvement/DT-20261215-024",
+      "commit": "bedf651",
+      "findings": [
+        "DT-20261215-024"
+      ]
+    },
+    "10": {
+      "branch": "agent-improvement/DT-20261215-025",
+      "commit": "d099640",
+      "findings": [
+        "DT-20261215-025",
+        "DT-20261215-026"
+      ]
+    },
+    "11": {
+      "branch": "agent-improvement/DT-20261215-031",
+      "commit": "29e59f2",
+      "findings": [
+        "DT-20261215-031",
+        "DT-20261215-032",
+        "DT-20261215-033",
+        "DT-20261215-034"
+      ]
+    },
+    "12": {
+      "branch": "agent-improvement/DT-20261215-035",
+      "commit": "55f5fee",
+      "findings": [
+        "DT-20261215-035"
+      ]
+    },
+    "13": {
+      "branch": "agent-improvement/DT-20261215-036",
+      "commit": "e725eae",
+      "findings": [
+        "DT-20261215-036",
+        "DT-20261215-037"
+      ]
+    },
+    "14": {
+      "branch": "agent-improvement/DT-20261215-043",
+      "commit": "10454dd",
+      "findings": [
+        "DT-20261215-043",
+        "DT-20261215-044"
+      ]
+    },
+    "15": {
+      "branch": "agent-improvement/DT-20261215-048",
+      "commit": "a3befa2",
+      "findings": [
+        "DT-20261215-048"
+      ]
+    },
+    "16": {
+      "branch": "agent-improvement/DT-20261215-027",
+      "commit": "d9b6e72",
+      "findings": [
+        "DT-20261215-027",
+        "DT-20261215-028",
+        "DT-20261215-029",
+        "DT-20261215-030",
+        "DT-20261215-041",
+        "DT-20261215-042",
+        "DT-20261215-047",
+        "DT-20261215-049"
+      ]
+    },
+    "17": {
+      "branch": "agent-improvement/DT-20261215-038",
+      "commit": "cc45f7b",
+      "findings": [
+        "DT-20261215-038",
+        "DT-20261215-039",
+        "DT-20261215-040"
+      ]
+    },
+    "18": {
+      "branch": "agent-improvement/DT-20261215-018",
+      "commit": "04f46a3",
+      "findings": [
+        "DT-20261215-011",
+        "DT-20261215-018",
+        "DT-20261215-019",
+        "DT-20261215-020",
+        "DT-20261215-021",
+        "DT-20261215-022"
+      ]
+    },
+    "19": {
+      "branch": "agent-improvement/DT-20261215-013",
+      "commit": "178d64d",
+      "findings": [
+        "DT-20261215-013",
+        "DT-20261215-014"
+      ]
+    }
+  },
+  "findings": {
+    "DT-20261215-001": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "01",
+      "branch": "agent-improvement/DT-20261215-001",
+      "commit": "33282f7"
+    },
+    "DT-20261215-002": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "02",
+      "branch": "agent-improvement/DT-20261215-002",
+      "commit": "cbe91a4"
+    },
+    "DT-20261215-003": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "03",
+      "branch": "agent-improvement/DT-20261215-003",
+      "commit": "179f576"
+    },
+    "DT-20261215-004": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "04",
+      "branch": "agent-improvement/DT-20261215-004",
+      "commit": "7e5bd1c"
+    },
+    "DT-20261215-005": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "05",
+      "branch": "agent-improvement/DT-20261215-005",
+      "commit": "cb4a284"
+    },
+    "DT-20261215-006": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "02",
+      "branch": "agent-improvement/DT-20261215-002",
+      "commit": "cbe91a4"
+    },
+    "DT-20261215-007": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "03",
+      "branch": "agent-improvement/DT-20261215-003",
+      "commit": "179f576"
+    },
+    "DT-20261215-008": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "06",
+      "branch": "agent-improvement/DT-20261215-008",
+      "commit": "844493e"
+    },
+    "DT-20261215-009": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "06",
+      "branch": "agent-improvement/DT-20261215-008",
+      "commit": "844493e"
+    },
+    "DT-20261215-010": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "07",
+      "branch": "agent-improvement/DT-20261215-010",
+      "commit": "f49721d"
+    },
+    "DT-20261215-011": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "18",
+      "branch": "agent-improvement/DT-20261215-018",
+      "commit": "04f46a3"
+    },
+    "DT-20261215-012": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "08",
+      "branch": "agent-improvement/DT-20261215-012",
+      "commit": "e5b4485"
+    },
+    "DT-20261215-013": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "19",
+      "branch": "agent-improvement/DT-20261215-013",
+      "commit": "178d64d"
+    },
+    "DT-20261215-014": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "19",
+      "branch": "agent-improvement/DT-20261215-013",
+      "commit": "178d64d"
+    },
+    "DT-20261215-015": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "06",
+      "branch": "agent-improvement/DT-20261215-008",
+      "commit": "844493e"
+    },
+    "DT-20261215-016": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "06",
+      "branch": "agent-improvement/DT-20261215-008",
+      "commit": "844493e"
+    },
+    "DT-20261215-017": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "05",
+      "branch": "agent-improvement/DT-20261215-005",
+      "commit": "cb4a284"
+    },
+    "DT-20261215-018": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "18",
+      "branch": "agent-improvement/DT-20261215-018",
+      "commit": "04f46a3"
+    },
+    "DT-20261215-019": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "18",
+      "branch": "agent-improvement/DT-20261215-018",
+      "commit": "04f46a3"
+    },
+    "DT-20261215-020": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "18",
+      "branch": "agent-improvement/DT-20261215-018",
+      "commit": "04f46a3"
+    },
+    "DT-20261215-021": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "18",
+      "branch": "agent-improvement/DT-20261215-018",
+      "commit": "04f46a3"
+    },
+    "DT-20261215-022": {
+      "status": "OPEN",
+      "wp": "18",
+      "branch": "agent-improvement/DT-20261215-018",
+      "commit": "04f46a3",
+      "note": "deliberate: three tools keep a local byte formatter because each installs as a standalone package and cannot share an import. Standardising the convention changes user-visible output in linuxhealth, dirstat and dupfind, and their tests and recorded demos. That is a behaviour change for the owner to approve, so the finding stays open."
+    },
+    "DT-20261215-023": {
+      "status": "RESOLVED",
+      "wp": "H1",
+      "branch": "super-smart-one-history",
+      "commit": "e3b5b9f",
+      "note": "the history branch now exists; recorded in findings/resolved.json"
+    },
+    "DT-20261215-024": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "09",
+      "branch": "agent-improvement/DT-20261215-024",
+      "commit": "bedf651"
+    },
+    "DT-20261215-025": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "10",
+      "branch": "agent-improvement/DT-20261215-025",
+      "commit": "d099640"
+    },
+    "DT-20261215-026": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "10",
+      "branch": "agent-improvement/DT-20261215-025",
+      "commit": "d099640"
+    },
+    "DT-20261215-027": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "16",
+      "branch": "agent-improvement/DT-20261215-027",
+      "commit": "d9b6e72"
+    },
+    "DT-20261215-028": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "16",
+      "branch": "agent-improvement/DT-20261215-027",
+      "commit": "d9b6e72"
+    },
+    "DT-20261215-029": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "16",
+      "branch": "agent-improvement/DT-20261215-027",
+      "commit": "d9b6e72"
+    },
+    "DT-20261215-030": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "16",
+      "branch": "agent-improvement/DT-20261215-027",
+      "commit": "d9b6e72"
+    },
+    "DT-20261215-031": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "11",
+      "branch": "agent-improvement/DT-20261215-031",
+      "commit": "29e59f2"
+    },
+    "DT-20261215-032": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "11",
+      "branch": "agent-improvement/DT-20261215-031",
+      "commit": "29e59f2"
+    },
+    "DT-20261215-033": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "11",
+      "branch": "agent-improvement/DT-20261215-031",
+      "commit": "29e59f2"
+    },
+    "DT-20261215-034": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "11",
+      "branch": "agent-improvement/DT-20261215-031",
+      "commit": "29e59f2"
+    },
+    "DT-20261215-035": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "12",
+      "branch": "agent-improvement/DT-20261215-035",
+      "commit": "55f5fee"
+    },
+    "DT-20261215-036": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "13",
+      "branch": "agent-improvement/DT-20261215-036",
+      "commit": "e725eae"
+    },
+    "DT-20261215-037": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "13",
+      "branch": "agent-improvement/DT-20261215-036",
+      "commit": "e725eae"
+    },
+    "DT-20261215-038": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "17",
+      "branch": "agent-improvement/DT-20261215-038",
+      "commit": "cc45f7b"
+    },
+    "DT-20261215-039": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "17",
+      "branch": "agent-improvement/DT-20261215-038",
+      "commit": "cc45f7b"
+    },
+    "DT-20261215-040": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "17",
+      "branch": "agent-improvement/DT-20261215-038",
+      "commit": "cc45f7b"
+    },
+    "DT-20261215-041": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "16",
+      "branch": "agent-improvement/DT-20261215-027",
+      "commit": "d9b6e72"
+    },
+    "DT-20261215-042": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "16",
+      "branch": "agent-improvement/DT-20261215-027",
+      "commit": "d9b6e72"
+    },
+    "DT-20261215-043": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "14",
+      "branch": "agent-improvement/DT-20261215-043",
+      "commit": "10454dd"
+    },
+    "DT-20261215-044": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "14",
+      "branch": "agent-improvement/DT-20261215-043",
+      "commit": "10454dd"
+    },
+    "DT-20261215-045": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "01",
+      "branch": "agent-improvement/DT-20261215-001",
+      "commit": "33282f7"
+    },
+    "DT-20261215-046": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "01",
+      "branch": "agent-improvement/DT-20261215-001",
+      "commit": "33282f7"
+    },
+    "DT-20261215-047": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "16",
+      "branch": "agent-improvement/DT-20261215-027",
+      "commit": "d9b6e72"
+    },
+    "DT-20261215-048": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "15",
+      "branch": "agent-improvement/DT-20261215-048",
+      "commit": "a3befa2"
+    },
+    "DT-20261215-049": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "16",
+      "branch": "agent-improvement/DT-20261215-027",
+      "commit": "d9b6e72"
+    },
+    "DT-20261215-050": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "03",
+      "branch": "agent-improvement/DT-20261215-003",
+      "commit": "179f576"
+    },
+    "DT-20261215-051": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "03",
+      "branch": "agent-improvement/DT-20261215-003",
+      "commit": "179f576"
+    },
+    "DT-20261215-052": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "03",
+      "branch": "agent-improvement/DT-20261215-003",
+      "commit": "179f576"
+    },
+    "DT-20261215-053": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "07",
+      "branch": "agent-improvement/DT-20261215-010",
+      "commit": "f49721d"
+    },
+    "DT-20261215-054": {
+      "status": "FIXED_PENDING_VERIFICATION",
+      "wp": "04",
+      "branch": "agent-improvement/DT-20261215-004",
+      "commit": "7e5bd1c"
+    }
+  }
+}

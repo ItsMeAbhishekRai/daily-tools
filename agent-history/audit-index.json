@@ -249,6 +249,64 @@
         "cross_reference": "findings/open.json excluded[] holds DT-20261215-023 as a pointer to resolved.json, not a second record",
         "check": "programmatic: len(findings)+len(resolved)==54 and set equality with DT-20261215-001..054"
       }
+    },
+    {
+      "id": "remediation-2026-12-16-ef04d29",
+      "date": "2026-12-16",
+      "mode": "remediation",
+      "read_only": false,
+      "commit": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
+      "commit_short": "ef04d29",
+      "branch": "main",
+      "relates_to": "reconcile-2026-12-16-ef04d29",
+      "action": "append-only",
+      "scope": {
+        "work_packages": 19,
+        "branches": [
+          "agent-improvement/DT-20261215-001",
+          "agent-improvement/DT-20261215-002",
+          "agent-improvement/DT-20261215-003",
+          "agent-improvement/DT-20261215-004",
+          "agent-improvement/DT-20261215-005",
+          "agent-improvement/DT-20261215-008",
+          "agent-improvement/DT-20261215-010",
+          "agent-improvement/DT-20261215-012",
+          "agent-improvement/DT-20261215-024",
+          "agent-improvement/DT-20261215-025",
+          "agent-improvement/DT-20261215-031",
+          "agent-improvement/DT-20261215-035",
+          "agent-improvement/DT-20261215-036",
+          "agent-improvement/DT-20261215-043",
+          "agent-improvement/DT-20261215-048",
+          "agent-improvement/DT-20261215-027",
+          "agent-improvement/DT-20261215-038",
+          "agent-improvement/DT-20261215-018",
+          "agent-improvement/DT-20261215-013"
+        ],
+        "merged_to_main": 0,
+        "pull_requests": 0
+      },
+      "counts_after": {
+        "fixed_pending_verification": 52,
+        "open": 1,
+        "resolved": 1,
+        "total": 54
+      },
+      "status_semantics": "FIXED_PENDING_VERIFICATION means the fix exists, has regression tests and was verified on its branch, but is not merged to main. Nothing is RESOLVED until it is merged and CI is green on main.",
+      "report": "reviews/2026-12-16-remediation-ef04d29.md",
+      "record": "findings/status-2026-12-16.json",
+      "integrity": "metadata/integrity-2026-12-16.sha256",
+      "tests": {
+        "tools_before": 262,
+        "tools_integrated": 267,
+        "pipeline_integrated": 71
+      },
+      "integration_defects_found": 3,
+      "limits": [
+        "no Actions run of the new workflows: the branches are not on main",
+        "external publisher still NOT VERIFIED",
+        "403 and therefore unknown: branch protection, code-scanning setup and alerts, dependabot alerts, actions permissions and secrets"
+      ]
     }
   ]
 }
