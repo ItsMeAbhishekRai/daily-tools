@@ -1,0 +1,108 @@
+{
+  "schema": "agent-history/technical-review@1",
+  "id": "review-2026-12-15-ef04d29",
+  "kind": "read-only technical review",
+  "date": "2026-12-15",
+  "recorded_at": "2026-12-15T17:51:59Z",
+  "links": {
+    "audit_id": "full-2026-12-15-ef04d29",
+    "audit_record": "audits/full-audits/2026-12-15-ef04d29.json",
+    "audit_report": "audits/full-audits/2026-12-15-ef04d29.md",
+    "commit": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
+    "commit_short": "ef04d29",
+    "branch_audited": "main"
+  },
+  "status": "review complete; no finding fixed, resolved or closed",
+  "counts_before_review": {
+    "critical": 0,
+    "high": 5,
+    "medium": 7,
+    "low": 12,
+    "total": 24
+  },
+  "counts_after_review": {
+    "critical": 0,
+    "high": 4,
+    "medium": 8,
+    "low": 12,
+    "total": 24
+  },
+  "reassessments": [
+    {
+      "finding": "No. The move-before-validate defect is real and was reproduced, but its damage stays in the local working copy: the working tree is left with tools/<tool>/ present and the queue item gone, uncommitted.",
+      "location": "_scripts/publish.py:58",
+      "severity_before": "High",
+      "severity_after": "Medium",
+      "status": "open",
+      "question": "Does a failed publish persist into the next GitHub Actions run?",
+      "evidence": [
+        "forced failure in a scratch copy: exit 1, 'tools/dirstat is incomplete, missing: SECURITY.md', tools/dirstat present, _queue/01-dirstat gone",
+        "git status --short in the scratch copy showed only unstaged deletions; nothing was pushed",
+        "daily-publish.yml contains no 'if: always()' and no 'continue-on-error' (grep: no matches)",
+        "GitHub Actions skips subsequent steps in a job after a step exits non-zero, so the commit/push step at lines 28-39 never runs",
+        "each job begins with actions/checkout@v4 (line 19) on a fresh runner, so the next run starts from a clean main"
+      ],
+      "reasoning": "The stated impact - contaminating the next run - is not reachable through the in-repo workflow. What remains is bounded: the day's tool does not ship, the run goes red, the README table stays stale, and a maintainer who commits by hand from that dirty workspace could commit the half-moved state. That is an integrity risk gated behind a human action, not an automatic one.",
+      "would_be_high_if": "the external scheduled publisher commits with 'if: always()', '|| true', or from a separate job - its workflow is outside this repository and could not be verified",
+      "demonstrated": "local working copy only",
+      "fix_unchanged": "run check_layout on the queue folder before shutil.move, so a failed publish is atomic"
+    },
+    {
+      "finding": "No. shlex.split is a tokeniser, not a shell: it passes operators to execve as literal argv words. Measured against every meta.json in the repository, 14 of 54 demo strings break - 5 of 44 'demo' commands and 9 of 10 'demo_setup' entries.",
+      "location": "_scripts/demo.py:85, _scripts/demo.py:91",
+      "severity_before": "High",
+      "severity_after": "High",
+      "status": "open",
+      "question": "Is shlex.split with shell=False a correct fix?",
+      "evidence": [
+        "_queue/02-hashcheck: printf 'release build\\n' > app.bin && sha256sum app.bin -> printf receives '>', 'app.bin', '&&', 'sha256sum' as arguments; no file created, nothing hashed",
+        "_queue/16-dupfind: find dupes -type f | sort -> find receives '|' and 'sort' as path arguments",
+        "_queue/03-logscan: wc -l access.log && head -3 access.log -> wc receives '&&', 'head', '-3' as filenames",
+        "_queue/01-dirstat demo_setup: mkdir -p ... && head -c 420000 /dev/urandom > projects/videos/clip.mp4 -> the fixture tree is never built, so later demos run against an empty directory and the GIF renders an error",
+        "redirection, pipelines, ';', '$?', '$VAR', globbing and 2>/dev/null all fail the same way"
+      ],
+      "reasoning": "The proposed fix trades a shell-injection surface for 14 broken demos, and breaks them silently - the rendered GIF becomes wrong rather than failing loudly, in a project whose promise is that the GIF shows real output.",
+      "recommended_design": [
+        "argument arrays in meta.json: \"demo\": [[\"python\", \"src/main.py\", \"--top\", \"4\"]]; a string entry is still accepted for backward compatibility but parsed with shlex.split AND rejected if it contains a shell metacharacter, so migration is explicit",
+        "subprocess.run(argv_list, shell=False, ...) at demo.py:85 and :91",
+        "executable allowlist checked against os.path.basename(argv[0]) - this is the real control, because shell=False alone still permits a metadata file to invoke 'rm -rf /' or 'curl ... | bash' as a single argv",
+        "replace shell features in the fixtures rather than reimplementing them: redirection -> write bytes from Python; pipelines -> drop them; '$?' -> capture returncode in demo.py; '&&' -> separate array entries run in order",
+        "optional narrow escape hatch 'demo_setup_shell' behind an explicit CLI flag, never used by CI"
+      ],
+      "migration_cost": "14 strings across 10 candidates need rewriting, each with its demo re-rendered and checked",
+      "demonstrated": "tokenisation measured against every meta.json; no metadata command executed"
+    }
+  ],
+  "dt_003_corrected_recommendation": {
+    "finding": "DT-20261215-003",
+    "location": "tools-ci.yml:30, daily-publish.yml:26",
+    "severity": "High",
+    "status": "open",
+    "current_order": [
+      "daily-publish.yml triggers on workflow_dispatch only (lines 5-6); the scheduled path is an external agent, not in this repository",
+      "job publish on ubuntu-latest: actions/checkout@v4 (19), setup-python@v5 3.12 (21-23)",
+      "run: python _scripts/publish.py (line 26) - moves the candidate, stamps meta.json, rewrites the README table. No pip install, no pytest, no build precedes it; the only check is check_layout, and it runs after the move",
+      "Commit and push (28-39): git add -A, commit, push to main",
+      "only then does tools-ci.yml run, on push to main - after publication; its loop at line 30 covers tools/*/ only, so the queue is never tested"
+    ],
+    "corrected_recommendation": [
+      "insert a validation step in daily-publish.yml between setup-python (23) and the publish step (25-26)",
+      "resolve the candidate exactly as publish.py does - 'python _scripts/publish.py --dry-run' already prints 'would publish _queue/01-dirstat as tools/dirstat', so parse it and add no new interface",
+      "run 'python -m pytest -q' inside that queue folder",
+      "run the layout check against the queue folder before the move",
+      "run build/package validation: 'python -m compileall src' plus 'pip install .' (or 'python -m build' if pyproject.toml declares a build backend)",
+      "a non-zero exit fails the job and, with no 'if: always()', the publish and push steps are skipped automatically",
+      "optionally split into a 'validate' job with 'needs: validate' on publish - clearer in the Actions UI, a larger structural edit",
+      "extend the tools-ci.yml loop at line 30 from 'for dir in tools/*/;' to 'for dir in tools/*/ _queue/*/;' so candidates are tested at PR time",
+      "keep concurrency: daily-publish / cancel-in-progress: false (11-13) unchanged; a validation step inside the same job inherits it"
+    ],
+    "architecture_preserved": "scaffold.py -> demo.py -> publish.py untouched; no change to publish.py's interface or to the trigger",
+    "open_caveat": "the scheduled publisher is outside the repository, so gating daily-publish.yml does not by itself gate the daily publish; closing DT-20261215-003 properly needs that agent's definition"
+  },
+  "limits": [
+    "no GitHub Actions execution was dispatched; the step-skipping and fresh-checkout behaviour is the documented default, not an observed run",
+    "the external scheduled publisher's commit and failure behaviour is outside this repository and unverified",
+    "no metadata command was executed; the 14/54 figure comes from tokenising the strings, not from running them",
+    "tools/linuxhealth's own suite was not re-run in this review pass"
+  ]
+}

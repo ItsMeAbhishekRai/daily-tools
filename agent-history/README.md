@@ -6,6 +6,8 @@ The durable audit history for `ItsMeAbhishekRai/daily-tools`, kept on the
 - **Branch created:** 2026-12-15T17:49:32Z from `main` @ `ef04d29`
 - **First audit:** 2026-12-15, read-only, at `ef04d29`
 - **Findings recorded:** 24 (0 Critical, 5 High, 7 Medium, 12 Low as reported)
+- **Current state after review:** 24 open (0 Critical, 4 High, 8 Medium, 12 Low)
+- **Technical review:** `reviews/2026-12-15-technical-review-ef04d29.md`
 
 ## Layout
 
@@ -16,6 +18,7 @@ The durable audit history for `ItsMeAbhishekRai/daily-tools`, kept on the
 | `audits/full-audits/` | the full report and its structured record |
 | `audits/tool-audits/` | per-tool audits |
 | `audits/security-audits/` | security-only passes |
+| `reviews/` | read-only technical reviews of an audit, kept separate from the report they review |
 | `findings/open.json` | every unresolved finding, by id |
 | `findings/resolved.json` | resolved findings, with verification evidence |
 | `findings/recurring.json` | classes that keep returning |

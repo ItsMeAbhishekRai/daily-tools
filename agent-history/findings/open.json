@@ -232,5 +232,21 @@
       "verified": false,
       "characterisation": "plausible risk"
     }
-  ]
+  ],
+  "counts_current": {
+    "critical": 0,
+    "high": 4,
+    "medium": 8,
+    "low": 12,
+    "total": 24
+  },
+  "counts_as_reported": {
+    "critical": 0,
+    "high": 5,
+    "medium": 7,
+    "low": 12,
+    "total": 24
+  },
+  "reviewed_by": "review-2026-12-15-ef04d29",
+  "note": "DT-20261215-001 and DT-20261215-002 remain open; the review changed severity/approach only"
 }

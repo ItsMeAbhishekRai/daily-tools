@@ -49,7 +49,35 @@
         "no GitHub Actions run history read",
         "no Slack, no issue tracker, no advisory data",
         "external scheduled publisher outside the repository, uninspected"
-      ]
+      ],
+      "reviews": [
+        {
+          "id": "review-2026-12-15-ef04d29",
+          "date": "2026-12-15",
+          "record": "reviews/2026-12-15-technical-review-ef04d29.json",
+          "report": "reviews/2026-12-15-technical-review-ef04d29.md",
+          "affects": [
+            "DT-20261215-001",
+            "DT-20261215-002",
+            "DT-20261215-003"
+          ],
+          "counts_after": {
+            "critical": 0,
+            "high": 4,
+            "medium": 8,
+            "low": 12,
+            "total": 24
+          }
+        }
+      ],
+      "counts_current": {
+        "critical": 0,
+        "high": 4,
+        "medium": 8,
+        "low": 12,
+        "total": 24
+      },
+      "report_sha256": "9af6046df0d04cbfee796c26a9cc10af75881d11d8c3ca54f4610f06b11af9fe"
     }
   ]
 }

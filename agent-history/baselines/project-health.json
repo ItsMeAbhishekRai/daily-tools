@@ -10,7 +10,22 @@
       "low": 12,
       "total": 24,
       "verdict": "NOT READY to publish today's tool",
-      "note": "first audit, no prior baseline to compare"
+      "note": "first audit, no prior baseline to compare",
+      "counts_as_reported": {
+        "critical": 0,
+        "high": 5,
+        "medium": 7,
+        "low": 12,
+        "total": 24
+      },
+      "counts_current": {
+        "critical": 0,
+        "high": 4,
+        "medium": 8,
+        "low": 12,
+        "total": 24
+      },
+      "review": "review-2026-12-15-ef04d29"
     }
   ]
 }
