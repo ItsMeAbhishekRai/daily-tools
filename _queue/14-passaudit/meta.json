@@ -6,7 +6,15 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "python src/main.py password",
-    "python src/main.py 'v7Kq2!mZx9#Lp4Rt'"
+    [
+      "python",
+      "src/main.py",
+      "password"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "v7Kq2!mZx9#Lp4Rt"
+    ]
   ]
 }

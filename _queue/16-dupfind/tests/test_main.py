@@ -1,4 +1,4 @@
-import main as cli
+import dupfind_main as cli
 
 
 def _write(folder, name, content):
@@ -78,3 +78,18 @@ def test_main_exit_codes(tmp_path, capsys):
 def test_main_rejects_a_file(capsys, tmp_path):
     target = _write(tmp_path, "a.txt", "x")
     assert cli.main([str(target)]) == 2
+
+
+# --- regression test for DT-20261215-044 ------------------------------------
+
+def test_walk_errors_are_collected(tmp_path):
+    locked = tmp_path / "locked"
+    locked.mkdir()
+    (locked / "f.bin").write_bytes(b"x" * 10)
+    locked.chmod(0o000)
+    try:
+        errors = []
+        list(cli.walk_files(str(tmp_path), 1, errors))
+        assert errors, "an unreadable folder must be reported"
+    finally:
+        locked.chmod(0o755)

@@ -6,6 +6,15 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "python src/main.py 500000 --rate 9.5 --months 60 --schedule"
+    [
+      "python",
+      "src/main.py",
+      "500000",
+      "--rate",
+      "9.5",
+      "--months",
+      "60",
+      "--schedule"
+    ]
   ]
 }

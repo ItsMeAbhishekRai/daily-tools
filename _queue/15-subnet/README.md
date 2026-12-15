@@ -42,7 +42,7 @@ The still above is the final frame, saved as `screenshots/preview.png`.
 
 ```bash
 git clone https://github.com/ItsMeAbhishekRai/daily-tools.git
-cd daily-tools/tools/subnet
+cd daily-tools/_queue/15-subnet
 python src/main.py --help
 ```
 
@@ -74,8 +74,8 @@ Mask, broadcast, host range and host count for a /24.
 | OS | Status |
 | --- | --- |
 | Linux | supported |
-| macOS | supported |
-| Windows | supported (PowerShell or cmd) |
+| macOS | not tested |
+| Windows | not tested |
 | Termux (Android) | supported |
 
 CI runs from the repository root: GitHub only executes workflows stored in `.github/workflows/` at the root of a repo, so this tool is covered by [`tools-ci.yml`](../../.github/workflows/tools-ci.yml) instead of a workflow inside its own folder.
@@ -97,7 +97,7 @@ path. From the repository root, use the CI workflow instead.
 - The tool never sends your data anywhere unless the description above says it
   talks to the network
 - No telemetry, no analytics, no tracking
-- No secrets are stored; API keys, if any, are read from the environment
+- This tool needs no credentials: it makes no network calls and reads no API keys
 
 ## License
 

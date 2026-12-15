@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-import main as cli
+import aitext_main as cli
 
 
 def test_build_prompt_for_each_task():
@@ -90,3 +90,24 @@ def test_dry_run_never_calls_the_network(tmp_path, capsys, monkeypatch):
 
 def test_missing_file_is_an_error(capsys):
     assert cli.main(["/nope/missing.txt"]) == 2
+
+
+# --- regression tests for DT-20261215-039 and -040 --------------------------
+
+def test_null_model_response_is_a_clean_error():
+    provider = {"kind": "ollama", "base_url": "http://x", "model": "m", "api_key": None}
+    transport = lambda url, payload, headers, timeout: b'{"response": null}'
+    with pytest.raises(ValueError) as exc:
+        cli.ask("p", provider, transport=transport)
+    assert "unexpected" in str(exc.value)
+
+
+def test_base_url_without_key_is_refused(tmp_path, monkeypatch, capsys):
+    """It used to fall back to Ollama silently."""
+    target = tmp_path / "a.txt"
+    target.write_text("some text")
+    monkeypatch.setenv("AI_BASE_URL", "https://api.example.com/v1")
+    monkeypatch.delenv("AI_API_KEY", raising=False)
+    assert cli.main([str(target), "--dry-run"]) == 2
+    err = capsys.readouterr().err
+    assert "AI_API_KEY" in err

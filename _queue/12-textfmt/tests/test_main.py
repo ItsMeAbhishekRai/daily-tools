@@ -1,4 +1,4 @@
-import main as cli
+import textfmt_main as cli
 
 MESSY = "  apple  \nalpha\n\nalpha\n   \nbanana\napple\n\n\ncherry  \n"
 

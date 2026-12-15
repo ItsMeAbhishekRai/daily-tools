@@ -1,6 +1,6 @@
 import json
 
-import main as cli
+import renamer_main as cli
 
 
 def _touch(folder, *names):
@@ -118,3 +118,57 @@ def test_apply_allows_a_chain_of_renames(tmp_path):
 
 def test_missing_folder_is_an_error(tmp_path):
     assert cli.main([str(tmp_path / "nope"), "-p", "p{n}"]) == 2
+
+
+# --- regression tests for DT-20261215-031, -032, -033, -034 -----------------
+
+def _files(folder, names):
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        (folder / name).write_text("x")
+
+
+def test_pattern_cannot_escape_the_folder(tmp_path):
+    """'../moved_{n}' used to move files out of the named folder."""
+    folder = tmp_path / "sub"
+    _files(folder, ["a.txt", "b.txt"])
+    assert cli.main([str(folder), "-p", "../moved_{n}", "--apply"]) == 2
+    assert sorted(p.name for p in folder.iterdir()) == ["a.txt", "b.txt"]
+    assert not (tmp_path / "moved_1.txt").exists()
+
+
+def test_absolute_pattern_is_refused(tmp_path):
+    folder = tmp_path / "sub"
+    _files(folder, ["a.txt"])
+    assert cli.main([str(folder), "-p", "/tmp/elsewhere_{n}", "--apply"]) == 2
+    assert (folder / "a.txt").exists()
+
+
+def test_oversized_name_is_refused(tmp_path):
+    """'{n:>50000000}' produced 150 MB of plan text."""
+    folder = tmp_path / "sub"
+    _files(folder, ["a.txt"])
+    assert cli.main([str(folder), "-p", "{n:>50000000}"]) == 2
+
+
+def test_failed_rename_restores_every_name(tmp_path):
+    """A directory named .renamer-b.txt used to abort mid-way with a traceback."""
+    folder = tmp_path / "sub"
+    _files(folder, ["a.txt", "b.txt"])
+    (folder / ".renamer-b.txt").mkdir()
+    rc = cli.main([str(folder), "-p", "x{n}", "--apply"])
+    assert rc == 1
+    assert (folder / "a.txt").exists(), "a.txt must be back at its original name"
+    assert (folder / "b.txt").exists()
+    assert not (folder / "x1.txt").exists()
+
+
+def test_undo_reverses_a_manifest(tmp_path):
+    folder = tmp_path / "sub"
+    _files(folder, ["a.txt", "b.txt"])
+    manifest = tmp_path / "undo.json"
+    assert cli.main([str(folder), "-p", "renamed_{n}", "--apply",
+                     "--undo-file", str(manifest)]) == 0
+    assert sorted(p.name for p in folder.iterdir()) == ["renamed_1.txt", "renamed_2.txt"]
+    assert cli.main(["--undo", str(manifest)]) == 0
+    assert sorted(p.name for p in folder.iterdir()) == ["a.txt", "b.txt"]

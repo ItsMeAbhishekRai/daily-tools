@@ -1,6 +1,6 @@
 import os
 
-import main as cli
+import dirstat_main as cli
 
 
 def test_human():

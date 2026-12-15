@@ -17,11 +17,11 @@ dependencies = []
 dev = ["pytest>=7"]
 
 [project.scripts]
-jsonfmt = "main:main"
+jsonfmt = "jsonfmt_main:main"
 
 [project.urls]
-Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/jsonfmt"
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/13-jsonfmt"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
-py-modules = ["main"]
+py-modules = ["jsonfmt_main"]

@@ -17,11 +17,11 @@ dependencies = []
 dev = ["pytest>=7"]
 
 [project.scripts]
-emicalc = "main:main"
+emicalc = "emicalc_main:main"
 
 [project.urls]
-Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/emicalc"
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/09-emicalc"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
-py-modules = ["main"]
+py-modules = ["emicalc_main"]

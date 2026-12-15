@@ -1,6 +1,6 @@
 import pytest
 
-import main as cli
+import emicalc_main as cli
 
 
 def test_emi_is_in_the_expected_range():
@@ -60,3 +60,21 @@ def test_main_prints_the_table(capsys):
 
 def test_main_rejects_bad_tenure(capsys):
     assert cli.main(["500000", "--months", "0"]) == 2
+
+
+# --- regression tests for DT-20261215-027 and -028 --------------------------
+
+def test_large_rate_is_rejected(capsys):
+    """Used to raise an uncaught OverflowError."""
+    assert cli.main(["500000", "-r", "100000", "-m", "360"]) == 2
+    assert "rate" in capsys.readouterr().err
+
+
+def test_absurd_tenure_is_rejected(capsys):
+    """3,000,000 months printed a 250,000-year loan as valid."""
+    assert cli.main(["500000", "-m", "3000000"]) == 2
+    assert "1200" in capsys.readouterr().err
+
+
+def test_normal_loan_still_works():
+    assert cli.main(["500000", "-r", "9.5", "-m", "60"]) == 0

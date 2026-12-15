@@ -6,7 +6,15 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "python src/main.py https://github.com",
-    "python src/main.py https://github.com/this-page-does-not-exist"
+    [
+      "python",
+      "src/main.py",
+      "https://github.com"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "https://github.com/this-page-does-not-exist"
+    ]
   ]
 }

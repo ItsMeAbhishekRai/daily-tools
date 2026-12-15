@@ -6,8 +6,24 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "python src/main.py --length 8",
-    "python src/main.py --length 8 --no-entropy",
-    "python src/main.py --length 24"
+    [
+      "python",
+      "src/main.py",
+      "--length",
+      "8"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "--length",
+      "8",
+      "--no-entropy"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "--length",
+      "24"
+    ]
   ]
 }

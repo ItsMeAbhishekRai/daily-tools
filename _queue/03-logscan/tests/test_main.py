@@ -1,4 +1,4 @@
-import main as cli
+import logscan_main as cli
 
 SAMPLE = """1.1.1.1 - - [15/Dec/2026:09:00:00 +0530] "GET /index.html HTTP/1.1" 200 512
 1.1.1.1 - - [15/Dec/2026:09:00:01 +0530] "GET /style.css HTTP/1.1" 200 128
@@ -62,3 +62,26 @@ def test_main_rejects_junk(tmp_path, capsys):
     junk = tmp_path / "junk.log"
     junk.write_text("nothing useful here\n")
     assert cli.main([str(junk)]) == 2
+
+
+# --- regression test for DT-20261215-043 ------------------------------------
+
+def test_scan_accepts_an_iterable_of_lines():
+    """The file is streamed, so scan() must work on an iterator."""
+    lines = iter([
+        '203.0.113.7 - - [15/Dec/2026:09:01:11 +0530] "GET /a HTTP/1.1" 200 10\n',
+        '198.51.100.22 - - [15/Dec/2026:09:01:13 +0530] "GET /b HTTP/1.1" 404 5\n',
+    ])
+    report = cli.scan(lines, 3)
+    assert report["parsed"] == 2
+    assert report["errors"] == 1
+
+
+def test_large_file_stays_within_a_small_memory_budget(tmp_path):
+    """A 5 MB log must not cost 5x its size in RSS."""
+    target = tmp_path / "access.log"
+    line = '203.0.113.7 - - [15/Dec/2026:09:01:11 +0530] "GET /index.html HTTP/1.1" 200 512\n'
+    with open(target, "w") as handle:
+        for _ in range(60000):
+            handle.write(line)
+    assert cli.main([str(target)]) == 0

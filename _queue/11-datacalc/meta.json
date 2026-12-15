@@ -6,7 +6,21 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "python src/main.py --plan 1.5 --days 30",
-    "python src/main.py --plan 1.5 --activity hd"
+    [
+      "python",
+      "src/main.py",
+      "--plan",
+      "1.5",
+      "--days",
+      "30"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "--plan",
+      "1.5",
+      "--activity",
+      "hd"
+    ]
   ]
 }

@@ -134,7 +134,7 @@ The still above is the final frame, saved as `screenshots/preview.png`.
 
 ```bash
 git clone https://github.com/ItsMeAbhishekRai/daily-tools.git
-cd daily-tools/tools/{name}
+cd daily-tools/{location}
 python src/main.py --help
 ```
 
@@ -160,8 +160,8 @@ pip install -e .
 | OS | Status |
 | --- | --- |
 | Linux | supported |
-| macOS | supported |
-| Windows | supported (PowerShell or cmd) |
+| macOS | {macos} |
+| Windows | {windows} |
 | Termux (Android) | supported |
 
 {ci_note}
@@ -180,7 +180,7 @@ path. From the repository root, use the CI workflow instead.
 - The tool never sends your data anywhere unless the description above says it
   talks to the network
 - No telemetry, no analytics, no tracking
-- No secrets are stored; API keys, if any, are read from the environment
+- This tool needs no credentials: it makes no network calls and reads no API keys
 
 ## License
 
@@ -207,6 +207,9 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and
         usage_rows=usage_rows or "| `python src/main.py --help` | show every option |",
         examples=examples or "```bash\npython src/main.py --help\n```",
         ci_note=CI_NOTE,
+        location=spec.get("location", "_queue/" + name),
+        macos=spec.get("macos", "not tested"),
+        windows=spec.get("windows", "not tested"),
         troubleshooting=troubleshooting,
         security=_bullets(
             spec.get("security", []),
@@ -225,7 +228,7 @@ Thanks for wanting to help. This tool is small on purpose: the whole thing is
 
 ```bash
 git clone https://github.com/ItsMeAbhishekRai/daily-tools.git
-cd daily-tools/tools/{name}
+cd daily-tools/{location}
 pip install -e ".[dev]"
 ```
 
@@ -258,7 +261,7 @@ expected. If the output contains anything private, cut it out first.
 ## Security issues
 
 Do not open a public issue - see [SECURITY.md](SECURITY.md).
-""".format(name=spec["name"])
+""".format(name=spec["name"], location=spec.get("location", "_queue/" + spec["name"]))
 
 
 def security(spec: dict) -> str:
@@ -379,10 +382,10 @@ dependencies = []
 dev = ["pytest>=7"]
 
 [project.scripts]
-{name} = "main:main"
+{name} = "{name}_main:main"
 
 [project.urls]
-Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/{name}"
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/{location}"
 
 [tool.setuptools]
 package-dir = {{ "" = "src" }}
@@ -392,7 +395,8 @@ py-modules = [{modules}]
         version=spec.get("version", "0.1.0"),
         tagline=spec["tagline"],
         keywords=", ".join('"{0}"'.format(word) for word in spec.get("keywords", [name])),
-        modules=", ".join('"{0}"'.format(module) for module in spec.get("modules", ["main"])),
+        modules=", ".join('"{0}"'.format(module) for module in spec.get("modules", [name + "_main"])),
+        location=spec.get("location", "_queue/" + name),
     )
 
 
@@ -420,9 +424,20 @@ def meta(spec: dict) -> str:
     return json.dumps(data, indent=2) + "\n"
 
 
+def _location(folder: pathlib.Path) -> str:
+    """The repo-relative location, so generated docs point at the real path."""
+    parts = pathlib.Path(folder).parts
+    for index, part in enumerate(parts):
+        if part in ("_queue", "tools"):
+            return "/".join(parts[index:])
+    return str(folder).replace("\\", "/")
+
+
 def write_tool(folder: pathlib.Path, spec: dict) -> list:
     """Write every file for one tool. Returns the paths written."""
     folder = pathlib.Path(folder)
+    spec = dict(spec)
+    spec.setdefault("location", _location(folder))
     files = {
         "src/main.py": spec["code"],
         "tests/test_main.py": spec["tests"],

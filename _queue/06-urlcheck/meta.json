@@ -6,6 +6,13 @@
   "language": "Python",
   "added": "",
   "demo": [
-    "python src/main.py https://github.com https://example.com https://github.com/this-page-does-not-exist; echo \"exit code: $?\""
+    [
+      "python",
+      "src/main.py",
+      "https://github.com",
+      "https://example.com",
+      "https://github.com/this-page-does-not-exist"
+    ],
+    "@exit"
   ]
 }

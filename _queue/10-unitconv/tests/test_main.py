@@ -1,6 +1,6 @@
 import pytest
 
-import main as cli
+import unitconv_main as cli
 
 
 def test_length_conversion():

@@ -2,7 +2,7 @@ import string
 
 import pytest
 
-import main as cli
+import passgen_main as cli
 
 
 def test_generate_has_the_requested_length():
@@ -89,3 +89,11 @@ def test_main_phrase(capsys):
 
 def test_main_rejects_bad_count(capsys):
     assert cli.main(["--count", "0"]) == 2
+
+
+# --- regression test for DT-20261215-042 ------------------------------------
+
+def test_phrase_zero_is_rejected(capsys):
+    """`--phrase 0` used to be treated as absent and generated a password."""
+    assert cli.main(["--phrase", "0"]) == 2
+    assert "two words" in capsys.readouterr().err

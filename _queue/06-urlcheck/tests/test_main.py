@@ -1,6 +1,6 @@
 import urllib.error
 
-import main as cli
+import urlcheck_main as cli
 
 
 class FakeResponse:
@@ -74,3 +74,24 @@ def test_main_reports_failures_with_exit_code(monkeypatch, capsys):
     assert cli.main(["https://good.example"]) == 0
     assert cli.main(["https://good.example", "https://bad.example"]) == 1
     assert "2 checked, 1 failed" in capsys.readouterr().out
+
+
+# --- regression test for DT-20261215-035 ------------------------------------
+
+def test_response_without_a_status_does_not_crash(tmp_path):
+    """A file:// URL returns a response with no status; it must be a FAIL row."""
+    target = tmp_path / "somefile"
+    target.write_text("x")
+    ok, status, seconds, error = cli.check("file://" + str(target))
+    assert ok is False
+    assert status is None
+    assert "no status" in error
+
+
+def test_one_bad_url_does_not_kill_the_whole_run(tmp_path, capsys):
+    target = tmp_path / "f"
+    target.write_text("x")
+    rc = cli.main(["file://" + str(target), "http://127.0.0.1:1"])
+    out = capsys.readouterr().out
+    assert "FAIL" in out
+    assert rc == 1
