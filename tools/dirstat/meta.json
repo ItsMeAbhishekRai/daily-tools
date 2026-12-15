@@ -4,7 +4,7 @@
   "category": "Linux Tools",
   "difficulty": "easy",
   "language": "Python",
-  "added": "",
+  "added": "2026-12-15",
   "demo": [
     "python src/main.py projects --top 5"
   ],

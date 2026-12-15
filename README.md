@@ -22,7 +22,8 @@ sitting.
 <!-- TOOLS:START -->
 | # | Tool | What it does | Category | Difficulty | Added |
 | --- | --- | --- | --- | --- | --- |
-| 1 | [linuxhealth](tools/linuxhealth) | One screen, one command: is this Linux box healthy or not? | Linux Tools | medium | 2026-12-15 |
+| 1 | [dirstat](tools/dirstat) | Find out where your disk space went, sorted, in one screen. | Linux Tools | easy | 2026-12-15 |
+| 2 | [linuxhealth](tools/linuxhealth) | One screen, one command: is this Linux box healthy or not? | Linux Tools | medium | 2026-12-15 |
 <!-- TOOLS:END -->
 
 ## What every tool folder contains
