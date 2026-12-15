@@ -1,0 +1,236 @@
+{
+  "schema": "agent-history/findings-open@1",
+  "as_of": "2026-12-15",
+  "commit": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
+  "total": 24,
+  "findings": [
+    {
+      "id": "DT-20261215-001",
+      "severity": "High",
+      "location": "_scripts/demo.py:91` (same defect at `_scripts/demo.py:85`)",
+      "detail": "`subprocess.run(command, shell=True, ...)` executes the `demo` string from a tool's `meta.json`; `:85` does the same with `demo_setup`. Both are repository content a PR author controls — `_queue/01-dirstat/meta.json`'s `demo_setup` is already a live `mkdir`/`head` shell chain. **Preconditions, and whether they hold today:** the flaw fires when someone runs `python _scripts/demo.py <folder>`. `grep -rn \"demo\\|scaffol…",
+      "status": "open",
+      "verified": false,
+      "characterisation": "plausible risk",
+      "severity_original": "High",
+      "review": {
+        "date": "2026-12-15",
+        "reason": "Proposed shlex.split fix rejected: it breaks 14 of 54 real meta.json demo strings (5 of 44 demo, 9 of 10 demo_setup) because shlex tokenises shell operators into literal argv. Recommended design: argument arrays in meta.json, shell=False, and an executable allowlist.",
+        "demonstrated": "tokenisation measured against every meta.json"
+      }
+    },
+    {
+      "id": "DT-20261215-002",
+      "severity": "Medium",
+      "location": "_scripts/publish.py:58` (validation at `_scripts/publish.py:144`)",
+      "detail": "`shutil.move` runs before `check_layout()`, so a tool that fails validation has already moved into `tools/` and left `_queue/` — and `next_item()` at `:43-50` treats any `tools/` directory as published, so it is skipped forever. **Reproduced** in a throwaway `cp -r` copy (`/tmp/pubtest`, `CONTRIBUTING.md` deleted from `01-dirstat`): `tools/dirstat is incomplete, missing: CONTRIBUTING.md`, `rc=1`, then `tools/` holds…",
+      "status": "open",
+      "verified": true,
+      "characterisation": "demonstrated",
+      "severity_original": "High",
+      "review": {
+        "date": "2026-12-15",
+        "reason": "A failed publish leaves the damage uncommitted; daily-publish.yml has no if: always() or continue-on-error, so the commit/push step is skipped, and every Actions job starts from a fresh checkout. Not reachable through the in-repo workflow; High only if the external scheduled publisher commits on failure, which is outside this repository and unverified.",
+        "demonstrated": "local working copy only"
+      }
+    },
+    {
+      "id": "DT-20261215-003",
+      "severity": "High",
+      "location": ".github/workflows/tools-ci.yml:30` with `.github/workflows/daily-publish.yml:26",
+      "detail": "CI iterates `for dir in tools/*/` only — never `_queue/*/` — and `daily-publish.yml` runs `publish.py` with no pytest step before `git commit`/`git push` at `:38-39`. The gate is inverted: a tool's tests first run **after** it is public on `main`. To be exact about what this does not say: `_queue/01-dirstat` → **`9 passed in 0.02s`**, `tools/linuxhealth` → **`24 passed in 0.10s`**. The defect is not a failing artefa…",
+      "status": "open",
+      "verified": false,
+      "characterisation": "plausible risk"
+    },
+    {
+      "id": "DT-20261215-004",
+      "severity": "High",
+      "location": "tools/linuxhealth/pyproject.toml:27",
+      "detail": "`py-modules = [\"main\"]` declares only `main`, but `tools/linuxhealth/src/main.py:10` does `import collect`, and `collect.py` sits beside it undeclared. **Reproduced:** `pip wheel --no-deps .` produced a wheel whose entire contents are `main.py` + `dist-info/` — no `collect.py`; running the entry point from it gives `File \"/tmp/tgt/main.py\", line 10, in <module> / import collect / ModuleNotFoundError: No module named…",
+      "status": "open",
+      "verified": true,
+      "characterisation": "demonstrated"
+    },
+    {
+      "id": "DT-20261215-005",
+      "severity": "High",
+      "location": "tools/linuxhealth/src/collect.py:179",
+      "detail": "`failed_units()` returns `[]` on any `OSError`/`SubprocessError` (`:180`) and again on a non-zero `systemctl` exit (`:182`); the caller cannot distinguish \"no failed units\" from \"the check never ran\", and `tools/linuxhealth/src/main.py:139-140` prints `FAILED SERVICES none` for both. **Reproduced** on a host without systemd (`command -v systemctl` → `NOT INSTALLED`): `python src/main.py` printed `FAILED SERVICES non…",
+      "status": "open",
+      "verified": true,
+      "characterisation": "demonstrated"
+    },
+    {
+      "id": "DT-20261215-006",
+      "severity": "Medium",
+      "location": "_scripts/publish.py:61",
+      "detail": "`meta = json.loads(...) if meta_path.exists() else {}` fabricates a `meta.json` at `:62-64`, which then satisfies `check_layout()`'s own `meta.json` requirement at `:84` — the publisher writes the file it is about to check for. **Reproduced** (`/tmp/pt3`, `meta.json` deleted): `published tools/dirstat`, rc=0, with `{\"name\": \"dirstat\", \"added\": \"2026-12-15\"}` and README row 25 rendered `| 1 | [dirstat](tools/dirstat)…",
+      "status": "open",
+      "verified": true,
+      "characterisation": "demonstrated"
+    },
+    {
+      "id": "DT-20261215-007",
+      "severity": "Medium",
+      "location": ".github/workflows/daily-publish.yml:32",
+      "detail": "`git add -A` stages the whole working tree, while the commit message at `:37-38` names only the tool it believes it published. **Exposure: demonstrated locally, plausible-not-demonstrated in CI.** In the `/tmp/pubtest` sequence (failed publish, then a second publish in the same workspace), `git add -A` staged 14 ` D _queue/01-dirstat/...` deletions, `?? tools/dirstat/` (the incomplete tool) and `tools/hashcheck/` —…",
+      "status": "open",
+      "verified": false,
+      "characterisation": "plausible risk"
+    },
+    {
+      "id": "DT-20261215-008",
+      "severity": "Medium",
+      "location": "_queue/01-dirstat/src/main.py:66",
+      "detail": "`total = sum(size for ... in entries)` sums only the *displayed* entries (≤ `--top N`, default 10) yet `:68` prints it as the headline figure. **Reproduced:** `dirstat /tmp/fx/projects` → `(5.0K in 3 entries)` while `du -sb /tmp/fx/projects` → `17388` bytes (17.0K). A disk-usage tool showing a total that is not the total. Fix: label `(top 3 of 12, 17.0K total)` and compute the real total via `dir_size(path)`.",
+      "status": "open",
+      "verified": true,
+      "characterisation": "demonstrated"
+    },
+    {
+      "id": "DT-20261215-009",
+      "severity": "Medium",
+      "location": "_queue/01-dirstat/src/main.py:24` (and `:38`)",
+      "detail": "`os.walk(path, onerror=lambda err: None)` discards every permission error and `entry_size` returns `0` on `OSError` (`:38-39`), so an unreadable directory is reported as **0B with exit 0**. **Reproduced:** `chmod 000 /tmp/fx/locked` (holding a 4000-byte file) → `---------------- 0B locked/`, rc=0. README:16,25 documents skipping unreadable files — the silence and the `0B` are what mislead: the space appears to be no…",
+      "status": "open",
+      "verified": true,
+      "characterisation": "demonstrated"
+    },
+    {
+      "id": "DT-20261215-010",
+      "severity": "Medium",
+      "location": ".github/workflows/tools-ci.yml:31",
+      "detail": "`if [ -d \"$dir/tests\" ]` silently skips a tool with no `tests/` directory and still exits 0, under a step named \"Test every tool that has tests\". `publish.py:84` requires `tests/test_main.py` at publish, but only for presence, not content. Fix: `else echo \"::error::$dir has no tests\"; fail=1`.",
+      "status": "open",
+      "verified": false,
+      "characterisation": "plausible risk"
+    },
+    {
+      "id": "DT-20261215-011",
+      "severity": "Medium",
+      "location": "tools/linuxhealth/README.md:89` (root cause `_scripts/scaffold.py:163`)",
+      "detail": "The generated OS table claims `macOS | supported` (`:89`) and `Windows | supported (PowerShell or cmd)` (`:90`), but the tool reads `/proc/meminfo`, `/proc/loadavg`, `/proc/uptime`, `/proc/<pid>/statm` and calls `systemctl`. On any non-Linux host it cannot start: `python src/main.py --path /nope` → `linuxhealth: cannot read /nope - this tool needs Linux with /proc mounted`, rc=1. The table is identical in all 21 fol…",
+      "status": "open",
+      "verified": false,
+      "characterisation": "plausible risk"
+    },
+    {
+      "id": "DT-20261215-012",
+      "severity": "Medium",
+      "location": "README.md:3",
+      "detail": "\"one new tool published every day at 09:00 IST\" has no in-repo enforcement: no workflow contains `schedule:`/`cron:`, and `daily-publish.yml:3` says the daily publish is done by \"a scheduled agent\" that lives outside this repository. If that agent stops, nothing publishes, no workflow fails, nothing notices, and the README keeps promising a daily tool. Fix: add `schedule: - cron: \"30 3 * * *\"` (09:00 IST) or state t…",
+      "status": "open",
+      "verified": false,
+      "characterisation": "plausible risk"
+    },
+    {
+      "id": "DT-20261215-013",
+      "severity": "Low",
+      "location": "CONTRIBUTING.md` absent at the repository root",
+      "detail": "`ls -a | grep CONTRIBUTING` → nothing at root; 21 per-folder copies exist. No single place states how to add a tool, which branch to target, or what the publish gate requires, so the copies drift and the real process (queue → publish.py → CI) is written down nowhere.",
+      "status": "open",
+      "verified": false,
+      "characterisation": "plausible risk"
+    },
+    {
+      "id": "DT-20261215-014",
+      "severity": "Low",
+      "location": "SECURITY.md` absent at the repository root",
+      "detail": "`ls -a | grep SECURITY` → nothing at root; 21 per-tool copies exist. No stated private disclosure route, so a researcher finding a flaw — e.g. the `shell=True` execution in `demo.py` — has only a public issue, disclosing it before a fix exists.",
+      "status": "open",
+      "verified": false,
+      "characterisation": "plausible risk"
+    },
+    {
+      "id": "DT-20261215-015",
+      "severity": "Low",
+      "location": "_queue/01-dirstat/src/main.py:54",
+      "detail": "`return entries[:limit]` with a negative `--top` returns *all but the last N* entries. Reproduced: `--top -1` listed 2 of 3 entries and reported `(5.0K in 2 entries)`, rc=0. Fix: reject `limit < 1` in `main()`.",
+      "status": "open",
+      "verified": true,
+      "characterisation": "demonstrated"
+    },
+    {
+      "id": "DT-20261215-016",
+      "severity": "Low",
+      "location": "_queue/01-dirstat/src/main.py:70",
+      "detail": "`--top 0` makes `top_entries` return `[]`, so `render` prints `nothing readable here` and `main` returns 0 on a folder full of files. Reproduced: `(0B in 0 entries)` / `nothing readable here`, rc=0 — a false statement about the filesystem reported as success. Fix: validate the limit, or emit a distinct message.",
+      "status": "open",
+      "verified": true,
+      "characterisation": "demonstrated"
+    },
+    {
+      "id": "DT-20261215-017",
+      "severity": "Low",
+      "location": "tools/linuxhealth/src/main.py:161",
+      "detail": "Two silent-argument behaviours: `--top -3` reaches `collect.top_processes` → `if limit <= 0: return []` (`collect.py:144-145`), so the whole TOP PROCESSES section vanishes at rc=0 (verified); and `--path /etc/hostname` is accepted and silently reports the filesystem *containing* the file, since `shutil.disk_usage` succeeds on a file (verified, rc=0). Fix: validate `top >= 1` and `os.path.isdir(path)`.",
+      "status": "open",
+      "verified": true,
+      "characterisation": "demonstrated"
+    },
+    {
+      "id": "DT-20261215-018",
+      "severity": "Low",
+      "location": "_queue/01-dirstat/docs/usage.md:27` (root cause `_scripts/scaffold.py:342`)",
+      "detail": "The generated exit-code table promises code `1` for \"the tool ran but reported a problem\", but dirstat has no `return 1` path at all (`grep -n \"return 1\"` → no match); it returns only 0 and 2. The same boilerplate is wrong in the other direction for linuxhealth: `tools/linuxhealth/docs/usage.md:36` says code 2 means \"bad arguments, or the input could not be read\", while an unreadable input returns 1 (verified: `--pa…",
+      "status": "open",
+      "verified": true,
+      "characterisation": "demonstrated"
+    },
+    {
+      "id": "DT-20261215-019",
+      "severity": "Low",
+      "location": "_queue/01-dirstat/docs/usage.md:32",
+      "detail": "\"Sizes are apparent sizes from `lstat`, the same numbers `du` reports\" is false — `du` reports allocated blocks by default. Reproduced: one 1-byte file → `du -sh` → `8.0K`, apparent `du -sb` → `4097`, `ls -l` → `1`. Fix: \"apparent sizes, like `du --apparent-size`\".",
+      "status": "open",
+      "verified": true,
+      "characterisation": "demonstrated"
+    },
+    {
+      "id": "DT-20261215-020",
+      "severity": "Low",
+      "location": "_queue/01-dirstat/README.md:46` (and `_queue/01-dirstat/pyproject.toml:23`)",
+      "detail": "Both point at `tools/dirstat` while the tool lives in `_queue/01-dirstat`: the install path is `cd daily-tools/tools/dirstat` and the Homepage URL is `.../tree/main/tools/dirstat`. Neither exists on `main` today, so the documented clone-and-run path fails until publish; both come from `scaffold.py:137,385` hardcoding the post-publish location into a pre-publish folder.",
+      "status": "open",
+      "verified": false,
+      "characterisation": "plausible risk"
+    },
+    {
+      "id": "DT-20261215-021",
+      "severity": "Low",
+      "location": "_scripts/scaffold.py:183",
+      "detail": "Every generated README carries \"No secrets are stored; API keys, if any, are read from the environment\" — including `tools/linuxhealth/README.md:113` and 20 queue tools with no API keys and no network calls. Untrue boilerplate trains a reader to skip the section where a real disclosure would sit.",
+      "status": "open",
+      "verified": false,
+      "characterisation": "plausible risk"
+    },
+    {
+      "id": "DT-20261215-022",
+      "severity": "Low",
+      "location": "tools/linuxhealth/src/main.py:15` and `_queue/01-dirstat/src/main.py:9",
+      "detail": "Two byte formatters with divergent conventions: `human_bytes` emits `KiB/MiB/GiB`, `human` emits du-style `K/M/G/T`. The same value renders differently across the collection (`1.0 KiB` vs `1.0K`), and each tool re-implements and re-tests the loop.",
+      "status": "open",
+      "verified": false,
+      "characterisation": "plausible risk"
+    },
+    {
+      "id": "DT-20261215-023",
+      "severity": "Low",
+      "location": "super-smart-one-history` branch does not exist",
+      "detail": "`git ls-remote --heads origin` → only `refs/heads/main`. There is no improvement memory: this audit has no prior baseline, resolved findings cannot be closed, and the next audit cannot separate a new defect from a recurring one. Recorded as required, not a blocker.",
+      "status": "open",
+      "verified": false,
+      "characterisation": "plausible risk"
+    },
+    {
+      "id": "DT-20261215-024",
+      "severity": "Low",
+      "location": ".github/workflows/tools-ci.yml:26` (action pins at `tools-ci.yml:21-22`, `daily-publish.yml:19-23`)",
+      "detail": "`pip install --upgrade pip pytest` is unpinned, and both workflows use `actions/checkout@v4` / `actions/setup-python@v5` by mutable tag. A pytest major release or a moved tag can change or break the build with no change here — on a workflow holding `contents: write`. Fix: pin pytest and the actions to SHAs. ---",
+      "status": "open",
+      "verified": false,
+      "characterisation": "plausible risk"
+    }
+  ]
+}

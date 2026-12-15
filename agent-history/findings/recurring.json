@@ -1,0 +1,27 @@
+{
+  "schema": "agent-history/findings-recurring@1",
+  "as_of": "2026-12-15",
+  "classes": [
+    {
+      "class": "generated boilerplate contradicts tool behaviour",
+      "occurrences": 4,
+      "findings": [
+        "DT-20261215-011",
+        "DT-20261215-018",
+        "DT-20261215-020",
+        "DT-20261215-021"
+      ],
+      "note": "all originate in _scripts/scaffold.py; one fix removes four findings"
+    },
+    {
+      "class": "silent failure rendered as success",
+      "occurrences": 3,
+      "findings": [
+        "DT-20261215-005",
+        "DT-20261215-009",
+        "DT-20261215-016"
+      ],
+      "note": "a check that cannot run reports a healthy result"
+    }
+  ]
+}

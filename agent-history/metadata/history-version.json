@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "created": "2026-12-15T17:49:32Z",
+  "created_from_commit": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
+  "history_branch": "super-smart-one-history",
+  "compatible_with": "agent-history@1"
+}

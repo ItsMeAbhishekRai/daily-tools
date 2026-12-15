@@ -1,0 +1,16 @@
+{
+  "schema": "agent-history/project-health@1",
+  "history": [
+    {
+      "date": "2026-12-15",
+      "commit": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
+      "critical": 0,
+      "high": 5,
+      "medium": 7,
+      "low": 12,
+      "total": 24,
+      "verdict": "NOT READY to publish today's tool",
+      "note": "first audit, no prior baseline to compare"
+    }
+  ]
+}

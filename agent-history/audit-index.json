@@ -1,0 +1,55 @@
+{
+  "schema": "agent-history/audit-index@1",
+  "repository": "ItsMeAbhishekRai/daily-tools",
+  "audits": [
+    {
+      "id": "full-2026-12-15-ef04d29",
+      "date": "2026-12-15",
+      "mode": "full",
+      "read_only": true,
+      "commit": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
+      "commit_short": "ef04d29",
+      "branch": "main",
+      "scope": {
+        "tools_audited": [
+          "linuxhealth"
+        ],
+        "candidates_evaluated": [
+          "_queue/01-dirstat"
+        ],
+        "queue_depth": 20,
+        "queue_smoke_tested_only": 19,
+        "files_skipped": [
+          "21 sets of screenshots/*.gif and preview.png",
+          "per-tool LICENSE and CHANGELOG beyond a shape check"
+        ]
+      },
+      "counts_as_reported": {
+        "critical": 0,
+        "high": 5,
+        "medium": 7,
+        "low": 12
+      },
+      "counts_after_review": {
+        "critical": 0,
+        "high": 4,
+        "medium": 8,
+        "low": 12
+      },
+      "findings_total": 24,
+      "report": "audits/full-audits/2026-12-15-ef04d29.md",
+      "record": "audits/full-audits/2026-12-15-ef04d29.json",
+      "verdict": "NOT READY to publish today's tool",
+      "tests": {
+        "linuxhealth": "24 passed",
+        "dirstat": "9 passed"
+      },
+      "limits": [
+        "GitHub read-only via git clone, git ls-remote, git, gh",
+        "no GitHub Actions run history read",
+        "no Slack, no issue tracker, no advisory data",
+        "external scheduled publisher outside the repository, uninspected"
+      ]
+    }
+  ]
+}

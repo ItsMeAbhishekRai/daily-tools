@@ -1,0 +1,18 @@
+{
+  "schema": "agent-history/test-results@1",
+  "baseline": {
+    "commit": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
+    "date": "2026-12-15",
+    "linuxhealth": {
+      "command": "python -m pytest -q",
+      "passed": 24,
+      "failed": 0
+    },
+    "dirstat": {
+      "command": "python -m pytest -q",
+      "passed": 9,
+      "failed": 0
+    },
+    "note": "recorded as the comparison point for every future regression check"
+  }
+}

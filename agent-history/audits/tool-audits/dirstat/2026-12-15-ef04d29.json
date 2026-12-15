@@ -1,0 +1,24 @@
+{
+  "schema": "agent-history/tool-audit@1",
+  "tool": "dirstat",
+  "path": "_queue/01-dirstat",
+  "state": "queued candidate",
+  "date": "2026-12-15",
+  "commit": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
+  "findings": [
+    "DT-20261215-008",
+    "DT-20261215-009",
+    "DT-20261215-015",
+    "DT-20261215-016",
+    "DT-20261215-018",
+    "DT-20261215-019",
+    "DT-20261215-020"
+  ],
+  "tests": "9 passed",
+  "publication_ready": false,
+  "blockers": [
+    "DT-20261215-008",
+    "DT-20261215-009"
+  ],
+  "note": "no blocker in the tool's security posture; the two blockers are output correctness"
+}

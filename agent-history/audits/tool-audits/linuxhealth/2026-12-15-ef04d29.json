@@ -1,0 +1,21 @@
+{
+  "schema": "agent-history/tool-audit@1",
+  "tool": "linuxhealth",
+  "path": "tools/linuxhealth",
+  "state": "published",
+  "date": "2026-12-15",
+  "commit": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
+  "findings": [
+    "DT-20261215-004",
+    "DT-20261215-005",
+    "DT-20261215-011",
+    "DT-20261215-017",
+    "DT-20261215-018",
+    "DT-20261215-021",
+    "DT-20261215-022",
+    "DT-20261215-024"
+  ],
+  "tests": "24 passed",
+  "security": "no eval/exec/shell=True; systemctl passed as list argv",
+  "note": "no Critical or High security issue in the tool itself"
+}

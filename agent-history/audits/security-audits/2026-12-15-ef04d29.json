@@ -1,0 +1,23 @@
+{
+  "schema": "agent-history/security-audit@1",
+  "date": "2026-12-15",
+  "commit": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
+  "secrets_found": 0,
+  "dangerous_calls": {
+    "eval": 0,
+    "exec": 0,
+    "os.system": 0,
+    "pickle.load": 0,
+    "yaml.load": 0,
+    "shell=True": 2
+  },
+  "shell_true_locations": [
+    "_scripts/demo.py:85",
+    "_scripts/demo.py:91"
+  ],
+  "reachable_from_ci": false,
+  "findings": [
+    "DT-20261215-001"
+  ],
+  "conclusion": "no Critical; the only shell=True surface is not wired into CI or publishing today"
+}

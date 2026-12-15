@@ -1,0 +1,19 @@
+{
+  "schema": "agent-history/dependency-history@1",
+  "snapshots": [
+    {
+      "date": "2026-12-15",
+      "commit": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
+      "linuxhealth_runtime_deps": [],
+      "dirstat_runtime_deps": [],
+      "dev_deps": [
+        "pytest"
+      ],
+      "undeclared": [
+        "Pillow used by _scripts/demo.py"
+      ],
+      "advisories_checked": false,
+      "note": "no third-party runtime dependency to look up; advisory sweep not performed"
+    }
+  ]
+}

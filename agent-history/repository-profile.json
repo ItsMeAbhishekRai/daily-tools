@@ -1,0 +1,72 @@
+{
+  "schema": "agent-history/repository-profile@1",
+  "repository": "ItsMeAbhishekRai/daily-tools",
+  "url": "https://github.com/ItsMeAbhishekRai/daily-tools",
+  "visibility": "public",
+  "default_branch": "main",
+  "history_branch": "super-smart-one-history",
+  "profiled_at_commit": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
+  "stack": {
+    "language": "Python",
+    "runtime": "3.12 in CI matrix 3.10-3.13",
+    "dependencies": "standard library only"
+  },
+  "structure": {
+    "tools/": "published tools (linuxhealth)",
+    "tools_count": 1,
+    "_queue/": "numbered candidates 01-dirstat .. 20-docask, 20 total",
+    "_scripts/": {
+      "scaffold.py": 450,
+      "demo.py": 187,
+      "publish.py": 151
+    },
+    ".github/workflows/": [
+      "daily-publish.yml",
+      "tools-ci.yml"
+    ],
+    "root_docs_present": [
+      "README.md",
+      "LICENSE",
+      ".gitignore"
+    ],
+    "root_docs_absent": [
+      "CONTRIBUTING.md",
+      "SECURITY.md"
+    ]
+  },
+  "pipeline": {
+    "order": [
+      "scaffold.py writes the folder",
+      "demo.py renders screenshots from meta.json",
+      "publish.py moves _queue/<nn>-<name> to tools/<name>, stamps added, runs check_layout, rewrites README table",
+      "daily-publish.yml git add -A, commit, push to main"
+    ],
+    "triggers": {
+      "daily-publish.yml": "workflow_dispatch only",
+      "tools-ci.yml": "push to main, pull_request, workflow_dispatch"
+    },
+    "ci_tests": "tools/*/ only, matrix 3.10-3.13",
+    "demo_in_ci": false,
+    "external": "daily publish performed by a scheduled agent outside this repository"
+  },
+  "conventions": {
+    "tool_layout": [
+      "src/main.py",
+      "tests/test_main.py",
+      "tests/conftest.py",
+      "docs/usage.md",
+      "screenshots/preview.png",
+      "screenshots/demo.gif",
+      "README.md",
+      "LICENSE",
+      "CHANGELOG.md",
+      "CONTRIBUTING.md",
+      "SECURITY.md",
+      "requirements.txt",
+      "pyproject.toml",
+      ".gitignore",
+      "meta.json"
+    ],
+    "json_flag_tools": "13 of 21"
+  }
+}
