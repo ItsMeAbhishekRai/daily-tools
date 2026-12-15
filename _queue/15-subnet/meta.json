@@ -1,0 +1,12 @@
+{
+  "name": "subnet",
+  "description": "IPv4 and IPv6 subnet calculator: mask, range, hosts, and splitting.",
+  "category": "Networking",
+  "difficulty": "easy",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    "python src/main.py 192.168.1.10/24",
+    "python src/main.py 192.168.1.0/24 --split 4"
+  ]
+}

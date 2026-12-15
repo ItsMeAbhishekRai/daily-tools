@@ -1,0 +1,12 @@
+{
+  "name": "sitehealth",
+  "description": "Status, redirect, response time and certificate health for a URL, in one screen.",
+  "category": "Networking",
+  "difficulty": "medium",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    "python src/main.py https://github.com",
+    "python src/main.py https://github.com/this-page-does-not-exist"
+  ]
+}

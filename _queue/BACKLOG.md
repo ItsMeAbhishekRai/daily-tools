@@ -5,9 +5,10 @@ grouped; difficulty is about the amount of work, not the value.
 
 ## Networking
 
+`urlcheck`, `subnet` and `sitehealth` are built; the ones below are not.
+
 | Tool | What it will do | Difficulty |
 | --- | --- | --- |
-| sslmon | certificate expiry, issuer and chain for a host:port, non-zero exit when it is close | medium |
 | brokenlinks | crawl one page and report every 4xx/5xx link it finds | medium |
 | healthcheck | multi-site status board with latency and a summary line | medium |
 
@@ -22,17 +23,23 @@ grouped; difficulty is about the amount of work, not the value.
 
 ## Automation
 
+`renamer` and `dupfind` are built; the ones below are not.
+
 | Tool | What it will do | Difficulty |
 | --- | --- | --- |
 | folderbackup | timestamped zip of a folder with a checksum and a restore listing | medium |
+| organizer | sort a messy folder into folders by extension, with a dry run | easy |
 | sitebackup | archive a website's public pages for offline reading | hard |
 | watchdir | run a command when files in a folder change, without a daemon | medium |
 
 ## Cyber Security
 
+`sslmon`, `passaudit`, `hashcheck` and `logscan` are built; the ones below are not.
+
 | Tool | What it will do | Difficulty |
 | --- | --- | --- |
 | secaudit | server hardening checklist: sshd config, open ports, world-writable files | hard |
+| headers | security headers check: CSP, HSTS, X-Frame-Options, with a score | easy |
 | phishingurl | score a URL for phishing signals and explain every point it added | medium |
 | logsum | summarise auth.log: failed logins, source IPs, successful logins after failures | medium |
 

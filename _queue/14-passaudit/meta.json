@@ -1,0 +1,12 @@
+{
+  "name": "passaudit",
+  "description": "Score a password, and explain every point it lost.",
+  "category": "Cyber Security",
+  "difficulty": "easy",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    "python src/main.py password",
+    "python src/main.py 'v7Kq2!mZx9#Lp4Rt'"
+  ]
+}

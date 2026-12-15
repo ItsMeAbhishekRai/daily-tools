@@ -1,0 +1,13 @@
+{
+  "name": "dupfind",
+  "description": "Find duplicate files by content, and see how much space they waste.",
+  "category": "Automation",
+  "difficulty": "medium",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    "find dupes -type f | sort",
+    "python src/main.py dupes"
+  ],
+  "demo_setup": "mkdir -p dupes/backup && printf 'quarterly report data\\n' > dupes/report.txt && printf 'quarterly report data\\n' > dupes/backup/report-copy.txt && printf 'holiday photo bytes\\n' > dupes/photo.jpg && printf 'unique notes\\n' > dupes/notes.txt"
+}

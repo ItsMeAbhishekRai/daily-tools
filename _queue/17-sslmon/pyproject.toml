@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sslmon"
+version = "0.1.0"
+description = "Certificate expiry, issuer and names for a host, with a warning threshold."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abhishek Rai" }]
+keywords = ["ssl", "tls", "certificate", "expiry", "monitoring"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+sslmon = "main:main"
+
+[project.urls]
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/sslmon"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["main"]

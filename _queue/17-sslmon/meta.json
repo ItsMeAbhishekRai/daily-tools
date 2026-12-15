@@ -1,0 +1,13 @@
+{
+  "name": "sslmon",
+  "description": "Certificate expiry, issuer and names for a host, with a warning threshold.",
+  "category": "Cyber Security",
+  "difficulty": "medium",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    "python src/main.py --file cert.pem",
+    "python src/main.py --file cert.pem -w 30"
+  ],
+  "demo_setup": "openssl req -x509 -newkey rsa:2048 -keyout key.pem -out cert.pem -days 20 -nodes -subj '/CN=demo.example' 2>/dev/null"
+}

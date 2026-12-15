@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "subnet"
+version = "0.1.0"
+description = "IPv4 and IPv6 subnet calculator: mask, range, hosts, and splitting."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abhishek Rai" }]
+keywords = ["subnet", "cidr", "ipv4", "ipv6", "networking"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+subnet = "main:main"
+
+[project.urls]
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/subnet"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["main"]
