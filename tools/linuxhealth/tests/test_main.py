@@ -202,13 +202,32 @@ def test_failed_units_is_none_on_nonzero_exit(monkeypatch):
     assert collect.failed_units() is None
 
 
-def test_unavailable_services_render_and_exit_nonzero(monkeypatch, capsys):
-    """The report must say unavailable, not none, and exit 1."""
-    monkeypatch.setattr(collect, "failed_units", lambda: None)
+def test_unavailable_services_render_and_exit_nonzero():
+    """DT-20261215-005: a check that could not run must render 'unavailable'.
+
+    The report is built first and then forced into the "could not check" state,
+    so this does not depend on what systemd is doing on the machine running it.
+    """
     report = cli.build_report(top=1)
+    report["failed_units"] = None
     text = cli.render_text(report)
     assert "unavailable" in text
     assert "FAILED SERVICES  none" not in text
+
+
+def test_real_failures_are_still_listed():
+    """The other direction: a real failure must not be swallowed."""
+    report = cli.build_report(top=1)
+    report["failed_units"] = ["mnt.mount"]
+    text = cli.render_text(report)
+    assert "FAILED SERVICES (1)" in text
+    assert "mnt.mount" in text
+
+
+def test_main_exits_one_when_the_check_could_not_run(monkeypatch):
+    """cli.collect is the module the code actually uses - not the shim."""
+    monkeypatch.setattr(cli.collect, "failed_units", lambda: None)
+    assert cli.main(["--top", "1"]) == 1
 
 
 def test_top_must_be_positive():
