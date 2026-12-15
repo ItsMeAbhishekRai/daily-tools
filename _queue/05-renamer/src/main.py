@@ -39,6 +39,13 @@ def plan(directory: str, pattern: str, only_ext: str = None, start: int = 1):
         if only_ext and ext.lower() != only_ext.lower():
             continue
         target = new_name(pattern, index, stem, ext)
+        # DT-20261215-031: a pattern must not move files out of the folder.
+        if os.path.isabs(target) or os.path.basename(target) != target or target in (".", ".."):
+            raise ValueError(
+                "bad pattern: {0!r} would place files outside {1}".format(target, directory))
+        # DT-20261215-032: an unbounded format spec produced 150 MB of plan text.
+        if len(target.encode("utf-8")) > 255:
+            raise ValueError("bad pattern: the new name would exceed 255 bytes")
         if ext and not os.path.splitext(target)[1]:
             target += ext  # a pattern without {ext} keeps the original extension
         if target == name:
@@ -64,19 +71,36 @@ def problems(directory: str, pairs):
 
 
 def apply(directory: str, pairs):
-    """Rename in two phases so swapped names cannot clobber each other."""
+    """Rename in two phases, and put every name back if any step fails.
+
+    DT-20261215-033: an OSError used to escape as a traceback and leave the files
+    that had already been staged hidden under .renamer-* names.
+    """
     staged = []
-    for old, new in pairs:
-        temporary = os.path.join(directory, ".renamer-{0}".format(old))
-        os.rename(os.path.join(directory, old), temporary)
-        staged.append((temporary, os.path.join(directory, new)))
-    for temporary, final in staged:
-        os.rename(temporary, final)
+    done = []
+    try:
+        for old, new in pairs:
+            temporary = os.path.join(directory, ".renamer-{0}".format(old))
+            os.rename(os.path.join(directory, old), temporary)
+            staged.append((old, temporary, os.path.join(directory, new)))
+        for old, temporary, final in staged:
+            os.rename(temporary, final)
+            done.append((old, final))
+    except OSError as exc:
+        for old, temporary, final in staged:
+            current = final if (old, final) in done else temporary
+            original = os.path.join(directory, old)
+            if os.path.exists(current) and not os.path.exists(original):
+                try:
+                    os.rename(current, original)
+                except OSError:
+                    pass
+        raise ValueError("could not rename: {0}".format(exc))
     return staged
 
 
 def undo_manifest(pairs, directory: str) -> str:
-    """A JSON file you can feed back in to reverse the renames."""
+    """A JSON file that --undo can feed back in to reverse the renames."""
     return json.dumps(
         {"directory": os.path.abspath(directory), "renames": [{"from": n, "to": o} for o, n in pairs]},
         indent=2,
@@ -98,16 +122,40 @@ def render(directory: str, pairs, issues) -> str:
     return "\n".join(lines)
 
 
+def undo(manifest_path: str) -> int:
+    """Reverse the renames in a manifest written by --undo-file."""
+    try:
+        with open(manifest_path, "r", encoding="utf-8") as handle:
+            manifest = json.load(handle)
+    except (OSError, ValueError) as exc:
+        print("renamer: cannot read {0}: {1}".format(manifest_path, exc), file=sys.stderr)
+        return 2
+    directory = manifest.get("directory", "")
+    pairs = [(item["from"], item["to"]) for item in manifest.get("renames", [])]
+    if not os.path.isdir(directory) or not pairs:
+        print("renamer: the manifest names no usable folder or renames", file=sys.stderr)
+        return 2
+    try:
+        apply(directory, pairs)
+    except ValueError as exc:
+        print("renamer: {0}".format(exc), file=sys.stderr)
+        return 1
+    print("reversed {0} rename(s) in {1}".format(len(pairs), directory))
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         prog="renamer",
         description="Bulk rename files with a pattern. Dry-run unless you pass --apply.",
     )
-    parser.add_argument("directory", help="folder whose files should be renamed")
+    parser.add_argument("directory", nargs="?", help="folder whose files should be renamed")
+    parser.add_argument(
+        "--undo", metavar="FILE",
+        help="reverse the renames recorded in an undo manifest")
     parser.add_argument(
         "-p",
         "--pattern",
-        required=True,
         help="new name pattern, e.g. 'photo_{n:03d}' - fields: {n} {stem} {ext} {name}",
     )
     parser.add_argument("-e", "--ext", help="only touch files with this extension")
@@ -117,6 +165,12 @@ def main(argv=None) -> int:
     parser.add_argument("--version", action="version", version="renamer 0.1.0")
     args = parser.parse_args(argv)
 
+    if args.undo:
+        return undo(args.undo)
+
+    if not args.directory or not args.pattern:
+        print("renamer: give a folder and a pattern, or use --undo", file=sys.stderr)
+        return 2
     if not os.path.isdir(args.directory):
         print("renamer: {0} is not a folder".format(args.directory), file=sys.stderr)
         return 2
@@ -138,7 +192,11 @@ def main(argv=None) -> int:
         print("\nrenamer: refusing to apply, fix the problems above", file=sys.stderr)
         return 1
 
-    apply(args.directory, pairs)
+    try:
+        apply(args.directory, pairs)
+    except ValueError as exc:
+        print("renamer: {0}".format(exc), file=sys.stderr)
+        return 1
     if args.undo_file:
         with open(args.undo_file, "w", encoding="utf-8") as handle:
             handle.write(undo_manifest(pairs, args.directory))
