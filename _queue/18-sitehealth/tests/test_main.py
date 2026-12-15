@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-import main as cli
+import sitehealth_main as cli
 
 CERT = {
     "notBefore": "Jan  1 00:00:00 2026 GMT",

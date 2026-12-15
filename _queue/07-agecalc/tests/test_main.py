@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-import main as cli
+import agecalc_main as cli
 
 
 def test_parse_date_accepts_iso():

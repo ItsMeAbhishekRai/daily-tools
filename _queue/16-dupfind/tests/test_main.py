@@ -1,4 +1,4 @@
-import main as cli
+import dupfind_main as cli
 
 
 def _write(folder, name, content):

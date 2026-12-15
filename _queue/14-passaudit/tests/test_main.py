@@ -1,4 +1,4 @@
-import main as cli
+import passaudit_main as cli
 
 
 def test_charset_size_counts_each_class():

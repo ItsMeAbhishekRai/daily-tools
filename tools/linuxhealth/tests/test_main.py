@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-import main as cli
+import linuxhealth_main as cli
 
 
 def test_human_bytes():

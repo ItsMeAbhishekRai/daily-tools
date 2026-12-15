@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-import main as cli
+import aitext_main as cli
 
 
 def test_build_prompt_for_each_task():

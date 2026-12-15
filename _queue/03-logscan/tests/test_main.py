@@ -1,4 +1,4 @@
-import main as cli
+import logscan_main as cli
 
 SAMPLE = """1.1.1.1 - - [15/Dec/2026:09:00:00 +0530] "GET /index.html HTTP/1.1" 200 512
 1.1.1.1 - - [15/Dec/2026:09:00:01 +0530] "GET /style.css HTTP/1.1" 200 128

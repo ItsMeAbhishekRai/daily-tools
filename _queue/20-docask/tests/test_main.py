@@ -1,6 +1,6 @@
 import json
 
-import main as cli
+import docask_main as cli
 
 
 def _doc(folder, name, text):

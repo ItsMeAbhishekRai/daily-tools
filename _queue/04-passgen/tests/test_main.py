@@ -2,7 +2,7 @@ import string
 
 import pytest
 
-import main as cli
+import passgen_main as cli
 
 
 def test_generate_has_the_requested_length():

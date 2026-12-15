@@ -1,6 +1,6 @@
 import urllib.error
 
-import main as cli
+import urlcheck_main as cli
 
 
 class FakeResponse:
