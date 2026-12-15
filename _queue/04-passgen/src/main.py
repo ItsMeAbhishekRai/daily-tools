@@ -122,7 +122,8 @@ def main(argv=None) -> int:
         return 2
 
     try:
-        if args.phrase:
+        # DT-20261215-042: `--phrase 0` was falsy, so the flag was ignored.
+        if args.phrase is not None:
             for _ in range(args.count):
                 secret = passphrase(args.phrase, args.separator)
                 if args.no_entropy:

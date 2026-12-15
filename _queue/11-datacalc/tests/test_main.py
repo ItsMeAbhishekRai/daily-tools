@@ -55,3 +55,10 @@ def test_main_list(capsys):
 
 def test_main_rejects_zero_days(capsys):
     assert cli.main(["--plan", "1", "--days", "0"]) == 2
+
+
+# --- regression test for DT-20261215-049 ------------------------------------
+
+def test_nan_plan_is_rejected(capsys):
+    assert cli.main(["--plan", "nan"]) == 2
+    assert "finite" in capsys.readouterr().err

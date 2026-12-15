@@ -55,6 +55,10 @@ def main(argv=None) -> int:
     if args.indent < 0:
         print("jsonfmt: --indent cannot be negative", file=sys.stderr)
         return 2
+    # DT-20261215-041: --indent 200000 produced 800 KB from an 11-byte document.
+    if args.indent > 16:
+        print("jsonfmt: --indent must be 16 or less", file=sys.stderr)
+        return 2
 
     try:
         data = parse(text)

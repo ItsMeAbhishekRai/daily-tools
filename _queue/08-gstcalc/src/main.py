@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
 
@@ -71,6 +72,14 @@ def main(argv=None) -> int:
     parser.add_argument("--version", action="version", version="gstcalc 0.1.0")
     args = parser.parse_args(argv)
 
+    # DT-20261215-029 / -030: NaN printed a NaN bill with exit 0, infinity
+    # raised decimal.InvalidOperation. Both are rejected up front.
+    if not math.isfinite(args.amount):
+        print("gstcalc: amount must be a finite number", file=sys.stderr)
+        return 2
+    if not math.isfinite(args.rate):
+        print("gstcalc: rate must be a finite number", file=sys.stderr)
+        return 2
     if args.amount < 0:
         print("gstcalc: amount cannot be negative", file=sys.stderr)
         return 2
