@@ -72,7 +72,7 @@ def ask(prompt: str, provider: dict, timeout: float = 120.0, transport=None) -> 
             )
         try:
             return json.loads(raw.decode())["response"].strip()
-        except (KeyError, ValueError) as exc:
+        except (KeyError, ValueError, TypeError, AttributeError) as exc:
             raise ValueError("the local model returned something unexpected: {0}".format(exc))
 
     url = provider["base_url"] + "/chat/completions"
@@ -87,7 +87,7 @@ def ask(prompt: str, provider: dict, timeout: float = 120.0, transport=None) -> 
         raise ValueError("cannot reach {0}: {1}".format(provider["base_url"], exc))
     try:
         return json.loads(raw.decode())["choices"][0]["message"]["content"].strip()
-    except (KeyError, IndexError, ValueError) as exc:
+    except (KeyError, IndexError, ValueError, TypeError, AttributeError) as exc:
         raise ValueError("the endpoint returned something unexpected: {0}".format(exc))
 
 
@@ -119,6 +119,14 @@ def main(argv=None) -> int:
         prompt = build_prompt(args.task, text, args.bullets)
     except ValueError as exc:
         print("aitext: {0}".format(exc), file=sys.stderr)
+        return 2
+
+    # DT-20261215-040: AI_BASE_URL without AI_API_KEY silently fell back to
+    # Ollama, so the tool talked to a different endpoint than configured.
+    if os.environ.get("AI_BASE_URL") and not os.environ.get("AI_API_KEY"):
+        print("aitext: AI_BASE_URL is set but AI_API_KEY is not; refusing to fall back "
+              "to the local model. Set AI_API_KEY, or unset AI_BASE_URL.",
+              file=sys.stderr)
         return 2
 
     provider = provider_from_env()
