@@ -24,7 +24,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install pytest
         run: python -m pip install --upgrade pip pytest
-      - name: Test every tool that has tests
+      - name: Test every published tool
         run: |
           fail=0
           for dir in tools/*/; do
@@ -32,6 +32,35 @@ jobs:
               echo "::group::$dir"
               ( cd "$dir" && python -m pytest -q ) || fail=1
               echo "::endgroup::"
+            else
+              # DT-20261215-010: a tool with no tests must not pass silently.
+              echo "::error::$dir has no tests/ directory"
+              fail=1
             fi
           done
           exit $fail
+      - name: Test the pipeline scripts
+        run: python -m pytest -q _scripts/tests
+
+  queue:
+    name: queue candidates (non-blocking)
+    runs-on: ubuntu-latest
+    # DT-20261215-053: the queue is a work area, so a half-written candidate must
+    # not turn the build red for unrelated work.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest
+        run: python -m pip install --upgrade pip pytest
+      - name: Test every queued candidate that has tests
+        run: |
+          for dir in _queue/*/; do
+            if [ -d "$dir/tests" ]; then
+              echo "::group::$dir"
+              ( cd "$dir" && python -m pytest -q ) || echo "::warning::$dir failed (queue is non-blocking)"
+              echo "::endgroup::"
+            fi
+          done
