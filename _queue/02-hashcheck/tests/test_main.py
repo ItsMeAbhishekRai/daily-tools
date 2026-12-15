@@ -69,3 +69,36 @@ def test_main_without_checksums_is_an_error(tmp_path):
     empty = tmp_path / "empty.txt"
     empty.write_text("")
     assert cli.main(["-f", str(empty)]) == 2
+
+
+# --- regression tests for DT-20261215-048 -----------------------------------
+
+def test_malformed_manifest_lines_are_refused(tmp_path):
+    """A short digest and a garbage line must not verify as clean."""
+    good = tmp_path / "a.bin"
+    good.write_text("hello\n")
+    digest = cli.sha256_of(str(good))
+    manifest = tmp_path / "SHA256SUMS"
+    manifest.write_text(
+        "{0}  a.bin\n".format(digest)
+        + "deadbeef  truncated.bin\n"
+        + "garbage line with no digest\n")
+    assert cli.main(["-f", str(manifest), "-d", str(tmp_path)]) == 2
+
+
+def test_manifest_line_numbers_are_reported(tmp_path, capsys):
+    manifest = tmp_path / "m"
+    manifest.write_text("nonsense\n")
+    cli.main(["-f", str(manifest)])
+    err = capsys.readouterr().err
+    assert "could not be parsed" in err
+    assert "line 1" in err
+
+
+def test_clean_manifest_still_verifies(tmp_path):
+    good = tmp_path / "a.bin"
+    good.write_text("hello\n")
+    digest = cli.sha256_of(str(good))
+    manifest = tmp_path / "m"
+    manifest.write_text("# comment\n{0}  a.bin\n".format(digest))
+    assert cli.main(["-f", str(manifest), "-d", str(tmp_path)]) == 0
