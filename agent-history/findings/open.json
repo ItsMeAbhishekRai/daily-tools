@@ -1,267 +1,1027 @@
 {
   "schema": "agent-history/findings-open@1",
-  "as_of": "2026-12-15",
+  "as_of": "2026-12-16",
   "commit": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
-  "total": 24,
+  "reconciled_by": "reconcile-2026-12-16-ef04d29",
+  "source_record": "audits/full-audits/2026-12-16-reconciled.json",
+  "source_sha256": "87519a384b3e062e268216ecce1fc4b6b750feb9def43558afbbfa3ca464cb2a",
+  "total": 53,
+  "status_counts": {
+    "NEW": 30,
+    "OPEN": 22,
+    "IN_PROGRESS": 1
+  },
+  "severity_counts": {
+    "critical": 0,
+    "high": 5,
+    "medium": 22,
+    "low": 26
+  },
+  "status_map": {
+    "NEW": "open",
+    "OPEN": "open",
+    "IN_PROGRESS": "in_progress"
+  },
+  "notes": [
+    "`status` keeps the value domain of this file (open / in_progress); `reconciliation_status` carries the exact value from the reconciled record.",
+    "DT-20261215-023 is resolved and therefore not listed in `findings`; see `excluded`.",
+    "This file holds open findings only. Resolved findings belong in findings/resolved.json."
+  ],
+  "excluded": [
+    {
+      "id": "DT-20261215-023",
+      "status": "RESOLVED",
+      "severity": "Low",
+      "reason": "the super-smart-one-history branch now exists",
+      "evidence": "git ls-remote --heads origin -> refs/heads/super-smart-one-history 911de169fac2b1eed6c9cddb284c4a559ec3dd4d",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ],
+      "note": "findings/resolved.json is still empty (total 0); recording DT-20261215-023 there needs a separate approved commit, since this commit may only touch two files."
+    }
+  ],
   "findings": [
     {
       "id": "DT-20261215-001",
       "severity": "High",
-      "location": "_scripts/demo.py:91` (same defect at `_scripts/demo.py:85`)",
-      "detail": "`subprocess.run(command, shell=True, ...)` executes the `demo` string from a tool's `meta.json`; `:85` does the same with `demo_setup`. Both are repository content a PR author controls — `_queue/01-dirstat/meta.json`'s `demo_setup` is already a live `mkdir`/`head` shell chain. **Preconditions, and whether they hold today:** the flaw fires when someone runs `python _scripts/demo.py <folder>`. `grep -rn \"demo\\|scaffol…",
+      "severity_original": "High",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "_scripts/demo.py:91 (same defect at _scripts/demo.py:85)",
+      "detail": "Any pull request that edits a meta.json gets arbitrary code execution on the machine of whoever runs the demo renderer, including a maintainer.",
+      "impact": "Any pull request that edits a meta.json gets arbitrary code execution on the machine of whoever runs the demo renderer, including a maintainer.",
+      "evidence": "`subprocess.run(command, shell=True, ...)` at `:85` (demo_setup) and `:91` (demo). `_queue/01-dirstat/meta.json` demo_setup is a live `mkdir`/`head` chain; `_queue/02-hashcheck/meta.json` is `printf ... > app.bin && sha256sum app.bin`. The 2026-12-15 technical review measured 14 of 54 demo strings needing shell features.",
+      "fix": "Accept argv arrays in meta.json, run with `shell=False`, and allowlist the executable name from `os.path.basename(argv[0])`. `shlex.split` is not the fix: it breaks 14 of 54 strings.",
       "verified": false,
       "characterisation": "plausible risk",
-      "severity_original": "High",
-      "review": {
-        "date": "2026-12-15",
-        "reason": "Proposed shlex.split fix rejected: it breaks 14 of 54 real meta.json demo strings (5 of 44 demo, 9 of 10 demo_setup) because shlex tokenises shell operators into literal argv. Recommended design: argument arrays in meta.json, shell=False, and an executable allowlist.",
-        "demonstrated": "tokenisation measured against every meta.json"
-      }
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-002",
       "severity": "Medium",
-      "location": "_scripts/publish.py:58` (validation at `_scripts/publish.py:144`)",
-      "detail": "`shutil.move` runs before `check_layout()`, so a tool that fails validation has already moved into `tools/` and left `_queue/` — and `next_item()` at `:43-50` treats any `tools/` directory as published, so it is skipped forever. **Reproduced** in a throwaway `cp -r` copy (`/tmp/pubtest`, `CONTRIBUTING.md` deleted from `01-dirstat`): `tools/dirstat is incomplete, missing: CONTRIBUTING.md`, `rc=1`, then `tools/` holds…",
+      "severity_original": "High",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "_scripts/publish.py:58 (validation at _scripts/publish.py:144)",
+      "detail": "A candidate that fails validation has already been moved into tools/ and out of _queue/, and next_item() then skips it forever: the day's tool never ships.",
+      "impact": "A candidate that fails validation has already been moved into tools/ and out of _queue/, and next_item() then skips it forever: the day's tool never ships.",
+      "evidence": "Reproduced: deleted `_queue/01-dirstat/CONTRIBUTING.md` -> `tools/dirstat is incomplete, missing: CONTRIBUTING.md`, rc=1, `_queue/01-dirstat` gone, `tools/dirstat` present, and the next `--dry-run` said `would publish 02-hashcheck`.",
+      "fix": "Call `check_layout(folder)` before `shutil.move`, then publish to a temporary name and `os.replace` so the publish is atomic.",
       "verified": true,
       "characterisation": "demonstrated",
-      "severity_original": "High",
-      "review": {
-        "date": "2026-12-15",
-        "reason": "A failed publish leaves the damage uncommitted; daily-publish.yml has no if: always() or continue-on-error, so the commit/push step is skipped, and every Actions job starts from a fresh checkout. Not reachable through the in-repo workflow; High only if the external scheduled publisher commits on failure, which is outside this repository and unverified.",
-        "demonstrated": "local working copy only"
-      },
-      "investigation": {
-        "record": "reviews/2026-12-15-publisher-investigation-ef04d29.json",
-        "context": "the High variant depends on an external publisher committing on failure; that actor could not be identified or verified, so Medium is preserved",
-        "status_unchanged": true,
-        "severity_unchanged": true
-      }
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-003",
       "severity": "High",
-      "location": ".github/workflows/tools-ci.yml:30` with `.github/workflows/daily-publish.yml:26",
-      "detail": "CI iterates `for dir in tools/*/` only — never `_queue/*/` — and `daily-publish.yml` runs `publish.py` with no pytest step before `git commit`/`git push` at `:38-39`. The gate is inverted: a tool's tests first run **after** it is public on `main`. To be exact about what this does not say: `_queue/01-dirstat` → **`9 passed in 0.02s`**, `tools/linuxhealth` → **`24 passed in 0.10s`**. The defect is not a failing artefa…",
-      "status": "open",
+      "severity_original": "High",
+      "status": "in_progress",
+      "reconciliation_status": "IN_PROGRESS",
+      "origin": "first audit 2026-12-15",
+      "location": ".github/workflows/tools-ci.yml:30 with .github/workflows/daily-publish.yml:26",
+      "detail": "A tool's tests first run after it is already public on main; a broken tool reaches users before any gate sees it.",
+      "impact": "A tool's tests first run after it is already public on main; a broken tool reaches users before any gate sees it.",
+      "evidence": "`tools-ci.yml:30` loops `tools/*/` only; `daily-publish.yml:26` runs publish.py with no pytest step. Actions history (read 2026-12-16): `publish (manual)` = 0 runs, 0 `schedule` events in 12 runs. Fix drafted on `agent-improvement/DT-20261215-003` @ 5727b3e but unmerged and does not cover the external publisher.",
+      "fix": "Put the gate inside `_scripts/publish.py`: run the candidate's pytest, `check_layout` and `compileall` before the move, exit non-zero on failure. Adopt the branch workflow gate as a second line.",
       "verified": false,
       "characterisation": "plausible risk",
-      "investigation": {
-        "record": "reviews/2026-12-15-publisher-investigation-ef04d29.json",
-        "context": "the publish path has never executed here: the manual publish workflow has zero runs. The gap is a gate that has never been exercised, on a workflow holding contents: write. The external publisher is unverified, so nothing can be claimed about publishes through any other path.",
-        "status_unchanged": true,
-        "severity_unchanged": true
-      }
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-004",
       "severity": "High",
-      "location": "tools/linuxhealth/pyproject.toml:27",
-      "detail": "`py-modules = [\"main\"]` declares only `main`, but `tools/linuxhealth/src/main.py:10` does `import collect`, and `collect.py` sits beside it undeclared. **Reproduced:** `pip wheel --no-deps .` produced a wheel whose entire contents are `main.py` + `dist-info/` — no `collect.py`; running the entry point from it gives `File \"/tmp/tgt/main.py\", line 10, in <module> / import collect / ModuleNotFoundError: No module named…",
+      "severity_original": "High",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "tools/linuxhealth/pyproject.toml:27",
+      "detail": "`pip install` of the published tool produces a package that cannot start: `import collect` fails.",
+      "impact": "`pip install` of the published tool produces a package that cannot start: `import collect` fails.",
+      "evidence": "`pip wheel --no-deps .` -> wheel contents are `main.py` + `dist-info/` only; running the entry point gives `ModuleNotFoundError: No module named 'collect'`.",
+      "fix": "`py-modules = [\"main\", \"collect\"]` at `pyproject.toml:27`, then give each tool unique module names (see DT-20261215-054).",
       "verified": true,
-      "characterisation": "demonstrated"
+      "characterisation": "demonstrated",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-005",
       "severity": "High",
-      "location": "tools/linuxhealth/src/collect.py:179",
-      "detail": "`failed_units()` returns `[]` on any `OSError`/`SubprocessError` (`:180`) and again on a non-zero `systemctl` exit (`:182`); the caller cannot distinguish \"no failed units\" from \"the check never ran\", and `tools/linuxhealth/src/main.py:139-140` prints `FAILED SERVICES none` for both. **Reproduced** on a host without systemd (`command -v systemctl` → `NOT INSTALLED`): `python src/main.py` printed `FAILED SERVICES non…",
+      "severity_original": "High",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "tools/linuxhealth/src/collect.py:179",
+      "detail": "A host where systemd is absent or unreadable is reported as healthy: `FAILED SERVICES none` with exit 0.",
+      "impact": "A host where systemd is absent or unreadable is reported as healthy: `FAILED SERVICES none` with exit 0.",
+      "evidence": "`failed_units()` returns `[]` on OSError (`:180`) and on a non-zero exit (`:182`). Reproduced on a host without systemctl: `python src/main.py` -> `FAILED SERVICES none`, rc=0.",
+      "fix": "Return `None` (not `[]`) when the check could not run, and render `unavailable` with a non-zero exit.",
       "verified": true,
-      "characterisation": "demonstrated"
+      "characterisation": "demonstrated",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-006",
       "severity": "Medium",
-      "location": "_scripts/publish.py:61",
-      "detail": "`meta = json.loads(...) if meta_path.exists() else {}` fabricates a `meta.json` at `:62-64`, which then satisfies `check_layout()`'s own `meta.json` requirement at `:84` — the publisher writes the file it is about to check for. **Reproduced** (`/tmp/pt3`, `meta.json` deleted): `published tools/dirstat`, rc=0, with `{\"name\": \"dirstat\", \"added\": \"2026-12-15\"}` and README row 25 rendered `| 1 | [dirstat](tools/dirstat)…",
+      "severity_original": "Medium",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "_scripts/publish.py:61",
+      "detail": "The publisher writes the meta.json it is about to validate, so a tool with no metadata publishes with an empty README row.",
+      "impact": "The publisher writes the meta.json it is about to validate, so a tool with no metadata publishes with an empty README row.",
+      "evidence": "Reproduced: deleted `_queue/01-dirstat/meta.json` -> `published tools/dirstat`, rc=0, meta = `{\"name\": \"dirstat\", \"added\": \"2026-12-15\"}`, README row rendered with an empty description.",
+      "fix": "Require meta.json to exist before the move, and validate the keys the README table needs.",
       "verified": true,
-      "characterisation": "demonstrated"
+      "characterisation": "demonstrated",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-007",
       "severity": "Medium",
-      "location": ".github/workflows/daily-publish.yml:32",
-      "detail": "`git add -A` stages the whole working tree, while the commit message at `:37-38` names only the tool it believes it published. **Exposure: demonstrated locally, plausible-not-demonstrated in CI.** In the `/tmp/pubtest` sequence (failed publish, then a second publish in the same workspace), `git add -A` staged 14 ` D _queue/01-dirstat/...` deletions, `?? tools/dirstat/` (the incomplete tool) and `tools/hashcheck/` —…",
+      "severity_original": "Medium",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": ".github/workflows/daily-publish.yml:32",
+      "detail": "`git add -A` stages the entire workspace while the commit message names only the tool, so unrelated changes ride along under a misleading message.",
+      "impact": "`git add -A` stages the entire workspace while the commit message names only the tool, so unrelated changes ride along under a misleading message.",
+      "evidence": "`daily-publish.yml:32`. In a copy, the staged set included 14 ` D _queue/01-dirstat/...` deletions and the half-moved tool. Not proven in CI: the workflow has 0 runs.",
+      "fix": "Stage explicit paths: `git add tools/<tool> _queue README.md`.",
       "verified": false,
-      "characterisation": "plausible risk"
+      "characterisation": "plausible risk",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-008",
       "severity": "Medium",
-      "location": "_queue/01-dirstat/src/main.py:66",
-      "detail": "`total = sum(size for ... in entries)` sums only the *displayed* entries (≤ `--top N`, default 10) yet `:68` prints it as the headline figure. **Reproduced:** `dirstat /tmp/fx/projects` → `(5.0K in 3 entries)` while `du -sb /tmp/fx/projects` → `17388` bytes (17.0K). A disk-usage tool showing a total that is not the total. Fix: label `(top 3 of 12, 17.0K total)` and compute the real total via `dir_size(path)`.",
+      "severity_original": "Medium",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "_queue/01-dirstat/src/main.py:66",
+      "detail": "A disk-usage tool prints a total that is not the total: the sum of the displayed entries, presented as the folder's size.",
+      "impact": "A disk-usage tool prints a total that is not the total: the sum of the displayed entries, presented as the folder's size.",
+      "evidence": "Reproduced on one fixture: `--top 1` -> `(7.8K in 1 entries)`, `--top 3` -> `(11.7K in 3 entries)`, same folder.",
+      "fix": "Compute the real total with `dir_size(path)` and label the line `top 3 of 12, 17.0K total`.",
       "verified": true,
-      "characterisation": "demonstrated"
+      "characterisation": "demonstrated",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-009",
       "severity": "Medium",
-      "location": "_queue/01-dirstat/src/main.py:24` (and `:38`)",
-      "detail": "`os.walk(path, onerror=lambda err: None)` discards every permission error and `entry_size` returns `0` on `OSError` (`:38-39`), so an unreadable directory is reported as **0B with exit 0**. **Reproduced:** `chmod 000 /tmp/fx/locked` (holding a 4000-byte file) → `---------------- 0B locked/`, rc=0. README:16,25 documents skipping unreadable files — the silence and the `0B` are what mislead: the space appears to be no…",
+      "severity_original": "Medium",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "_queue/01-dirstat/src/main.py:24 (and :38)",
+      "detail": "An unreadable folder is reported as 0B with exit 0, so the space looks like it does not exist instead of being unmeasurable.",
+      "impact": "An unreadable folder is reported as 0B with exit 0, so the space looks like it does not exist instead of being unmeasurable.",
+      "evidence": "`os.walk(..., onerror=lambda err: None)` at `:24`, `entry_size` returns 0 on OSError at `:38`. Reproduced: `chmod 000` on a folder holding a 4000-byte file -> `(0B in 0 entries)`, rc=0.",
+      "fix": "Count skipped entries, print a warning, and exit 1 when anything could not be read.",
       "verified": true,
-      "characterisation": "demonstrated"
+      "characterisation": "demonstrated",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-010",
       "severity": "Medium",
-      "location": ".github/workflows/tools-ci.yml:31",
-      "detail": "`if [ -d \"$dir/tests\" ]` silently skips a tool with no `tests/` directory and still exits 0, under a step named \"Test every tool that has tests\". `publish.py:84` requires `tests/test_main.py` at publish, but only for presence, not content. Fix: `else echo \"::error::$dir has no tests\"; fail=1`.",
+      "severity_original": "Medium",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": ".github/workflows/tools-ci.yml:31",
+      "detail": "A tool with no tests/ directory passes CI silently under a step named 'Test every tool that has tests'.",
+      "impact": "A tool with no tests/ directory passes CI silently under a step named 'Test every tool that has tests'.",
+      "evidence": "`tools-ci.yml:31` `if [ -d \"$dir/tests\" ]` with no else branch, so the loop exits 0.",
+      "fix": "Add `else echo \"::error::$dir has no tests\"; fail=1`.",
       "verified": false,
-      "characterisation": "plausible risk"
+      "characterisation": "plausible risk",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-011",
       "severity": "Medium",
-      "location": "tools/linuxhealth/README.md:89` (root cause `_scripts/scaffold.py:163`)",
-      "detail": "The generated OS table claims `macOS | supported` (`:89`) and `Windows | supported (PowerShell or cmd)` (`:90`), but the tool reads `/proc/meminfo`, `/proc/loadavg`, `/proc/uptime`, `/proc/<pid>/statm` and calls `systemctl`. On any non-Linux host it cannot start: `python src/main.py --path /nope` → `linuxhealth: cannot read /nope - this tool needs Linux with /proc mounted`, rc=1. The table is identical in all 21 fol…",
+      "severity_original": "Medium",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "tools/linuxhealth/README.md:89 (root cause _scripts/scaffold.py:163)",
+      "detail": "The README claims macOS and Windows support for a tool that cannot start without /proc and systemctl.",
+      "impact": "The README claims macOS and Windows support for a tool that cannot start without /proc and systemctl.",
+      "evidence": "`tools/linuxhealth/README.md:89-90` claims support; the tool exits 1 with 'this tool needs Linux with /proc mounted'. Same table in all 21 folders, from `scaffold.py:163`.",
+      "fix": "Make the platform table a scaffold input and set Linux-only for this tool.",
       "verified": false,
-      "characterisation": "plausible risk"
+      "characterisation": "plausible risk",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-012",
       "severity": "Medium",
-      "location": "README.md:3",
-      "detail": "\"one new tool published every day at 09:00 IST\" has no in-repo enforcement: no workflow contains `schedule:`/`cron:`, and `daily-publish.yml:3` says the daily publish is done by \"a scheduled agent\" that lives outside this repository. If that agent stops, nothing publishes, no workflow fails, nothing notices, and the README keeps promising a daily tool. Fix: add `schedule: - cron: \"30 3 * * *\"` (09:00 IST) or state t…",
+      "severity_original": "Medium",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "README.md:3",
+      "detail": "The daily promise has no in-repo enforcement: if the external publisher stops, nothing fails and nothing notices.",
+      "impact": "The daily promise has no in-repo enforcement: if the external publisher stops, nothing fails and nothing notices.",
+      "evidence": "No `schedule:`/`cron:` in either workflow; `daily-publish.yml:3-4` says a scheduled agent outside the repository does it. Actions history: 0 `schedule` events in 12 runs.",
+      "fix": "Add `schedule: - cron: '30 3 * * *'` (09:00 IST) to a workflow, or state in the README that publishing is manual.",
       "verified": false,
-      "characterisation": "plausible risk"
+      "characterisation": "plausible risk",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-013",
       "severity": "Low",
-      "location": "CONTRIBUTING.md` absent at the repository root",
-      "detail": "`ls -a | grep CONTRIBUTING` → nothing at root; 21 per-folder copies exist. No single place states how to add a tool, which branch to target, or what the publish gate requires, so the copies drift and the real process (queue → publish.py → CI) is written down nowhere.",
+      "severity_original": "Low",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "CONTRIBUTING.md absent at the repository root",
+      "detail": "No single place states the queue -> publish -> CI process, so the 21 per-folder copies drift.",
+      "impact": "No single place states the queue -> publish -> CI process, so the 21 per-folder copies drift.",
+      "evidence": "`ls -a` at root: no CONTRIBUTING.md; 21 per-folder copies exist.",
+      "fix": "Add a root CONTRIBUTING.md that documents the queue, publish.py and the gates.",
       "verified": false,
-      "characterisation": "plausible risk"
+      "characterisation": "plausible risk",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-014",
       "severity": "Low",
-      "location": "SECURITY.md` absent at the repository root",
-      "detail": "`ls -a | grep SECURITY` → nothing at root; 21 per-tool copies exist. No stated private disclosure route, so a researcher finding a flaw — e.g. the `shell=True` execution in `demo.py` — has only a public issue, disclosing it before a fix exists.",
+      "severity_original": "Low",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "SECURITY.md absent at the repository root",
+      "detail": "No private disclosure route, so a researcher reporting the demo.py issue has only a public issue.",
+      "impact": "No private disclosure route, so a researcher reporting the demo.py issue has only a public issue.",
+      "evidence": "No SECURITY.md at root; 21 per-tool copies exist.",
+      "fix": "Add a root SECURITY.md with a private contact and a response window.",
       "verified": false,
-      "characterisation": "plausible risk"
+      "characterisation": "plausible risk",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-015",
       "severity": "Low",
-      "location": "_queue/01-dirstat/src/main.py:54",
-      "detail": "`return entries[:limit]` with a negative `--top` returns *all but the last N* entries. Reproduced: `--top -1` listed 2 of 3 entries and reported `(5.0K in 2 entries)`, rc=0. Fix: reject `limit < 1` in `main()`.",
+      "severity_original": "Low",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "_queue/01-dirstat/src/main.py:54",
+      "detail": "A negative --top silently returns all but the last N entries.",
+      "impact": "A negative --top silently returns all but the last N entries.",
+      "evidence": "Reproduced: `--top -1` listed 2 of 3 entries and reported `(11.7K in 2 entries)`, rc=0.",
+      "fix": "Reject `limit < 1` in main().",
       "verified": true,
-      "characterisation": "demonstrated"
+      "characterisation": "demonstrated",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-016",
       "severity": "Low",
-      "location": "_queue/01-dirstat/src/main.py:70",
-      "detail": "`--top 0` makes `top_entries` return `[]`, so `render` prints `nothing readable here` and `main` returns 0 on a folder full of files. Reproduced: `(0B in 0 entries)` / `nothing readable here`, rc=0 — a false statement about the filesystem reported as success. Fix: validate the limit, or emit a distinct message.",
+      "severity_original": "Low",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "_queue/01-dirstat/src/main.py:70",
+      "detail": "`--top 0` prints 'nothing readable here' for a folder full of files, with exit 0.",
+      "impact": "`--top 0` prints 'nothing readable here' for a folder full of files, with exit 0.",
+      "evidence": "Reproduced: `(0B in 0 entries)` / `nothing readable here`, rc=0.",
+      "fix": "Same validation; or emit a distinct message when the limit is zero.",
       "verified": true,
-      "characterisation": "demonstrated"
+      "characterisation": "demonstrated",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-017",
       "severity": "Low",
-      "location": "tools/linuxhealth/src/main.py:161",
-      "detail": "Two silent-argument behaviours: `--top -3` reaches `collect.top_processes` → `if limit <= 0: return []` (`collect.py:144-145`), so the whole TOP PROCESSES section vanishes at rc=0 (verified); and `--path /etc/hostname` is accepted and silently reports the filesystem *containing* the file, since `shutil.disk_usage` succeeds on a file (verified, rc=0). Fix: validate `top >= 1` and `os.path.isdir(path)`.",
+      "severity_original": "Low",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "tools/linuxhealth/src/main.py:161",
+      "detail": "`--top -3` makes the whole TOP PROCESSES section vanish at exit 0, and `--path` on a file reports the filesystem that contains it.",
+      "impact": "`--top -3` makes the whole TOP PROCESSES section vanish at exit 0, and `--path` on a file reports the filesystem that contains it.",
+      "evidence": "Reproduced both: `--top -3` output jumps from DISK to FAILED SERVICES; `--path /etc/hostname` succeeds, rc=0.",
+      "fix": "Validate `top >= 1` and `os.path.isdir(path)`.",
       "verified": true,
-      "characterisation": "demonstrated"
+      "characterisation": "demonstrated",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-018",
       "severity": "Low",
-      "location": "_queue/01-dirstat/docs/usage.md:27` (root cause `_scripts/scaffold.py:342`)",
-      "detail": "The generated exit-code table promises code `1` for \"the tool ran but reported a problem\", but dirstat has no `return 1` path at all (`grep -n \"return 1\"` → no match); it returns only 0 and 2. The same boilerplate is wrong in the other direction for linuxhealth: `tools/linuxhealth/docs/usage.md:36` says code 2 means \"bad arguments, or the input could not be read\", while an unreadable input returns 1 (verified: `--pa…",
+      "severity_original": "Low",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "_queue/01-dirstat/docs/usage.md:27 (root cause _scripts/scaffold.py:342)",
+      "detail": "The generated exit-code table promises code 1 for 'ran but reported a problem', which this tool can never return.",
+      "impact": "The generated exit-code table promises code 1 for 'ran but reported a problem', which this tool can never return.",
+      "evidence": "`grep -n \"return 1\" _queue/01-dirstat/src/main.py` -> no match; only `return 2` at `:91`.",
+      "fix": "Generate the exit-code table from the spec, or fix the template at `scaffold.py:342`.",
       "verified": true,
-      "characterisation": "demonstrated"
+      "characterisation": "demonstrated",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-019",
       "severity": "Low",
-      "location": "_queue/01-dirstat/docs/usage.md:32",
-      "detail": "\"Sizes are apparent sizes from `lstat`, the same numbers `du` reports\" is false — `du` reports allocated blocks by default. Reproduced: one 1-byte file → `du -sh` → `8.0K`, apparent `du -sb` → `4097`, `ls -l` → `1`. Fix: \"apparent sizes, like `du --apparent-size`\".",
+      "severity_original": "Low",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "_queue/01-dirstat/docs/usage.md:32",
+      "detail": "The docs claim sizes match `du`, which reports allocated blocks, not apparent size.",
+      "impact": "The docs claim sizes match `du`, which reports allocated blocks, not apparent size.",
+      "evidence": "`docs/usage.md:32`. Recorded comparison: a 1-byte file -> `du -sh` 8.0K, `ls -l` 1, apparent 4097.",
+      "fix": "Say 'apparent sizes, like `du --apparent-size`'.",
       "verified": true,
-      "characterisation": "demonstrated"
+      "characterisation": "demonstrated",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-020",
       "severity": "Low",
-      "location": "_queue/01-dirstat/README.md:46` (and `_queue/01-dirstat/pyproject.toml:23`)",
-      "detail": "Both point at `tools/dirstat` while the tool lives in `_queue/01-dirstat`: the install path is `cd daily-tools/tools/dirstat` and the Homepage URL is `.../tree/main/tools/dirstat`. Neither exists on `main` today, so the documented clone-and-run path fails until publish; both come from `scaffold.py:137,385` hardcoding the post-publish location into a pre-publish folder.",
+      "severity_original": "Low",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "_queue/01-dirstat/README.md:46 (and _queue/01-dirstat/pyproject.toml:23)",
+      "detail": "The documented clone-and-run and Homepage paths point at `tools/dirstat`, which does not exist until publish.",
+      "impact": "The documented clone-and-run and Homepage paths point at `tools/dirstat`, which does not exist until publish.",
+      "evidence": "`README.md:46` `cd daily-tools/tools/dirstat`; `pyproject.toml:23` Homepage `.../tree/main/tools/dirstat`. Root cause `scaffold.py:137,385`.",
+      "fix": "Emit the `_queue/<nn>-<name>` path while the tool is queued.",
       "verified": false,
-      "characterisation": "plausible risk"
+      "characterisation": "plausible risk",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-021",
       "severity": "Low",
-      "location": "_scripts/scaffold.py:183",
-      "detail": "Every generated README carries \"No secrets are stored; API keys, if any, are read from the environment\" — including `tools/linuxhealth/README.md:113` and 20 queue tools with no API keys and no network calls. Untrue boilerplate trains a reader to skip the section where a real disclosure would sit.",
+      "severity_original": "Low",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "_scripts/scaffold.py:183",
+      "detail": "21 READMEs carry a secrets disclosure that is untrue for tools with no keys and no network calls, training readers to skip the section.",
+      "impact": "21 READMEs carry a secrets disclosure that is untrue for tools with no keys and no network calls, training readers to skip the section.",
+      "evidence": "`grep -rn \"No secrets are stored\" --include=README.md` -> 21 matches; root cause `scaffold.py:183`.",
+      "fix": "Make the section conditional on the spec declaring credentials.",
       "verified": false,
-      "characterisation": "plausible risk"
+      "characterisation": "plausible risk",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-022",
       "severity": "Low",
-      "location": "tools/linuxhealth/src/main.py:15` and `_queue/01-dirstat/src/main.py:9",
-      "detail": "Two byte formatters with divergent conventions: `human_bytes` emits `KiB/MiB/GiB`, `human` emits du-style `K/M/G/T`. The same value renders differently across the collection (`1.0 KiB` vs `1.0K`), and each tool re-implements and re-tests the loop.",
+      "severity_original": "Low",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": "tools/linuxhealth/src/main.py:15 and _queue/01-dirstat/src/main.py:9",
+      "detail": "The same byte count renders differently across the collection, and the formatter is re-implemented and re-tested per tool.",
+      "impact": "The same byte count renders differently across the collection, and the formatter is re-implemented and re-tested per tool.",
+      "evidence": "`human_bytes` emits KiB/MiB at `tools/linuxhealth/src/main.py:15`; `human` emits K/M/G at `_queue/01-dirstat/src/main.py:9` and again at `_queue/16-dupfind/src/main.py:70`.",
+      "fix": "One shared helper, one convention, tested once.",
       "verified": false,
-      "characterisation": "plausible risk"
-    },
-    {
-      "id": "DT-20261215-023",
-      "severity": "Low",
-      "location": "super-smart-one-history` branch does not exist",
-      "detail": "`git ls-remote --heads origin` → only `refs/heads/main`. There is no improvement memory: this audit has no prior baseline, resolved findings cannot be closed, and the next audit cannot separate a new defect from a recurring one. Recorded as required, not a blocker.",
-      "status": "open",
-      "verified": false,
-      "characterisation": "plausible risk"
+      "characterisation": "plausible risk",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
     },
     {
       "id": "DT-20261215-024",
       "severity": "Low",
-      "location": ".github/workflows/tools-ci.yml:26` (action pins at `tools-ci.yml:21-22`, `daily-publish.yml:19-23`)",
-      "detail": "`pip install --upgrade pip pytest` is unpinned, and both workflows use `actions/checkout@v4` / `actions/setup-python@v5` by mutable tag. A pytest major release or a moved tag can change or break the build with no change here — on a workflow holding `contents: write`. Fix: pin pytest and the actions to SHAs. ---",
+      "severity_original": "Low",
       "status": "open",
+      "reconciliation_status": "OPEN",
+      "origin": "first audit 2026-12-15",
+      "location": ".github/workflows/tools-ci.yml:26 (action pins at tools-ci.yml:21-22, daily-publish.yml:19-23)",
+      "detail": "Unpinned tooling and mutable action tags can change or break the build with no change here, on a workflow holding `contents: write`.",
+      "impact": "Unpinned tooling and mutable action tags can change or break the build with no change here, on a workflow holding `contents: write`.",
+      "evidence": "`tools-ci.yml:26` `pip install --upgrade pip pytest`; `actions/checkout@v4` and `actions/setup-python@v5` by tag. Live warning in every run log: 'Node.js 20 is deprecated ... forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5'.",
+      "fix": "Pin pytest and pin both actions to commit SHAs.",
       "verified": false,
-      "characterisation": "plausible risk"
+      "characterisation": "plausible risk",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-025",
+      "severity": "High",
+      "severity_original": "High",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/15-subnet/src/main.py:26",
+      "detail": "Subnet calculator crashes on ordinary networks",
+      "impact": "Subnet calculator crashes on ordinary networks",
+      "evidence": "`hosts = list(net.hosts())` materialises every host address. `python src/main.py 10.0.0.0/8` -> MemoryError after 9.0s, rc=1 with a traceback; under a 600MB cap `0.0.0.0/0` fails the same way. Used at :27-28 for first_host/last_host.",
+      "fix": "compute first/last arithmetically (network_address+1, broadcast_address-1); never call list() on hosts()",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-026",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/15-subnet/src/main.py:45",
+      "detail": "Split() builds the whole subnet list before slicing",
+      "impact": "Split() builds the whole subnet list before slicing",
+      "evidence": "`[str(subnet) for subnet in net.subnets(...)][:count]` builds every subnet then slices to count. `split('10.0.0.0/8', 8000000)` returned 8,000,000 strings in 17.6s.",
+      "fix": "itertools.islice(net.subnets(new_prefix=new_prefix), count)",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-027",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/09-emicalc/src/main.py:17",
+      "detail": "Uncaught OverflowError on a large rate",
+      "impact": "Uncaught OverflowError on a large rate",
+      "evidence": "`factor = (1 + monthly_rate) ** months` raises. `500000 -r 100000 -m 360` -> OverflowError: (34, 'Numerical result out of range'), traceback, rc=1 instead of a clean message.",
+      "fix": "validate rate (0 <= r <= 100) and months (1..1200) in emi()/main(), raise ValueError",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-028",
+      "severity": "Low",
+      "severity_original": "Low",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/09-emicalc/src/main.py:30",
+      "detail": "No upper bound on --months",
+      "impact": "No upper bound on --months",
+      "evidence": "`500000 -m 3000000` -> rc=0 in 2.5s, printing a 250,000-year loan as valid.",
+      "fix": "reject months > 1200",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-029",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/08-gstcalc/src/main.py:13",
+      "detail": "NaN accepted, NaN bill printed, exit 0",
+      "impact": "NaN accepted, NaN bill printed, exit 0",
+      "evidence": "`gstcalc nan` -> `base NaN / gst NaN / total NaN`, rc=0.",
+      "fix": "math.isfinite() check on amount and rate in main()",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-030",
+      "severity": "Low",
+      "severity_original": "Low",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/08-gstcalc/src/main.py:13",
+      "detail": "Infinity crashes money()",
+      "impact": "Infinity crashes money()",
+      "evidence": "`gstcalc inf --rate 18` -> decimal.InvalidOperation traceback, rc=1.",
+      "fix": "same isfinite() guard",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-031",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/05-renamer/src/main.py:41",
+      "detail": "--pattern is not confined to the target folder",
+      "impact": "--pattern is not confined to the target folder",
+      "evidence": "`renamer /tmp/rt/sub -p '../moved_{n}' --apply` -> rc=0, /tmp/rt/sub empty, /tmp/rt/moved_1..3.txt created. An absolute pattern moves files out entirely.",
+      "fix": "reject a computed target that is not a direct child: os.path.dirname(target) must equal the normalised directory; reject os.path.isabs",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-032",
+      "severity": "Low",
+      "severity_original": "Low",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/05-renamer/src/main.py:17",
+      "detail": "Unbounded format spec in --pattern",
+      "impact": "Unbounded format spec in --pattern",
+      "evidence": "`-p '{n:>50000000}'` on 3 small files wrote 150,000,123 bytes of plan text, rc=0.",
+      "fix": "reject patterns whose formatted name exceeds 255 bytes (NAME_MAX) before building it",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-033",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/05-renamer/src/main.py:71",
+      "detail": "Apply() has no error handling and no rollback",
+      "impact": "Apply() has no error handling and no rollback",
+      "evidence": "A directory named `.renamer-a.txt` beside `a.txt` -> uncaught IsADirectoryError traceback. Staging names are hidden, so a failure on a later file leaves earlier files as `.renamer-*` with no rollback and no message.",
+      "fix": "wrap both loops in try/except OSError, roll the staged renames back on failure, print a clean error, return 2",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-034",
+      "severity": "Low",
+      "severity_original": "Low",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/05-renamer/src/main.py:79",
+      "detail": "Undo manifest is documented as reversible but nothing reads it",
+      "impact": "Undo manifest is documented as reversible but nothing reads it",
+      "evidence": "The docstring says the JSON 'you can feed back in to reverse the renames'; no code path reads a manifest and there is no --undo flag. README.md:5 says 'undo file included'.",
+      "fix": "either implement --undo <file> or change the docstring and README to 'a record of the renames, for your own use'",
+      "verified": true,
+      "characterisation": "code-read",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-035",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/06-urlcheck/src/main.py:33",
+      "detail": "TypeError traceback on a URL whose response has no status",
+      "impact": "TypeError traceback on a URL whose response has no status",
+      "evidence": "`status = getattr(response,'status',None) or getattr(response,'code',0)` yields None when both exist but are None; `int(status)` at :38 raises. `urlcheck file:///etc/passwd` -> TypeError, traceback, rc=1. One bad line in a URL list kills the whole check.",
+      "fix": "status = getattr(response,'status',None) or getattr(response,'code',None); if status is None: return (False,None,...,'no status in the response')",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-036",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/14-passaudit/src/main.py:32",
+      "detail": "Entropy model rates twelve identical characters as 56 bits, 'fair'",
+      "impact": "Entropy model rates twelve identical characters as 56 bits, 'fair'",
+      "evidence": "`passaudit aaaaaaaaaaaa` -> verdict fair, 56.4 bits, charset 26. Repetition is listed as an issue but does not change the headline figure. `P@ssw0rd1` -> 59.1 bits, fair.",
+      "fix": "cap the score when has_repeat() or has_sequence() is true, and label the number as 'upper bound, assumes random characters'",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-037",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/14-passaudit/src/main.py:133",
+      "detail": "The password is passed as an argv positional",
+      "impact": "The password is passed as an argv positional",
+      "evidence": "Any argument is world-readable in /proc/<pid>/cmdline and lands in shell history. Demonstrated: a process started with a secret argument was visible to another shell as `VISIBLE: python3 ... SuperSecret123!`. --stdin exists at :134 but the first documented usage is the argv form.",
+      "fix": "make --stdin or a prompt the default and warn when a password arrives on argv",
+      "verified": true,
+      "characterisation": "mechanism reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-038",
+      "severity": "Low",
+      "severity_original": "Low",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/20-docask/src/main.py:96",
+      "detail": "Negative --top returns all but the last N",
+      "impact": "Negative --top returns all but the last N",
+      "evidence": "`-k -1` printed 3 of 4 hits; `-k 0` printed 'no passage in this folder mentions that' with rc=1 on a folder that does contain the phrase.",
+      "fix": "reject top < 1 in main()",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-039",
+      "severity": "Low",
+      "severity_original": "Low",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/20-docask/src/main.py:128 and _queue/19-aitext/src/main.py:74,89",
+      "detail": "AttributeError when a model returns a null response",
+      "impact": "AttributeError when a model returns a null response",
+      "evidence": "`json.loads(raw.decode())['response'].strip()` raises AttributeError on {\"response\": null}; the adjacent `except (KeyError, ValueError)` does not catch it, so the tool prints a traceback instead of its own 'returned something unexpected' message.",
+      "fix": "add TypeError/AttributeError to the except tuple, or check isinstance(value, str)",
+      "verified": false,
+      "characterisation": "code-read",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-040",
+      "severity": "Low",
+      "severity_original": "Low",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/19-aitext/src/main.py:44",
+      "detail": "Silent provider fallback",
+      "impact": "Silent provider fallback",
+      "evidence": "`if base and key` means AI_BASE_URL without AI_API_KEY falls back to local Ollama, so the tool talks to a different endpoint than the one configured, with no warning.",
+      "fix": "if base and not key: exit 2 with a message naming the missing variable",
+      "verified": false,
+      "characterisation": "code-read",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-041",
+      "severity": "Low",
+      "severity_original": "Low",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/13-jsonfmt/src/main.py:38",
+      "detail": "Unbounded --indent",
+      "impact": "Unbounded --indent",
+      "evidence": "`-i 200000` on an 11-byte input produced 800,020 bytes of output, rc=0.",
+      "fix": "clamp indent to 0..16",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-042",
+      "severity": "Low",
+      "severity_original": "Low",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/04-passgen/src/main.py:126",
+      "detail": "--phrase 0 is silently ignored",
+      "impact": "--phrase 0 is silently ignored",
+      "evidence": "`if args.phrase:` treats 0 as absent; `--phrase 0` generated a random password (126.4 bits) instead of an error, rc=0. Negative values are rejected correctly.",
+      "fix": "use `if args.phrase is not None`",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-043",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/03-logscan/src/main.py:107 (same pattern at _queue/12-textfmt/src/main.py:81)",
+      "detail": "The whole input is read into memory",
+      "impact": "The whole input is read into memory",
+      "evidence": "A 77MB access log drove the process to 218 MiB RSS, about 2.8x the file size. A multi-gigabyte nginx log exhausts memory - the exact input this tool exists to summarise.",
+      "fix": "iterate the file line by line and accumulate counters only",
+      "verified": true,
+      "characterisation": "measured",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-044",
+      "severity": "Low",
+      "severity_original": "Low",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/16-dupfind/src/main.py:26 (same at _queue/20-docask/src/main.py:58)",
+      "detail": "Walk errors are discarded silently",
+      "impact": "Walk errors are discarded silently",
+      "evidence": "`os.walk(..., onerror=lambda err: None)` hides every unreadable directory, so a duplicate finder or document search reports fewer files than exist with no count of what it could not read. Same class as DT-20261215-009.",
+      "fix": "collect errors and print a 'could not read N folders' line; exit 1 when any were skipped",
+      "verified": false,
+      "characterisation": "code-read",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-045",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_scripts/demo.py:31",
+      "detail": "The demo renderer is undeclared and never run by CI",
+      "impact": "The demo renderer is undeclared and never run by CI",
+      "evidence": "`from PIL import ...` - Pillow appears in no requirements file and no workflow installs it; `grep -rn demo.py .github/` returns nothing. README.md:69-73 promises 'if the tool breaks, the demo breaks with it', which is unenforced: a stale GIF can show output from a tool version that no longer exists.",
+      "fix": "add _scripts/requirements.txt with Pillow, and a CI job that runs demo.py for the published tool and fails on a non-zero exit",
+      "verified": true,
+      "characterisation": "verified by reading",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-046",
+      "severity": "Low",
+      "severity_original": "Low",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_scripts/demo.py:18",
+      "detail": "Docstring names the wrong output folder",
+      "impact": "Docstring names the wrong output folder",
+      "evidence": "The docstring says `<tool>/docs/demo.gif` and `<tool>/docs/demo.png`; the code writes screenshots/demo.gif and screenshots/preview.png at :42-48.",
+      "fix": "correct the docstring",
+      "verified": true,
+      "characterisation": "verified by reading",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-047",
+      "severity": "Low",
+      "severity_original": "Low",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/18-sitehealth/src/main.py:26",
+      "detail": "A missing status is reported as 200",
+      "impact": "A missing status is reported as 200",
+      "evidence": "`getattr(response, 'status', 200)` invents a healthy status when the response carries none, so a check that could not determine the status reports ok. Same class as DT-20261215-005 and -009.",
+      "fix": "default to None and let verdict() treat None as a problem",
+      "verified": false,
+      "characterisation": "code-read",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-048",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/02-hashcheck/src/main.py:37 (and :42)",
+      "detail": "Unparseable manifest lines are dropped without a word",
+      "impact": "Unparseable manifest lines are dropped without a word",
+      "evidence": "A 3-line manifest with one short digest and one garbage line -> `OK a.bin` / `1 checked, 0 failed`, rc=0. An integrity tool that reports a corrupted or half-written manifest as clean.",
+      "fix": "count skipped lines and exit 2 with 'N lines could not be parsed'",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-049",
+      "severity": "Low",
+      "severity_original": "Low",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "_queue/11-datacalc/src/main.py:19",
+      "detail": "NaN plan accepted",
+      "impact": "NaN plan accepted",
+      "evidence": "`--plan nan --days 30` -> `per day nan MB` and `nan hours` for every activity, rc=0. Negative values are rejected at :23.",
+      "fix": "math.isfinite() guard in daily_allowance()",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    },
+    {
+      "id": "DT-20261215-050",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "branch-review",
+      "location": ".github/workflows/daily-publish.yml:67 (branch agent-improvement/DT-20261215-003)",
+      "detail": "The new gate executes the candidate's build backend on a write-enabled runner",
+      "impact": "The new gate executes the candidate's build backend on a write-enabled runner",
+      "evidence": "`python -m pip install --no-deps \"$SRC\"` builds the candidate, which runs its build backend. Verified: the install printed 'Successfully built dirstat' and the source pyproject declares build-backend = 'setuptools.build_meta' (_queue/01-dirstat/pyproject.toml:3). A merged queue tool carrying a malicious setup.py therefore executes inside the job that holds `contents: write` (daily-publish.yml:8-9).",
+      "fix": "split into two jobs: validate with `permissions: contents: read`, then publish in a second job gated on the first; or drop the pip install and validate metadata with tomllib + a file-existence check instead of building",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "agent-improvement/DT-20261215-003@5727b3e"
+      ]
+    },
+    {
+      "id": "DT-20261215-051",
+      "severity": "Low",
+      "severity_original": "Low",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "branch-review",
+      "location": ".github/workflows/daily-publish.yml:67 (branch agent-improvement/DT-20261215-003)",
+      "detail": "The gate leaves build artifacts inside the folder that is then published",
+      "impact": "The gate leaves build artifacts inside the folder that is then published",
+      "evidence": "After the install, `_queue/01-dirstat/build/` existed in the tree; publish.py then moves the whole folder, so `tools/dirstat/build/` ships on the runner. Gitignored (build/, *.egg-info/ in .gitignore:4-5), so not committed today - one .gitignore change away from being staged by `git add -A` at :79.",
+      "fix": "install from a copy, or add `rm -rf \"$SRC/build\" \"$SRC\"/*.egg-info` after the install",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "agent-improvement/DT-20261215-003@5727b3e"
+      ]
+    },
+    {
+      "id": "DT-20261215-052",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "branch-review",
+      "location": ".github/workflows/daily-publish.yml:5-6 (branch agent-improvement/DT-20261215-003)",
+      "detail": "The DT-003 gate protects only the manual fallback path",
+      "impact": "The DT-003 gate protects only the manual fallback path",
+      "evidence": "The workflow is `workflow_dispatch` only (`grep -n schedule|cron` on the branch finds only the comment at :3) and its own header says the daily tool is published by a scheduled agent outside the repository. The documented local path `python _scripts/publish.py` (README.md:89-91) is also ungated, because publish.py itself still has no test step. The root cause of DT-20261215-003 is therefore untouched on the path that actually publishes daily.",
+      "fix": "put the gate inside publish.py (tests + layout + compileall before the move), which covers the workflow, the local command and any external caller in one place",
+      "verified": true,
+      "characterisation": "verified by reading",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "agent-improvement/DT-20261215-003@5727b3e"
+      ]
+    },
+    {
+      "id": "DT-20261215-053",
+      "severity": "Low",
+      "severity_original": "Low",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "branch-review",
+      "location": ".github/workflows/tools-ci.yml:31-32 (branch agent-improvement/DT-20261215-003)",
+      "detail": "Queue tests now gate every push and PR",
+      "impact": "Queue tests now gate every push and PR",
+      "evidence": "`for dir in tools/*/ _queue/*/` runs on push to main and on every PR, so one half-written candidate in _queue/ turns the whole build red for unrelated work. Measured: one full pass over 21 folders took 8.5s, exit 0. The step also still silently skips a tool with no tests/ directory (`if [ -d \"$dir/tests\" ]` at :32), so DT-20261215-010 is unchanged.",
+      "fix": "keep the queue in CI but as a non-blocking job (`continue-on-error` on a separate job), and make a missing tests/ directory fail (see DT-20261215-010)",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "agent-improvement/DT-20261215-003@5727b3e"
+      ]
+    },
+    {
+      "id": "DT-20261215-054",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "status": "open",
+      "reconciliation_status": "NEW",
+      "origin": "re-audit",
+      "location": "tools/linuxhealth/pyproject.toml:27 (all 21 tools: grep -rl 'py-modules = \\[\"main\"\\]' --include=pyproject.toml . -> 21)",
+      "detail": "Every tool installs a top-level module called main, so two tools collide",
+      "impact": "Every tool installs a top-level module called main, so two tools collide",
+      "evidence": "Installed _queue/01-dirstat then _queue/02-hashcheck into the same environment: `import main` then returned 'hashcheck - create and verify sha256 checksum manifests'. The second install silently overwrote the first tool's main.py, and uninstalling either package removes the shared file. The published tool has the same defect and it is the same line as DT-20261215-004.",
+      "fix": "give each tool a unique module name (dirstat_main.py, hashcheck_main.py) and update the entry point at :20, or ship a package directory per tool ([tool.setuptools.packages.find])",
+      "verified": true,
+      "characterisation": "reproduced",
+      "references": [
+        "reconcile-2026-12-16-ef04d29"
+      ]
     }
-  ],
-  "counts_current": {
-    "critical": 0,
-    "high": 4,
-    "medium": 8,
-    "low": 12,
-    "total": 24
-  },
-  "counts_as_reported": {
-    "critical": 0,
-    "high": 5,
-    "medium": 7,
-    "low": 12,
-    "total": 24
-  },
-  "reviewed_by": "review-2026-12-15-ef04d29",
-  "note": "DT-20261215-001 and DT-20261215-002 remain open; the review changed severity/approach only",
-  "investigations": [
-    "publisher-investigation-2026-12-15-ef04d29"
   ]
 }

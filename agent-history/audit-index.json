@@ -93,6 +93,129 @@
           ]
         }
       ]
+    },
+    {
+      "id": "reconcile-2026-12-16-ef04d29",
+      "date": "2026-12-16",
+      "mode": "reconciliation",
+      "read_only": true,
+      "commit": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
+      "commit_short": "ef04d29",
+      "branch": "main",
+      "supersedes": "full-2026-12-15-ef04d29",
+      "scope": {
+        "findings_reviewed": 54,
+        "findings_open": 53,
+        "findings_resolved": 1,
+        "branches_compared": [
+          "main",
+          "agent-improvement/DT-20261215-003"
+        ],
+        "actions_runs_read": 12,
+        "report_registers_every_finding": true
+      },
+      "counts": {
+        "critical": 0,
+        "high": 5,
+        "medium": 22,
+        "low": 26,
+        "total": 53
+      },
+      "status_counts": {
+        "NEW": 30,
+        "OPEN": 22,
+        "IN_PROGRESS": 1,
+        "FIXED_PENDING_VERIFICATION": 0,
+        "RESOLVED": 1,
+        "REOPENED": 0,
+        "ACCEPTED_RISK": 0
+      },
+      "findings_total": 54,
+      "report": "audits/full-audits/2026-12-16-reconciled.md",
+      "record": "audits/full-audits/2026-12-16-reconciled.json",
+      "record_sha256": "87519a384b3e062e268216ecce1fc4b6b750feb9def43558afbbfa3ca464cb2a",
+      "verdict": "NOT READY to publish today's tool",
+      "tests": {
+        "command": "python -m pytest -q in each of 21 folders",
+        "folders": 21,
+        "passed": 262,
+        "failed": 0,
+        "note": "no test failed; the findings are gaps the suites do not cover"
+      },
+      "resolved_this_run": [
+        {
+          "id": "DT-20261215-023",
+          "severity": "Low",
+          "evidence": "git ls-remote --heads origin -> refs/heads/super-smart-one-history 911de169fac2b1eed6c9cddb284c4a559ec3dd4d",
+          "recorded_in": "findings/open.json -> excluded[]",
+          "gap": "findings/resolved.json is still empty and could not be updated in this commit"
+        }
+      ],
+      "evidence_updates": [
+        {
+          "finding": "DT-20261215-003",
+          "change": "evidence strengthened, severity unchanged, status IN_PROGRESS",
+          "detail": "0 publish runs and 0 schedule events confirm the gate has never executed; fix drafted on 5727b3e but unmerged and does not cover the external publisher"
+        },
+        {
+          "finding": "DT-20261215-012",
+          "change": "evidence strengthened, severity unchanged",
+          "detail": "no schedule event in any of the 12 runs; the daily claim rests on an actor outside the repository"
+        },
+        {
+          "finding": "DT-20261215-024",
+          "change": "dated evidence added, severity unchanged",
+          "detail": "every run log carries the Node.js 20 deprecation warning forcing actions/checkout@v4 and actions/setup-python@v5 onto Node 24"
+        },
+        {
+          "finding": "DT-20261215-007",
+          "change": "still unproven, severity unchanged",
+          "detail": "the workflow containing git add -A has 0 runs, so CI impact cannot be demonstrated"
+        }
+      ],
+      "actions_evidence": {
+        "runs_total": 12,
+        "tools_ci": {
+          "runs": 8,
+          "success": 6,
+          "failure": 2
+        },
+        "publish_manual": {
+          "runs": 0
+        },
+        "codeql": {
+          "runs": 2,
+          "success": 2,
+          "path": "dynamic/github-code-scanning/codeql"
+        },
+        "dependency_graph": {
+          "runs": 2,
+          "success": 2,
+          "path": "dynamic/dependabot/update-graph"
+        },
+        "pull_request_events": 0,
+        "schedule_events": 0,
+        "run_ids": [
+          49565253504,
+          49565525753,
+          49566200882,
+          49566844302,
+          49571341294,
+          49571625592,
+          49573451716,
+          49578629404,
+          49579222882,
+          49580890958,
+          49580892664,
+          49580901133
+        ]
+      },
+      "limits": [
+        "read-only: git ls-remote, git fetch, gh run list, gh run view, gh api actions/workflows",
+        "403 and therefore unknown, not absent: branches/main/protection, code-scanning/default-setup, code-scanning/alerts, dependabot/alerts, actions/permissions, actions/secrets",
+        "external scheduled publisher named in daily-publish.yml:3-4 remains unidentified",
+        "no Actions run was triggered by the audit"
+      ]
     }
   ]
 }
