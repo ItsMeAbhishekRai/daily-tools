@@ -21,9 +21,18 @@ def sha256_of(path: str, chunk: int = CHUNK) -> str:
     return digest.hexdigest()
 
 
-def walk_files(root: str, min_size: int = 1):
-    """Yield every regular file under ``root`` at least ``min_size`` bytes."""
-    for folder, _dirs, files in os.walk(root, onerror=lambda err: None):
+def walk_files(root: str, min_size: int = 1, errors=None):
+    """Yield every regular file under ``root`` at least ``min_size`` bytes.
+
+    DT-20261215-044: walk errors are collected so an unreadable tree is visible
+    instead of silently shrinking the result.
+    """
+
+    def onerror(err):
+        if errors is not None:
+            errors.append(err)
+
+    for folder, _dirs, files in os.walk(root, onerror=onerror):
         for name in files:
             path = os.path.join(folder, name)
             try:
