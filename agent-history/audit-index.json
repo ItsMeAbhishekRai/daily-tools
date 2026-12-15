@@ -216,6 +216,39 @@
         "external scheduled publisher named in daily-publish.yml:3-4 remains unidentified",
         "no Actions run was triggered by the audit"
       ]
+    },
+    {
+      "id": "history-sync-2026-12-16-ef04d29",
+      "date": "2026-12-16",
+      "mode": "history-sync",
+      "read_only": true,
+      "commit": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
+      "commit_short": "ef04d29",
+      "branch": "main",
+      "relates_to": "reconcile-2026-12-16-ef04d29",
+      "action": "append-only",
+      "change": "Added DT-20261215-023 to findings/resolved.json with its evidence. No existing record was edited or deleted.",
+      "closes_gap": "reconcile-2026-12-16-ef04d29 recorded that findings/resolved.json was still empty (total 0) because that commit was limited to two files.",
+      "counts_after": {
+        "open": 53,
+        "resolved": 1,
+        "total": 54
+      },
+      "records": [
+        "findings/resolved.json",
+        "findings/open.json",
+        "audit-index.json"
+      ],
+      "integrity": {
+        "ids_total": 54,
+        "ids_open": 53,
+        "ids_resolved": 1,
+        "missing": [],
+        "duplicates": [],
+        "canonical_register": "findings/open.json findings[] (53) + findings/resolved.json findings[] (1) = 54 unique IDs",
+        "cross_reference": "findings/open.json excluded[] holds DT-20261215-023 as a pointer to resolved.json, not a second record",
+        "check": "programmatic: len(findings)+len(resolved)==54 and set equality with DT-20261215-001..054"
+      }
     }
   ]
 }

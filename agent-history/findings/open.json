@@ -38,7 +38,8 @@
         "full-2026-12-15-ef04d29",
         "reconcile-2026-12-16-ef04d29"
       ],
-      "note": "findings/resolved.json is still empty (total 0); recording DT-20261215-023 there needs a separate approved commit, since this commit may only touch two files."
+      "note": "DT-20261215-023 is now recorded with its full evidence in findings/resolved.json. This entry is a cross-reference only, not a second record; the canonical register is findings[] here (53) plus resolved.json findings[] (1) = 54 unique IDs.",
+      "pointer_to": "findings/resolved.json"
     }
   ],
   "findings": [

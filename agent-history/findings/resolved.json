@@ -1,6 +1,48 @@
 {
   "schema": "agent-history/findings-resolved@1",
-  "as_of": "2026-12-15",
-  "total": 0,
-  "findings": []
+  "as_of": "2026-12-16",
+  "total": 1,
+  "findings": [
+    {
+      "id": "DT-20261215-023",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "no improvement history: the super-smart-one-history branch did not exist",
+      "location": "super-smart-one-history branch (absent at the time of the first audit)",
+      "resolution": {
+        "date": "2026-12-16",
+        "method": "observation",
+        "summary": "The history branch was created on 2026-12-15 at 17:49:32Z from main @ ef04d29 and has carried every audit record since. Nothing needed changing in the repository: the finding described a missing branch, and the branch now exists.",
+        "commands": [
+          {
+            "command": "git ls-remote --heads origin",
+            "output": "911de169fac2b1eed6c9cddb284c4a559ec3dd4d\trefs/heads/super-smart-one-history"
+          },
+          {
+            "command": "git log --oneline origin/super-smart-one-history",
+            "output": "3a0ba95 audit(history): record first read-only audit of main@ef04d29 as baseline"
+          }
+        ],
+        "evidence_files": [
+          "agent-history/audit-index.json",
+          "agent-history/findings/open.json",
+          "agent-history/baselines/project-health.json",
+          "agent-history/baselines/test-results.json",
+          "agent-history/reviews/2026-12-15-technical-review-ef04d29.md",
+          "agent-history/reviews/2026-12-15-publisher-investigation-ef04d29.md"
+        ]
+      },
+      "verified": true,
+      "characterisation": "verified by observation",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29"
+      ]
+    }
+  ],
+  "notes": [
+    "A finding is recorded here only with the command and output that prove it.",
+    "DT-20261215-023 was resolved by the creation of the history branch; it is the only resolved finding.",
+    "The other 53 findings remain open in findings/open.json."
+  ]
 }
