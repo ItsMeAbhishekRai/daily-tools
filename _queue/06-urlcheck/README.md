@@ -1,5 +1,7 @@
 # urlcheck
 
+![demo](docs/demo.gif)
+
 [![tools CI](https://github.com/ItsMeAbhishekRai/daily-tools/actions/workflows/tools-ci.yml/badge.svg)](https://github.com/ItsMeAbhishekRai/daily-tools/actions/workflows/tools-ci.yml)
 
 A `for` loop with `curl -s -o /dev/null -w "%{http_code}"` tells you the status

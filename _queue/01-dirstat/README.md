@@ -1,5 +1,7 @@
 # dirstat
 
+![demo](docs/demo.gif)
+
 [![tools CI](https://github.com/ItsMeAbhishekRai/daily-tools/actions/workflows/tools-ci.yml/badge.svg)](https://github.com/ItsMeAbhishekRai/daily-tools/actions/workflows/tools-ci.yml)
 
 `du -sh * | sort -h` gives you sizes but no order you can read at a glance, and

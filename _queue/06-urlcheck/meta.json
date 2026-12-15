@@ -2,5 +2,8 @@
   "name": "urlcheck",
   "description": "Check a list of URLs and report status codes and response times, with a non-zero exit for failures.",
   "language": "Python",
-  "added": ""
+  "added": "",
+  "demo": [
+    "python -m urlcheck.cli https://github.com https://example.com https://github.com/this-page-does-not-exist"
+  ]
 }

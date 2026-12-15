@@ -2,5 +2,10 @@
   "name": "hashcheck",
   "description": "Create and verify sha256 checksum manifests, in the format sha256sum already understands.",
   "language": "Python",
-  "added": ""
+  "added": "",
+  "demo": [
+    "python -m hashcheck.cli --create app.bin app.conf | tee SHA256SUMS",
+    "python -m hashcheck.cli -f SHA256SUMS"
+  ],
+  "demo_setup": "printf 'release build\\n' > app.bin && printf 'port = 8080\\n' > app.conf"
 }

@@ -1,5 +1,7 @@
 # renamer
 
+![demo](docs/demo.gif)
+
 [![tools CI](https://github.com/ItsMeAbhishekRai/daily-tools/actions/workflows/tools-ci.yml/badge.svg)](https://github.com/ItsMeAbhishekRai/daily-tools/actions/workflows/tools-ci.yml)
 
 Bulk renaming is the one file operation people get wrong once and then never

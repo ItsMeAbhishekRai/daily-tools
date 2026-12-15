@@ -1,5 +1,7 @@
 # hashcheck
 
+![demo](docs/demo.gif)
+
 [![tools CI](https://github.com/ItsMeAbhishekRai/daily-tools/actions/workflows/tools-ci.yml/badge.svg)](https://github.com/ItsMeAbhishekRai/daily-tools/actions/workflows/tools-ci.yml)
 
 `sha256sum` writes manifests, but reading its output when a file has changed is

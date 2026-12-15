@@ -6,6 +6,14 @@ at 09:00 IST**.
 Every tool solves a real annoyance, uses only the Python standard library, ships
 with unit tests that run in CI, and is short enough to read in one sitting.
 
+Each one also comes with a **recorded demo** (`docs/demo.gif`) rendered from its
+real output - so you can see it working before you install anything. Generate one
+for any tool with:
+
+```bash
+python _scripts/demo.py tools/linuxhealth
+```
+
 <!-- TOOLS:START -->
 <!-- TOOLS:END -->
 

@@ -2,5 +2,8 @@
   "name": "linuxhealth",
   "description": "One-screen Linux health report: load, memory, swap, disk, top processes and failed systemd units, with JSON output.",
   "language": "Python",
-  "added": "2026-12-15"
+  "added": "2026-12-15",
+  "demo": [
+    "python -m linuxhealth.cli --top 3"
+  ]
 }

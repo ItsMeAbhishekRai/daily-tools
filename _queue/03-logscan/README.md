@@ -1,5 +1,7 @@
 # logscan
 
+![demo](docs/demo.gif)
+
 [![tools CI](https://github.com/ItsMeAbhishekRai/daily-tools/actions/workflows/tools-ci.yml/badge.svg)](https://github.com/ItsMeAbhishekRai/daily-tools/actions/workflows/tools-ci.yml)
 
 `awk` one-liners for access logs are everywhere and nobody remembers them.

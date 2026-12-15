@@ -1,5 +1,7 @@
 # linuxhealth
 
+![demo](docs/demo.gif)
+
 [![CI](https://github.com/ItsMeAbhishekRai/daily-tools/actions/workflows/linuxhealth.yml/badge.svg)](https://github.com/ItsMeAbhishekRai/daily-tools/actions/workflows/linuxhealth.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
