@@ -1,8 +1,8 @@
-name: daily publish
+name: publish (manual)
 
+# The daily tool is published by a scheduled agent. This workflow is the manual
+# fallback: run it from the Actions tab to publish the next queued tool by hand.
 on:
-  schedule:
-    - cron: "30 3 * * *"   # 03:30 UTC = 09:00 IST
   workflow_dispatch:
 
 permissions:

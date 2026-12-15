@@ -1,7 +1,7 @@
 # daily-tools
 
-Small, genuinely useful open-source tools — **one new tool published every day,
-automatically**, by GitHub Actions at 09:00 IST.
+Small, genuinely useful open-source tools — **one new tool published every day
+at 09:00 IST**.
 
 Every tool solves a real annoyance, uses only the Python standard library, ships
 with unit tests that run in CI, and is short enough to read in one sitting.
@@ -14,18 +14,19 @@ with unit tests that run in CI, and is short enough to read in one sitting.
 ```
 _queue/<nn>-<tool>/     tools waiting for their day, one folder each
 _scripts/publish.py     picks the first queued tool, moves it into tools/
-.github/workflows/daily-publish.yml   runs it every day at 03:30 UTC (09:00 IST)
-.github/workflows/tools-ci.yml        tests every tool on Python 3.8 - 3.12
+.github/workflows/daily-publish.yml   manual fallback - run it from the Actions tab
+.github/workflows/tools-ci.yml        tests every tool on Python 3.10 - 3.13
 ```
 
-Each run of `publish.py`:
+The daily run of `publish.py`:
 
 1. takes the first folder in `_queue/` that is not in `tools/` yet
 2. moves it to `tools/<name>/`, stamps today's date into its `meta.json`
 3. regenerates the tools table above
-4. the workflow commits and pushes the change
+4. the change is committed and pushed
 
-Nothing else is needed — no machine of yours has to be running.
+You can also run it yourself at any time from the Actions tab
+("publish (manual)").
 
 ### Adding more tools to the queue
 
