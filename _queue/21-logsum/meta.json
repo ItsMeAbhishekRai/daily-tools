@@ -1,0 +1,30 @@
+{
+  "name": "logsum",
+  "description": "Summarise an sshd auth.log: failed logins, source addresses, targeted usernames, and any login that followed failures.",
+  "category": "Cyber Security",
+  "difficulty": "medium",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    [
+      "python",
+      "src/main.py",
+      "auth.log"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "auth.log",
+      "--top",
+      "3"
+    ]
+  ],
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "auth.log",
+        "text": "Jan  2 10:00:01 host sshd[1]: Failed password for root from 203.0.113.7 port 4242 ssh2\nJan  2 10:00:02 host sshd[1]: Failed password for invalid user admin from 203.0.113.7 port 4243 ssh2\nJan  2 10:00:03 host sshd[1]: Invalid user oracle from 198.51.100.22 port 4244\nJan  2 10:00:04 host sshd[1]: Failed password for deploy from 203.0.113.7 port 4245 ssh2\nJan  2 10:00:05 host sshd[1]: Accepted publickey for deploy from 203.0.113.7 port 4246 ssh2\nJan  2 10:00:06 host sshd[1]: Accepted password for ops from 192.0.2.55 port 4247 ssh2\n"
+      }
+    }
+  ]
+}
