@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 import main as cli
 
 
@@ -107,3 +109,24 @@ def test_main_exits_one_when_nothing_matches(tmp_path, capsys):
 
 def test_main_rejects_an_empty_folder(tmp_path, capsys):
     assert cli.main([str(tmp_path), "--ask", "anything"]) == 2
+
+
+# --- regression tests for DT-20261215-038 and -039 --------------------------
+
+def test_negative_top_is_rejected(tmp_path, capsys):
+    (tmp_path / "a.md").write_text("Log rotation\n\nRotate the logs nightly.\n")
+    assert cli.main([str(tmp_path), "-q", "rotate", "-k", "-1"]) == 2
+    assert "at least 1" in capsys.readouterr().err
+
+
+def test_zero_top_is_rejected(tmp_path):
+    (tmp_path / "a.md").write_text("Log rotation\n\nRotate the logs nightly.\n")
+    assert cli.main([str(tmp_path), "-q", "rotate", "-k", "0"]) == 2
+
+
+def test_null_model_response_is_a_clean_error():
+    """{'response': null} used to raise an uncaught AttributeError."""
+    transport = lambda url, payload, headers, timeout: b'{"response": null}'
+    with pytest.raises(ValueError) as exc:
+        cli.ask_model("p", "m", transport=transport)
+    assert "unexpected" in str(exc.value)
