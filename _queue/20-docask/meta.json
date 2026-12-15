@@ -1,0 +1,13 @@
+{
+  "name": "docask",
+  "description": "Ask questions about your own notes, offline: retrieval first, model optional.",
+  "category": "AI Tools",
+  "difficulty": "medium",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    "python src/main.py docs --ask 'how do I rotate a log file'",
+    "python src/main.py docs --ask 'kubernetes ingress'"
+  ],
+  "demo_setup": "mkdir -p docs && printf 'Log rotation\\n\\nRotate the nginx logs every night with logrotate. Keep 14 days.\\nUse copytruncate only when the process cannot reopen its own log file.\\n' > docs/logs.md && printf 'Backups\\n\\nNightly backups go to /srv/backup and are verified with sha256sum every Monday.\\n' > docs/backup.md && printf 'Firewall\\n\\nOnly ports 22, 80 and 443 are open. SSH is key only, root login disabled.\\n' > docs/firewall.md"
+}

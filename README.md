@@ -15,7 +15,7 @@ sitting.
 | **Automation** | file and workflow automation |
 | **Daily Utilities** | calculators and everyday productivity |
 | **Developer Tools** | text, JSON and code helpers |
-| **AI Tools** | local-first AI helpers (coming; no API key required) |
+| **AI Tools** | local-first AI: text work and document search, no API key required |
 
 ## Tools
 
