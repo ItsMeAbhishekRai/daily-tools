@@ -26,20 +26,29 @@ def sha256_of(path: str, chunk: int = CHUNK) -> str:
     return digest.hexdigest()
 
 
-def parse_manifest(text: str):
-    """Yield (digest, filename) pairs, ignoring blank lines and comments."""
+def parse_manifest(text: str, skipped=None):
+    """Return (digest, filename) pairs, ignoring blank lines and comments.
+
+    DT-20261215-048: a line that cannot be parsed is recorded, not dropped
+    silently. A corrupted or half-written manifest must not verify as clean.
+    """
     entries = []
-    for line in text.splitlines():
+    for number, line in enumerate(text.splitlines(), 1):
+        raw = line
         line = line.strip()
         if not line or line.startswith("#"):
             continue
         parts = line.split(None, 1)
         if len(parts) != 2:
+            if skipped is not None:
+                skipped.append((number, raw))
             continue
         digest, name = parts[0].lower(), parts[1].strip()
         if name.startswith("*"):  # binary mode marker from sha256sum
             name = name[1:]
         if len(digest) != 64:
+            if skipped is not None:
+                skipped.append((number, raw))
             continue
         entries.append((digest, name))
     return entries
@@ -118,7 +127,15 @@ def main(argv=None) -> int:
     else:
         text = sys.stdin.read()
 
-    entries = parse_manifest(text)
+    skipped = []
+    entries = parse_manifest(text, skipped)
+    if skipped:
+        print("hashcheck: {0} line(s) in the manifest could not be parsed".format(len(skipped)),
+              file=sys.stderr)
+        for number, raw in skipped[:5]:
+            print("  line {0}: {1}".format(number, raw), file=sys.stderr)
+        print("hashcheck: refusing to report a manifest it cannot read in full", file=sys.stderr)
+        return 2
     if not entries:
         print("hashcheck: no checksums found", file=sys.stderr)
         return 2
