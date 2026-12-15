@@ -75,3 +75,25 @@ def test_main_split(capsys):
 
 def test_main_rejects_bad_input(capsys):
     assert cli.main(["nope"]) == 2
+
+
+# --- regression tests for DT-20261215-025 and -026 --------------------------
+
+def test_large_network_does_not_materialise_every_host():
+    """A /8 has 16.7M addresses; describing it must stay cheap."""
+    data = cli.describe("10.0.0.0/8")
+    assert data["first_host"] == "10.0.0.1"
+    assert data["last_host"] == "10.255.255.254"
+    assert data["total_addresses"] == 16777216
+
+
+def test_default_route_is_described():
+    data = cli.describe("0.0.0.0/0")
+    assert data["first_host"] == "0.0.0.1"
+    assert data["last_host"] == "255.255.255.254"
+
+
+def test_split_builds_only_the_requested_count():
+    parts = cli.split("10.0.0.0/8", 4)
+    assert len(parts) == 4
+    assert parts[0] == "10.0.0.0/10"
