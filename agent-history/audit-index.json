@@ -77,7 +77,22 @@
         "low": 12,
         "total": 24
       },
-      "report_sha256": "9af6046df0d04cbfee796c26a9cc10af75881d11d8c3ca54f4610f06b11af9fe"
+      "report_sha256": "9af6046df0d04cbfee796c26a9cc10af75881d11d8c3ca54f4610f06b11af9fe",
+      "investigations": [
+        {
+          "id": "publisher-investigation-2026-12-15-ef04d29",
+          "date": "2026-12-15",
+          "subject": "external scheduled publisher",
+          "record": "reviews/2026-12-15-publisher-investigation-ef04d29.json",
+          "report": "reviews/2026-12-15-publisher-investigation-ef04d29.md",
+          "linked_review": "review-2026-12-15-ef04d29",
+          "outcome": "could not be identified or verified from authorised repository evidence",
+          "affects": [
+            "DT-20261215-003",
+            "DT-20261215-002"
+          ]
+        }
+      ]
     }
   ]
 }

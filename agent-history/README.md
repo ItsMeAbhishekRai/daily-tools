@@ -8,6 +8,7 @@ The durable audit history for `ItsMeAbhishekRai/daily-tools`, kept on the
 - **Findings recorded:** 24 (0 Critical, 5 High, 7 Medium, 12 Low as reported)
 - **Current state after review:** 24 open (0 Critical, 4 High, 8 Medium, 12 Low)
 - **Technical review:** `reviews/2026-12-15-technical-review-ef04d29.md`
+- **Publisher investigation:** `reviews/2026-12-15-publisher-investigation-ef04d29.md` (external publisher could not be identified or verified)
 
 ## Layout
 

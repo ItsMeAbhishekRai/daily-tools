@@ -1,0 +1,99 @@
+{
+  "schema": "agent-history/publisher-investigation@1",
+  "id": "publisher-investigation-2026-12-15-ef04d29",
+  "kind": "read-only investigation",
+  "subject": "the external scheduled publisher referenced by daily-publish.yml",
+  "date": "2026-12-15",
+  "recorded_at": "2026-12-15T17:58:05Z",
+  "links": {
+    "audit_id": "full-2026-12-15-ef04d29",
+    "audit_record": "audits/full-audits/2026-12-15-ef04d29.json",
+    "technical_review": "review-2026-12-15-ef04d29",
+    "technical_review_record": "reviews/2026-12-15-technical-review-ef04d29.json",
+    "commit_investigated": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
+    "commit_short": "ef04d29",
+    "findings_informed": [
+      "DT-20261215-003",
+      "DT-20261215-002"
+    ]
+  },
+  "conclusion": {
+    "identified": false,
+    "verified": false,
+    "statement": "The external scheduled publisher could not be identified or verified from authorised repository evidence. This is not a finding that it does not exist. Nothing in this repository names it, schedules it, configures it, or records an action attributable to it.",
+    "exists_or_not": "unknown; outside the observable evidence"
+  },
+  "single_reference_in_repository": {
+    "path": ".github/workflows/daily-publish.yml",
+    "lines": "3-4",
+    "text": "# The daily tool is published by a scheduled agent. This workflow is the manual fallback: run it from the Actions tab to publish the next queued tool by hand.",
+    "note": "the only mention of an external publisher anywhere in the repository; no name, identity, URL or configuration"
+  },
+  "observed_evidence": [
+    {
+      "claim": "the manual publish workflow has never run",
+      "evidence": "actions/workflows/daily-publish.yml/runs -> total_count 0",
+      "what_it_does_not_prove": "that no external publishing process has ever executed. An external actor could publish without triggering this workflow, or commit directly as an ordinary identity."
+    },
+    {
+      "claim": "no schedule or cron trigger exists in either workflow",
+      "evidence": "the only occurrence of 'schedule' in .github/ is the word in the comment at daily-publish.yml:3; neither workflow has an 'on: schedule:' block",
+      "what_it_does_not_prove": "that no scheduler exists elsewhere; a scheduler outside GitHub Actions would leave no trace here"
+    },
+    {
+      "claim": "CI has run and passed",
+      "evidence": "actions/workflows/tools-ci.yml/runs -> total_count 8, all event=push, all conclusion=success; latest 2026-12-15T15:49:02Z",
+      "what_it_does_not_prove": "anything about the publish path, which tools-ci.yml does not exercise"
+    },
+    {
+      "claim": "no bot identity appears in commit history",
+      "evidence": "all 9 commits authored and committed by 'Abhishek Rai'; earliest 3f7feb7 2026-12-15T14:37:37Z, latest ef04d29 2026-12-15T15:48:59Z",
+      "what_it_does_not_prove": "that an automation did not act. The identity 'daily-tools bot' exists only inside the manual workflow's commit step and has never committed; an external actor committing under an ordinary identity would be indistinguishable in this data."
+    },
+    {
+      "claim": ".github/ contains no other automation configuration",
+      "evidence": ".github holds exactly two files: workflows/daily-publish.yml and workflows/tools-ci.yml",
+      "what_it_does_not_prove": "that no automation is configured at organisation or account level, which is outside this repository"
+    },
+    {
+      "claim": "repository secrets and variables could not be inspected",
+      "evidence": "actions/secrets -> 403 Resource not accessible by integration; actions/variables -> 403 Resource not accessible by integration",
+      "what_it_does_not_prove": "that no credential for an external publisher exists; it may well exist and be invisible here"
+    },
+    {
+      "claim": "the repository has no daily history to observe",
+      "evidence": "every commit is dated 2026-12-15, the repository's first day",
+      "what_it_does_not_prove": "that the daily cadence never worked; there has been no day to observe"
+    },
+    {
+      "claim": "GitHub-managed workflows are present but unrelated",
+      "evidence": "workflow list: publish (manual), tools, Dependency Graph (dynamic/dependabot), CodeQL (dynamic)",
+      "what_it_does_not_prove": "nothing about publishing; neither dynamic workflow publishes a tool"
+    }
+  ],
+  "effect_on_findings": [
+    {
+      "finding": "DT-20261215-003",
+      "severity": "High",
+      "status": "open",
+      "context_added": "the publish path has never executed in this repository: the manual workflow has zero runs. The gap is therefore not a gate that failed but a gate that has never been exercised, on a workflow holding contents: write. Because the external publisher is unverified, no claim can be made about whether a publish has ever run through any path.",
+      "severity_changed": false,
+      "status_changed": false
+    },
+    {
+      "finding": "DT-20261215-002",
+      "severity": "Medium",
+      "status": "open",
+      "context_added": "the High variant of this finding depends on an external publisher committing on failure. That actor could not be identified or verified, so the Medium grading is preserved. It would move to High only with evidence that such an actor exists and commits after a failed step.",
+      "severity_changed": false,
+      "status_changed": false
+    }
+  ],
+  "limits": [
+    "repository-scoped evidence only: git clone, git ls-remote, git, and GitHub REST reads permitted to the installed App",
+    "no organisation-level, account-level or external service was accessed",
+    "repository secrets and variables return 403 and were not read",
+    "a scheduler outside GitHub Actions is invisible to every check performed here",
+    "absence of evidence in this repository is not evidence of absence"
+  ]
+}

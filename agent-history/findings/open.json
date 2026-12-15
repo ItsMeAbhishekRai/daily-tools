@@ -32,6 +32,12 @@
         "date": "2026-12-15",
         "reason": "A failed publish leaves the damage uncommitted; daily-publish.yml has no if: always() or continue-on-error, so the commit/push step is skipped, and every Actions job starts from a fresh checkout. Not reachable through the in-repo workflow; High only if the external scheduled publisher commits on failure, which is outside this repository and unverified.",
         "demonstrated": "local working copy only"
+      },
+      "investigation": {
+        "record": "reviews/2026-12-15-publisher-investigation-ef04d29.json",
+        "context": "the High variant depends on an external publisher committing on failure; that actor could not be identified or verified, so Medium is preserved",
+        "status_unchanged": true,
+        "severity_unchanged": true
       }
     },
     {
@@ -41,7 +47,13 @@
       "detail": "CI iterates `for dir in tools/*/` only — never `_queue/*/` — and `daily-publish.yml` runs `publish.py` with no pytest step before `git commit`/`git push` at `:38-39`. The gate is inverted: a tool's tests first run **after** it is public on `main`. To be exact about what this does not say: `_queue/01-dirstat` → **`9 passed in 0.02s`**, `tools/linuxhealth` → **`24 passed in 0.10s`**. The defect is not a failing artefa…",
       "status": "open",
       "verified": false,
-      "characterisation": "plausible risk"
+      "characterisation": "plausible risk",
+      "investigation": {
+        "record": "reviews/2026-12-15-publisher-investigation-ef04d29.json",
+        "context": "the publish path has never executed here: the manual publish workflow has zero runs. The gap is a gate that has never been exercised, on a workflow holding contents: write. The external publisher is unverified, so nothing can be claimed about publishes through any other path.",
+        "status_unchanged": true,
+        "severity_unchanged": true
+      }
     },
     {
       "id": "DT-20261215-004",
@@ -248,5 +260,8 @@
     "total": 24
   },
   "reviewed_by": "review-2026-12-15-ef04d29",
-  "note": "DT-20261215-001 and DT-20261215-002 remain open; the review changed severity/approach only"
+  "note": "DT-20261215-001 and DT-20261215-002 remain open; the review changed severity/approach only",
+  "investigations": [
+    "publisher-investigation-2026-12-15-ef04d29"
+  ]
 }
