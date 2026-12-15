@@ -20,7 +20,7 @@ dev = ["pytest>=7"]
 renamer = "main:main"
 
 [project.urls]
-Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/renamer"
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/05-renamer"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

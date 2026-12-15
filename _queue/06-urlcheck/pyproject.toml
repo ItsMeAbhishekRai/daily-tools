@@ -20,7 +20,7 @@ dev = ["pytest>=7"]
 urlcheck = "main:main"
 
 [project.urls]
-Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/urlcheck"
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/06-urlcheck"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

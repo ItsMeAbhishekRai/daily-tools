@@ -20,7 +20,7 @@ dev = ["pytest>=7"]
 emicalc = "main:main"
 
 [project.urls]
-Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/emicalc"
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/09-emicalc"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
