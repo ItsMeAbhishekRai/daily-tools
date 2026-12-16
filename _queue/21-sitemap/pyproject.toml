@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sitemap"
+version = "0.1.0"
+description = "Validate a sitemap.xml: entry count, duplicates, bad URLs and broken dates."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abhishek Rai" }]
+keywords = ["sitemap", "seo", "xml", "validation", "cli", "web"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+sitemap = "sitemap_main:main"
+
+[project.urls]
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/21-sitemap"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["sitemap_main"]

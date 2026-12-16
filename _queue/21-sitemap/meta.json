@@ -1,0 +1,35 @@
+{
+  "name": "sitemap",
+  "description": "Validate a sitemap.xml: entry count, duplicates, bad URLs and broken dates.",
+  "category": "Developer Tools",
+  "difficulty": "medium",
+  "language": "Python",
+  "added": "2026-12-16",
+  "demo": [
+    [
+      "python",
+      "src/main.py",
+      "sitemap.xml"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "broken.xml"
+    ],
+    "@exit"
+  ],
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "sitemap.xml",
+        "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url>\n    <loc>https://example.com/</loc>\n    <lastmod>2026-12-01</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>\n  <url>\n    <loc>https://example.com/pricing</loc>\n    <lastmod>2026-12-14T09:30:00+05:30</lastmod>\n  </url>\n  <url>\n    <loc>https://example.com/blog/hello-world</loc>\n    <changefreq>monthly</changefreq>\n  </url>\n</urlset>\n"
+      }
+    },
+    {
+      "write": {
+        "path": "broken.xml",
+        "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url>\n    <loc>https://example.com/</loc>\n    <lastmod>2026-12-01</lastmod>\n  </url>\n  <url>\n    <loc>https://example.com/pricing</loc>\n    <lastmod>2026-13-01</lastmod>\n  </url>\n  <url>\n    <loc>/about</loc>\n  </url>\n  <url>\n    <loc>https://example.com/</loc>\n    <priority>1.5</priority>\n  </url>\n  <url>\n    <loc>https://example.com/contact</loc>\n    <image>hero.png</image>\n  </url>\n</urlset>\n"
+      }
+    }
+  ]
+}
