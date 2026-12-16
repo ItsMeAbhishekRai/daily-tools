@@ -5,11 +5,14 @@ name: publish (manual)
 #              contents: read only.
 #   publish  - takes the digest the validate job produced and publishes without
 #              building again.
+# DT-20261216-007: the automatic schedule is disabled by owner request until the
+# publication path has been reviewed. Only a human clicking "Run workflow" starts
+# a publish. Re-enable by restoring the block below:
+#
+#   schedule:
+#     - cron: "30 3 * * *"   # 03:30 UTC is 09:00 IST (DT-20261215-012)
 on:
   workflow_dispatch:
-  # DT-20261215-012: 03:30 UTC is 09:00 IST.
-  schedule:
-    - cron: "30 3 * * *"
 
 permissions:
   contents: read
