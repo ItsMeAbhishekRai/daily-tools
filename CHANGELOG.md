@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- `hashcheck` published: create and verify sha256 manifests that `sha256sum` also understands.
 - `linuxhealth` published: one screen, one command, is this Linux box healthy.
 - `_queue/` holds the 20 candidates waiting for their day.
 - Root `CONTRIBUTING.md`, `SECURITY.md`, `CODEOWNERS`, issue and pull request
