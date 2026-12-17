@@ -16,8 +16,10 @@ def tool_name(folder: Path) -> str:
 
 def test_every_tool_has_a_unique_module():
     names = [tool_name(f) for f in FOLDERS if (f / "src" / "main.py").exists()]
-    assert len(names) == 22
-    assert len(set(names)) == 22, "two tools would install the same module name"
+    # DT-20261217-CRL-01: this count is deliberately explicit - it is the one
+    # place that notices a tool folder vanishing. Bump it when a tool is added.
+    assert len(names) == 23
+    assert len(set(names)) == 23, "two tools would install the same module name"
     assert "main" not in names
 
 
