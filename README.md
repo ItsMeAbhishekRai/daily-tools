@@ -28,6 +28,7 @@ and a recorded demo, and is short enough to read in one sitting.
 | 3 | [hashcheck](tools/hashcheck) | Create and verify sha256 manifests, in the format sha256sum already understands. | Cyber Security | medium | 2026-12-16 |
 | 4 | [logscan](tools/logscan) | Summarise an nginx or Apache access log: top IPs, status codes, error rate. | Cyber Security | medium | 2026-12-16 |
 | 5 | [passgen](tools/passgen) | Strong passwords and passphrases from secrets, with the real entropy shown. | Cyber Security | easy | 2026-12-17 |
+| 6 | [renamer](tools/renamer) | Bulk rename files with a pattern: dry-run first, collision-safe, undo file included. | Automation | medium | 2026-12-17 |
 <!-- TOOLS:END -->
 
 ## What every tool folder contains
