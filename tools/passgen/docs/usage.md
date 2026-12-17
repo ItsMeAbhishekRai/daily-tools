@@ -20,7 +20,8 @@ five passwords of 32 characters
 
 ### `python src/main.py --phrase 6`
 
-a six word passphrase
+a six word passphrase. The built-in list holds 108 words, so each word is
+worth about 6.7 bits: six words is ~40 bits, twelve words ~81 bits.
 
 ### `python src/main.py --no-entropy`
 

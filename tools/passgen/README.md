@@ -13,8 +13,10 @@ watch 624 outputs and the rest is predictable. `passgen` uses `secrets`, makes
 sure at least one character comes from every class you asked for, and prints the
 entropy so you can see whether the result is actually strong.
 
-Four random words are easy to remember but weaker than 16 random characters.
-Six words is the point where a passphrase is both.
+The passphrase mode draws from a built-in list of 108 words, so each word adds
+about 6.7 bits: six words is roughly 40 bits, fine against online guessing but
+not a fortress. The tool prints that number rather than flattering it - use 12
+words (about 81 bits) or a 24 character password for anything valuable.
 
 Category: **Cyber Security** &nbsp;|&nbsp; Difficulty: **easy** &nbsp;|&nbsp; Version: **0.1.0**
 
@@ -44,7 +46,7 @@ The still above is the final frame, saved as `screenshots/preview.png`.
 
 ```bash
 git clone https://github.com/ItsMeAbhishekRai/daily-tools.git
-cd daily-tools/_queue/04-passgen
+cd daily-tools/tools/passgen
 python src/main.py --help
 ```
 
@@ -91,7 +93,7 @@ CI runs from the repository root: GitHub only executes workflows stored in `.git
 
 ## Troubleshooting
 
-****A site rejects the password****
+**A site rejects the password**
 
 Use `--no-symbols`, or `--allow-ambiguous` if it refuses characters it cannot tell apart.
 

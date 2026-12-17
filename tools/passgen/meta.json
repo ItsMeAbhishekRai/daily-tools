@@ -4,26 +4,28 @@
   "category": "Cyber Security",
   "difficulty": "easy",
   "language": "Python",
-  "added": "",
+  "added": "2026-12-17",
   "demo": [
     [
       "python",
       "src/main.py",
       "--length",
-      "8"
-    ],
-    [
-      "python",
-      "src/main.py",
-      "--length",
-      "8",
-      "--no-entropy"
-    ],
-    [
-      "python",
-      "src/main.py",
-      "--length",
       "24"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "--phrase",
+      "6"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "--length",
+      "12",
+      "-n",
+      "3",
+      "--no-entropy"
     ]
   ]
 }

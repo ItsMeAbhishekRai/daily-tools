@@ -20,7 +20,7 @@ dev = ["pytest>=7"]
 passgen = "passgen_main:main"
 
 [project.urls]
-Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/04-passgen"
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/passgen"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
