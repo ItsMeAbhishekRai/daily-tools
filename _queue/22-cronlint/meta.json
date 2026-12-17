@@ -1,0 +1,33 @@
+{
+  "name": "cronlint",
+  "description": "Check a crontab before you install it: syntax, plain-English meaning, next run times.",
+  "category": "Linux Tools",
+  "difficulty": "medium",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    [
+      "python",
+      "src/main.py",
+      "crontab.txt",
+      "--at",
+      "2026-12-17T09:36"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "crontab.txt",
+      "--at",
+      "2026-12-17T09:36",
+      "--quiet"
+    ]
+  ],
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "crontab.txt",
+        "text": "# nightly backups\nMAILTO=ops@example.com\n30 2 * * *   /usr/local/bin/backup.sh >> /var/log/backup.log 2>&1\n*/15 9-17 * * 1-5  /usr/local/bin/poll-status --quiet\n0 0 31 2 *   /usr/bin/echo \"never\"\n0 4 1 * 1    /usr/local/bin/report\n"
+      }
+    }
+  ]
+}
