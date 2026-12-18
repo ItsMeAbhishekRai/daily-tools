@@ -29,6 +29,7 @@ and a recorded demo, and is short enough to read in one sitting.
 | 4 | [logscan](tools/logscan) | Summarise an nginx or Apache access log: top IPs, status codes, error rate. | Cyber Security | medium | 2026-12-16 |
 | 5 | [passgen](tools/passgen) | Strong passwords and passphrases from secrets, with the real entropy shown. | Cyber Security | easy | 2026-12-17 |
 | 6 | [renamer](tools/renamer) | Bulk rename files with a pattern: dry-run first, collision-safe, undo file included. | Automation | medium | 2026-12-17 |
+| 7 | [urlcheck](tools/urlcheck) | Check a list of URLs, get status codes and response times, and a non-zero exit when one is down. | Networking | easy | 2026-12-18 |
 <!-- TOOLS:END -->
 
 ## What every tool folder contains
