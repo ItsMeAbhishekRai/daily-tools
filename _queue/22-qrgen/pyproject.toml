@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qrgen"
+version = "0.1.0"
+description = "Generate a QR code as a PNG file or as terminal blocks, with no dependencies."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abhishek Rai" }]
+keywords = ["qr", "qrcode", "png", "terminal", "offline", "encoder"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+qrgen = "qrgen_main:main"
+
+[project.urls]
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/22-qrgen"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["qrgen_main"]

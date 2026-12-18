@@ -1,0 +1,24 @@
+{
+  "name": "qrgen",
+  "description": "Generate a QR code as a PNG file or as terminal blocks: versions 1-40, all four error correction levels, no dependencies.",
+  "category": "Daily Utilities",
+  "difficulty": "medium",
+  "language": "Python",
+  "added": "2026-12-18",
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "wifi.txt",
+        "text": "WIFI:T:WPA;S:home-net;P:not-a-real-password;;\n"
+      }
+    }
+  ],
+  "demo": [
+    ["python", "src/main.py", "hello world", "--mode", "numeric"],
+    "@exit",
+    ["python", "src/main.py", "-f", "wifi.txt", "-e", "Q", "-o", "wifi.png", "--json", "--quiet"],
+    ["ls", "wifi.png"],
+    ["python", "src/main.py", "HELLO WORLD"],
+    "@exit"
+  ]
+}
