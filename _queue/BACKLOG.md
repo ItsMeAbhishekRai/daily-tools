@@ -14,6 +14,8 @@ grouped; difficulty is about the amount of work, not the value.
 
 ## Developer Tools
 
+`sitemap` and `robots` are in `_queue/`; the ones below are not.
+
 | Tool | What it will do | Difficulty |
 | --- | --- | --- |
 | robots | fetch and parse robots.txt: allowed paths, sitemaps, wildcards | medium |

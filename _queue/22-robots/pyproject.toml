@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robots"
+version = "0.1.0"
+description = "Read a robots.txt the way a crawler does: what it blocks, what it gets wrong, and why."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abhishek Rai" }]
+keywords = ["robots", "robots.txt", "crawler", "seo", "rfc9309", "scraper"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+robots = "robots_main:main"
+
+[project.urls]
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/22-robots"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["robots_main"]

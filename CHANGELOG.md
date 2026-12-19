@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `hashcheck` published: create and verify sha256 manifests that `sha256sum` also understands.
 - `linuxhealth` published: one screen, one command, is this Linux box healthy.
 - `_queue/` holds the 20 candidates waiting for their day.
+- `_queue/22-robots` queued: parse a robots.txt per RFC 9309, report what is
+  wrong with it, and test whether a path is allowed for a given crawler.
 - Root `CONTRIBUTING.md`, `SECURITY.md`, `CODEOWNERS`, issue and pull request
   templates, and a Dependabot configuration.
 - `docs/release-policy.md`.

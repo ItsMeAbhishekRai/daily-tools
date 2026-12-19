@@ -1,0 +1,45 @@
+{
+  "name": "robots",
+  "description": "Read a robots.txt the way a crawler does: what it blocks, what it gets wrong, and why.",
+  "category": "Developer Tools",
+  "difficulty": "medium",
+  "language": "Python",
+  "added": "2026-12-19",
+  "demo": [
+    [
+      "cat",
+      "robots.txt"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "robots.txt",
+      "--test",
+      "/admin/users",
+      "--test",
+      "/tmp/public/notes.txt",
+      "--test",
+      "/brochure.pdf"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "robots.txt",
+      "--agent",
+      "Googlebot",
+      "--test",
+      "/private/about",
+      "--test",
+      "/private/secret"
+    ],
+    "@exit"
+  ],
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "robots.txt",
+        "text": "# example.com/robots.txt\nUser-agent: *\nDisallow: /admin/\nDisallow: /tmp\nAllow: /tmp/public/\nDisallow: /*.pdf$\nCrawl-delay: 2\n\nUser-agent: Googlebot\nDisallow: /private/\nAllow: /private/about\nDisallow: /private/about\n\nSitemap: https://example.com/sitemap.xml\n\nUser-agent: BadBot\nDisallow: /\n"
+      }
+    }
+  ]
+}
