@@ -31,6 +31,7 @@ and a recorded demo, and is short enough to read in one sitting.
 | 6 | [renamer](tools/renamer) | Bulk rename files with a pattern: dry-run first, collision-safe, undo file included. | Automation | medium | 2026-12-17 |
 | 7 | [agecalc](tools/agecalc) | Exact age in years, months and days, plus the next birthday countdown. | Daily Utilities | easy | 2026-12-18 |
 | 8 | [urlcheck](tools/urlcheck) | Check a list of URLs, get status codes and response times, and a non-zero exit when one is down. | Networking | easy | 2026-12-18 |
+| 9 | [gstcalc](tools/gstcalc) | Add or remove GST, split into CGST and SGST, without opening a website. | Daily Utilities | easy | 2026-12-19 |
 <!-- TOOLS:END -->
 
 ## What every tool folder contains
