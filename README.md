@@ -33,7 +33,8 @@ and a recorded demo, and is short enough to read in one sitting.
 | 8 | [urlcheck](tools/urlcheck) | Check a list of URLs, get status codes and response times, and a non-zero exit when one is down. | Networking | easy | 2026-12-18 |
 | 9 | [emicalc](tools/emicalc) | Loan EMI, total interest and a year-by-year repayment summary. | Daily Utilities | easy | 2026-12-19 |
 | 10 | [gstcalc](tools/gstcalc) | Add or remove GST, split into CGST and SGST, without opening a website. | Daily Utilities | easy | 2026-12-19 |
-| 11 | [unitconv](tools/unitconv) | Convert length, mass, temperature and data units from the terminal. | Daily Utilities | easy | 2026-12-20 |
+| 11 | [datacalc](tools/datacalc) | Work out how far your daily data allowance actually goes. | Daily Utilities | easy | 2026-12-20 |
+| 12 | [unitconv](tools/unitconv) | Convert length, mass, temperature and data units from the terminal. | Daily Utilities | easy | 2026-12-20 |
 <!-- TOOLS:END -->
 
 ## What every tool folder contains
