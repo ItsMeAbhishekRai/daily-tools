@@ -1,0 +1,35 @@
+{
+  "name": "headers",
+  "description": "Audit the HTTP security headers a site sends, score them, and see every point lost.",
+  "category": "Cyber Security",
+  "difficulty": "easy",
+  "language": "Python",
+  "added": "2026-12-20",
+  "demo": [
+    [
+      "python",
+      "src/main.py",
+      "clean-headers.txt"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "leaky-headers.txt"
+    ],
+    "@exit"
+  ],
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "clean-headers.txt",
+        "text": "HTTP/2 200 \ncontent-type: text/html; charset=utf-8\nstrict-transport-security: max-age=31536000; includeSubDomains; preload\ncontent-security-policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; upgrade-insecure-requests\nx-content-type-options: nosniff\nx-frame-options: DENY\nreferrer-policy: strict-origin-when-cross-origin\npermissions-policy: camera=(), microphone=(), geolocation=()\ncross-origin-opener-policy: same-origin\ncross-origin-resource-policy: same-origin\nset-cookie: session=6f1c2a; Path=/; Secure; HttpOnly; SameSite=Lax\n"
+      }
+    },
+    {
+      "write": {
+        "path": "leaky-headers.txt",
+        "text": "HTTP/1.1 301 Moved Permanently\nlocation: https://shop.example.net/\nserver: nginx/1.18.0\nset-cookie: tracking=8d2e91; Path=/\n\nHTTP/2 200 OK\nserver: nginx/1.18.0\ncontent-type: text/html\nx-powered-by: PHP/7.4.33\ncontent-security-policy-report-only: default-src 'self'\nx-frame-options: ALLOW-FROM https://partner.example\nreferrer-policy: unsafe-url\nstrict-transport-security: max-age=600\nset-cookie: session=6f1c2a; Path=/; SameSite=None\nset-cookie: prefs=light; Path=/\n"
+      }
+    }
+  ]
+}

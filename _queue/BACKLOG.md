@@ -34,12 +34,12 @@ grouped; difficulty is about the amount of work, not the value.
 
 ## Cyber Security
 
-`sslmon`, `passaudit`, `hashcheck` and `logscan` are built; the ones below are not.
+`sslmon`, `passaudit`, `hashcheck`, `logscan` and `headers` are built - `headers`
+is queued as `22-headers`. The ones below are not.
 
 | Tool | What it will do | Difficulty |
 | --- | --- | --- |
 | secaudit | server hardening checklist: sshd config, open ports, world-writable files | hard |
-| headers | security headers check: CSP, HSTS, X-Frame-Options, with a score | easy |
 | phishingurl | score a URL for phishing signals and explain every point it added | medium |
 | logsum | summarise auth.log: failed logins, source IPs, successful logins after failures | medium |
 
