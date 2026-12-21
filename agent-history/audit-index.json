@@ -432,6 +432,47 @@
         "the twelve-dimension per-tool deep audit was not re-derived; recorded findings were re-verified and the suites run"
       ],
       "report_sha256": "72f7ecfd29f060c7340f0ac6ae18903b684ca7c29a858300c011f21f7439dfca"
+    },
+    {
+      "id": "merge-2026-12-21-pause-schedule",
+      "date": "2026-12-21",
+      "mode": "merge",
+      "read_only": false,
+      "action": "append-only",
+      "commit_before": "fdb0f09d502877d1534179744055ecf3aba81003",
+      "commit_after": "a158e19ef7d37ba37be1dd38f4c599edf23d8c23",
+      "branch": "main",
+      "merge": {
+        "from": "agent-improvement/DT-20261216-pause-schedule",
+        "sha": "be8ca415ee00f44dcd0c2b24084b4361762b7796",
+        "strategy": "--no-ff",
+        "conflicts": 0,
+        "files_changed": [
+          ".github/workflows/daily-publish.yml"
+        ],
+        "approval": "explicit owner approval in conversation, 2026-12-21"
+      },
+      "effect": "The daily-publish workflow keeps workflow_dispatch only; schedule: '30 3 * * *' is removed. Only a human clicking Run workflow starts a publish.",
+      "effect_on_findings": [
+        {
+          "id": "DT-20261215-012",
+          "note": "Stays CLOSED. The finding was that the daily promise had no in-repo enforcement; that was fixed on main and observed firing at 2026-12-21T03:37:14Z (fdb0f09). The owner then chose to disable the schedule. This is a deliberate policy change, not a regression, and it does not reopen the finding. Re-enable by restoring the commented block at daily-publish.yml:11-14."
+        }
+      ],
+      "verification": {
+        "yaml_parsed": {
+          "daily-publish.yml": "OK, on = ['workflow_dispatch']",
+          "tools-ci.yml": "OK, on = ['push','pull_request','workflow_dispatch']"
+        },
+        "pipeline_tests": "python -m pytest -q _scripts/tests -> 81 passed",
+        "tool_suites": "13 suites -> 194 passed, 0 failed",
+        "manual_path": "python _scripts/publish.py --validate-only -> VALIDATED 13-jsonfmt 4f4e9ec... ; --dry-run -> would publish 13-jsonfmt as tools/jsonfmt",
+        "note": "Local runs only. No GitHub Actions run of the merged workflow was triggered by this action."
+      },
+      "limits": [
+        "no CI run of the merged workflow was observed",
+        "no Slack, nothing posted"
+      ]
     }
   ]
 }
