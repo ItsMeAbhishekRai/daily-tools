@@ -1,0 +1,64 @@
+{
+  "name": "folderbackup",
+  "description": "Zip a folder with a timestamp, get its sha256, and list or verify the result.",
+  "category": "Automation",
+  "difficulty": "medium",
+  "language": "Python",
+  "added": "2026-12-21",
+  "demo": [
+    [
+      "python",
+      "src/main.py",
+      "notes",
+      "--dry-run"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "notes",
+      "--out",
+      "backups",
+      "--name",
+      "notes.zip",
+      "--reproducible"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "--list",
+      "backups/notes.zip"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "--verify",
+      "backups/notes.zip"
+    ]
+  ],
+  "demo_fixture": [
+    {
+      "mkdir": [
+        "notes/2026",
+        "notes/drafts"
+      ]
+    },
+    {
+      "write": {
+        "path": "notes/todo.txt",
+        "text": "ship folderbackup\nreview the PR\n"
+      }
+    },
+    {
+      "write": {
+        "path": "notes/2026/plan.md",
+        "text": "# 2026 plan\n- one tool a day\n"
+      }
+    },
+    {
+      "write": {
+        "path": "notes/drafts/idea.md",
+        "text": "an idea that is not ready\n"
+      }
+    }
+  ]
+}
