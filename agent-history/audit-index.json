@@ -332,6 +332,106 @@
         "Slack not authorised",
         "external publisher unverified"
       ]
+    },
+    {
+      "id": "reconcile-2026-12-21-fdb0f09",
+      "date": "2026-12-21",
+      "mode": "reconciliation",
+      "read_only": true,
+      "commit": "fdb0f09d502877d1534179744055ecf3aba81003",
+      "commit_short": "fdb0f09",
+      "branch": "main",
+      "supersedes": "reconcile-2026-12-16-ef04d29",
+      "scope": {
+        "findings_reviewed": 53,
+        "findings_closed": 48,
+        "findings_opened": 6,
+        "findings_open_after": 11,
+        "tool_suites_run": 22,
+        "branches_compared": 28,
+        "main_moved_from": "ef04d29",
+        "main_moved_to": "fdb0f09",
+        "commits_since_last_audit": 55,
+        "report_registers_every_finding": true
+      },
+      "counts": {
+        "critical": 0,
+        "high": 1,
+        "medium": 3,
+        "low": 7,
+        "total": 11
+      },
+      "findings_total": 11,
+      "report": "audits/full-audits/2026-12-21-fdb0f09.md",
+      "record": "audits/full-audits/2026-12-21-fdb0f09.json",
+      "verdict": "NOT READY for a clean handover; publishing READY",
+      "tests": {
+        "command": "python -m pytest -q in each tool folder, plus python -m pytest -q _scripts/tests",
+        "tool_suites": 22,
+        "tools_published": {
+          "suites": 13,
+          "passed": 194
+        },
+        "queue_candidates": {
+          "suites": 9,
+          "passed": 147
+        },
+        "pipeline": {
+          "suites": 1,
+          "files": 6,
+          "passed": 81
+        },
+        "total_passed": 422,
+        "total_failed": 0,
+        "note": "13 + 9 = 22 tool suites, not 21. The count moved during the run: textfmt was published by the 03:30 UTC schedule (main 13abf34 -> fdb0f09) and moved from _queue/ to tools/. The suite total is unchanged at 422 because the same 13 tests moved with it."
+      },
+      "remote_shas": {
+        "main": "fdb0f09d502877d1534179744055ecf3aba81003",
+        "super_smart_one_history": "9e6237accd9b28d602fc448e0e469900498424b1",
+        "main_moved": true,
+        "main_moved_note": "ef04d29 -> 13abf34 (55 commits) before the audit; 13abf34 -> fdb0f09 (textfmt published by the 03:30 UTC schedule) during it.",
+        "agent_improvement_branches": 28,
+        "merged_into_main": 19,
+        "unmerged": 9
+      },
+      "branch_readiness": {
+        "conflicts_found": 0,
+        "ready": [
+          "DT-20261215-008-resolved",
+          "DT-20261215-054-resolved",
+          "DT-20261217-cronlint"
+        ],
+        "nothing_to_merge": [
+          "DT-20261216-sitemap"
+        ],
+        "blocked_by_own_gate": [
+          "DT-20261218-qrgen",
+          "DT-20261219-robots",
+          "DT-20261220-headers"
+        ],
+        "blocked_by_numbering": [
+          "DT-20261216-logsum",
+          "DT-20261217-cronlint",
+          "DT-20261218-qrgen",
+          "DT-20261219-robots",
+          "DT-20261220-headers"
+        ],
+        "not_verifiable": [
+          "DT-20261216-logsum"
+        ],
+        "needs_owner_decision": [
+          "DT-20261216-pause-schedule"
+        ]
+      },
+      "limits": [
+        "read-only: git clone, git ls-remote, git merge-tree, git worktree, local pytest",
+        "no GitHub Actions run history read; no CI result is claimed, only local pytest runs",
+        "no Slack (not authorised); nothing posted",
+        "no live-network testing of urlcheck, sslmon or sitehealth",
+        "Windows and macOS behaviour not tested (Linux sandbox only)",
+        "the twelve-dimension per-tool deep audit was not re-derived; recorded findings were re-verified and the suites run"
+      ],
+      "report_sha256": "72f7ecfd29f060c7340f0ac6ae18903b684ca7c29a858300c011f21f7439dfca"
     }
   ]
 }

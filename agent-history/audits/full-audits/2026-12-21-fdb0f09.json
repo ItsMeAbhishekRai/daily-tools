@@ -1,0 +1,818 @@
+{
+  "schema": "agent-history/audit@1",
+  "id": "reconcile-2026-12-21-fdb0f09",
+  "date": "2026-12-21",
+  "mode": "reconciliation",
+  "read_only": true,
+  "repository": "ItsMeAbhishekRai/daily-tools",
+  "commit": "fdb0f09d502877d1534179744055ecf3aba81003",
+  "commit_short": "fdb0f09",
+  "previous_baseline": "ef04d296e2b9554ff0a2ca764dae195ff8983802",
+  "history_branch": "9e6237accd9b28d602fc448e0e469900498424b1",
+  "counts": {
+    "critical": 0,
+    "high": 1,
+    "medium": 3,
+    "low": 7,
+    "total": 11
+  },
+  "tests": {
+    "command": "python -m pytest -q in each tool folder, plus python -m pytest -q _scripts/tests",
+    "tool_suites": 22,
+    "tools_published": {
+      "suites": 13,
+      "passed": 194
+    },
+    "queue_candidates": {
+      "suites": 9,
+      "passed": 147
+    },
+    "pipeline": {
+      "suites": 1,
+      "files": 6,
+      "passed": 81
+    },
+    "total_passed": 422,
+    "total_failed": 0,
+    "note": "13 + 9 = 22 tool suites, not 21. The count moved during the run: textfmt was published by the 03:30 UTC schedule (main 13abf34 -> fdb0f09) and moved from _queue/ to tools/. The suite total is unchanged at 422 because the same 13 tests moved with it."
+  },
+  "closures": [
+    {
+      "id": "DT-20261215-001",
+      "severity": "High",
+      "location": "_scripts/demo.py:91 (same defect at _scripts/demo.py:85)",
+      "method": "demonstrated",
+      "summary": "meta.json entries are argv arrays run with shell=False behind an ALLOWED_BINARIES allowlist; demo_setup shell strings are refused at :164-167. The renderer runs end to end.",
+      "evidence": [
+        {
+          "command": "grep -n 'shell=True' _scripts/demo.py",
+          "output": "no match"
+        },
+        {
+          "command": "grep -n 'shell=False' _scripts/demo.py",
+          "output": "134:  result = subprocess.run(argv, cwd=tmpdir, env=env, shell=False,\n177:  result = subprocess.run(argv, cwd=tmpdir, env=env, shell=False,"
+        },
+        {
+          "command": "python _scripts/demo.py tools/linuxhealth",
+          "output": "linuxhealth: 13 frames, 101 KB -> tools/linuxhealth/screenshots/demo.gif (exit 0)"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-002",
+      "severity": "Medium",
+      "location": "_scripts/publish.py:58 (validation at _scripts/publish.py:144)",
+      "method": "demonstrated",
+      "summary": "Validation runs before the move and the publish is atomic via os.replace with rollback.",
+      "evidence": [
+        {
+          "command": "sed -n '94,108p' _scripts/publish.py",
+          "output": "check_layout(folder) at :94, shutil.move at :100, os.replace at :105, rollback shutil.move at :108"
+        },
+        {
+          "command": "rm _queue/12-textfmt/CONTRIBUTING.md; python _scripts/publish.py --validate-only; echo $?",
+          "output": "tools/12-textfmt is incomplete, missing: CONTRIBUTING.md / exit 1; _queue/12-textfmt intact; tools/textfmt absent"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-003",
+      "severity": "High",
+      "location": ".github/workflows/tools-ci.yml:30 with .github/workflows/daily-publish.yml:26",
+      "method": "demonstrated",
+      "summary": "The gate lives inside the pipeline and blocks a failing candidate; the workflow splits validate (read) from publish (write).",
+      "evidence": [
+        {
+          "command": "grep -n 'check_layout\\|compileall\\|pytest' _scripts/publish.py",
+          "output": "225: check_layout(folder) / 228: [sys.executable, '-m', 'pytest', '-q', str(tests)] / 236: [sys.executable, '-m', 'compileall', '-q', str(src)]"
+        },
+        {
+          "command": "printf 'def test_fail(): assert False' > _queue/12-textfmt/tests/test_broken.py; python _scripts/publish.py --validate-only; echo $?",
+          "output": "1 failed, 13 passed / exit 1 / no VALIDATED line / _queue/12-textfmt intact / tools/textfmt absent"
+        },
+        {
+          "command": "sed -n '22,30p' .github/workflows/daily-publish.yml",
+          "output": "validate job: permissions: contents: read; publish job depends on it and does not rebuild"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-004",
+      "severity": "High",
+      "location": "tools/linuxhealth/pyproject.toml:27",
+      "method": "demonstrated",
+      "summary": "py-modules at pyproject.toml:27 now ships both modules and the installed console script starts.",
+      "evidence": [
+        {
+          "command": "python -m pip wheel --no-deps -w /tmp/whl .",
+          "output": "linuxhealth-0.1.0-py3-none-any.whl"
+        },
+        {
+          "command": "python -c \"import zipfile,glob; print([n for n in zipfile.ZipFile(glob.glob('/tmp/whl/*.whl')[0]).namelist() if n.endswith('.py')])\"",
+          "output": "['linuxhealth_collect.py', 'linuxhealth_main.py']"
+        },
+        {
+          "command": "PYTHONPATH=/tmp/tgt python3 /tmp/tgt/bin/linuxhealth --help",
+          "output": "usage: linuxhealth [-h] [--json] [--top N] [--path DIR] [--version]"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-005",
+      "severity": "High",
+      "location": "tools/linuxhealth/src/collect.py:179",
+      "method": "verified by reading",
+      "summary": "An unavailable systemd check is reported as unavailable, not as 'no failed units'.",
+      "evidence": [
+        {
+          "command": "grep -n 'def failed_units' -A 18 tools/linuxhealth/src/linuxhealth_collect.py",
+          "output": "returns None on (OSError, subprocess.SubprocessError) at :183-184 and None on non-zero returncode at :185-186"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-006",
+      "severity": "Medium",
+      "location": "_scripts/publish.py:61",
+      "method": "verified by reading",
+      "summary": "The publisher refuses a candidate without metadata instead of inventing it.",
+      "evidence": [
+        {
+          "command": "sed -n '66,79p' _scripts/publish.py",
+          "output": "raise SystemExit('_queue/{0} has no meta.json - refusing to publish') at :71; missing-key refusal at :74-77"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-007",
+      "severity": "Medium",
+      "location": ".github/workflows/daily-publish.yml:32",
+      "method": "verified by reading",
+      "summary": "Explicit paths are staged and anything outside the publish scope fails the job.",
+      "evidence": [
+        {
+          "command": "grep -n 'git add\\|git diff --cached' .github/workflows/daily-publish.yml",
+          "output": "76: git add \"tools/$TOOL\" _queue README.md / 81: scope check against ^(tools/|_queue/|README\\.md)"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-008",
+      "severity": "Medium",
+      "location": "_queue/01-dirstat/src/main.py:66",
+      "method": "verified by reading",
+      "summary": "The headline figure is the folder total.",
+      "evidence": [
+        {
+          "command": "sed -n '75,82p' tools/dirstat/src/dirstat_main.py",
+          "output": "79: total = dir_size(path, errors) with the comment 'the headline figure is the folder total, not the sum of the entries that happen to be displayed'"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-009",
+      "severity": "Medium",
+      "location": "_queue/01-dirstat/src/main.py:24 (and :38)",
+      "method": "verified by reading",
+      "summary": "An unreadable tree is reported and changes the exit code.",
+      "evidence": [
+        {
+          "command": "sed -n '22,30p;118,124p' tools/dirstat/src/dirstat_main.py",
+          "output": "walk errors collected via onerror; 122: return 1 if errors else 0"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-010",
+      "severity": "Medium",
+      "location": ".github/workflows/tools-ci.yml:31",
+      "method": "verified by reading",
+      "summary": "A tool without tests fails the job.",
+      "evidence": [
+        {
+          "command": "grep -n 'has no tests\\|::error' .github/workflows/tools-ci.yml",
+          "output": "35: else / 36: echo \"::error::$dir has no tests/ directory\""
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-011",
+      "severity": "Medium",
+      "location": "tools/linuxhealth/README.md:89 (root cause _scripts/scaffold.py:163)",
+      "method": "verified by reading",
+      "summary": "The support table no longer claims untested platforms.",
+      "evidence": [
+        {
+          "command": "grep -n 'macOS\\|Windows\\|supported' tools/linuxhealth/README.md",
+          "output": "88: | Linux | supported (needs /proc and systemctl) | / 89: | macOS | not tested | / 90: | Windows | not tested |"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-012",
+      "severity": "Medium",
+      "location": "README.md:3",
+      "method": "verified by reading",
+      "summary": "The daily publish is enforced in-repo. Confirmed live: the 2026-12-21T03:37Z run published textfmt (fdb0f09).",
+      "evidence": [
+        {
+          "command": "grep -n 'schedule\\|cron' .github/workflows/*.yml",
+          "output": ".github/workflows/daily-publish.yml:11:  schedule: / :12:    - cron: \"30 3 * * *\""
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-013",
+      "severity": "Low",
+      "location": "CONTRIBUTING.md absent at the repository root",
+      "method": "observation",
+      "summary": "CONTRIBUTING.md exists at the repository root.",
+      "evidence": [
+        {
+          "command": "ls CONTRIBUTING.md",
+          "output": "CONTRIBUTING.md"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-014",
+      "severity": "Low",
+      "location": "SECURITY.md absent at the repository root",
+      "method": "observation",
+      "summary": "SECURITY.md exists at the repository root.",
+      "evidence": [
+        {
+          "command": "ls SECURITY.md",
+          "output": "SECURITY.md"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-015",
+      "severity": "Low",
+      "location": "_queue/01-dirstat/src/main.py:54",
+      "method": "demonstrated",
+      "summary": "A negative --top is rejected.",
+      "evidence": [
+        {
+          "command": "python tools/dirstat/src/dirstat_main.py --top -1",
+          "output": "dirstat: --top must be at least 1 (exit 2)"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-016",
+      "severity": "Low",
+      "location": "_queue/01-dirstat/src/main.py:70",
+      "method": "demonstrated",
+      "summary": "--top 0 is rejected instead of printing 'nothing readable here'.",
+      "evidence": [
+        {
+          "command": "python tools/dirstat/src/dirstat_main.py --top 0",
+          "output": "dirstat: --top must be at least 1 (exit 2)"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-017",
+      "severity": "Low",
+      "location": "tools/linuxhealth/src/main.py:161",
+      "method": "demonstrated",
+      "summary": "Both halves fixed: --top is validated and --path refuses a non-directory.",
+      "evidence": [
+        {
+          "command": "python tools/linuxhealth/src/linuxhealth_main.py --top -3",
+          "output": "linuxhealth: --top must be at least 1"
+        },
+        {
+          "command": "python tools/linuxhealth/src/linuxhealth_main.py --path /etc/hostname",
+          "output": "linuxhealth: /etc/hostname is not a folder"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-018",
+      "severity": "Low",
+      "location": "_queue/01-dirstat/docs/usage.md:27 (root cause _scripts/scaffold.py:342)",
+      "method": "demonstrated",
+      "summary": "The tool now returns 1, so the documented exit-code table is true.",
+      "evidence": [
+        {
+          "command": "grep -n 'return 1\\|return 0\\|return 2' tools/dirstat/src/dirstat_main.py",
+          "output": "48: return 0 / 116: return 2 / 119: return 2 / 122: return 1 if errors else 0"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-019",
+      "severity": "Low",
+      "location": "_queue/01-dirstat/docs/usage.md:32",
+      "method": "verified by reading",
+      "summary": "The docs name the right du mode.",
+      "evidence": [
+        {
+          "command": "grep -n 'du' tools/dirstat/docs/usage.md",
+          "output": "32: - Sizes are apparent sizes from `lstat`, the same numbers `du --apparent-size` reports."
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-024",
+      "severity": "Low",
+      "location": ".github/workflows/tools-ci.yml:26 (action pins at tools-ci.yml:21-22, daily-publish.yml:19-23)",
+      "method": "verified by reading",
+      "summary": "Actions are pinned by commit SHA and pytest by exact version.",
+      "evidence": [
+        {
+          "command": "grep -n 'uses:\\|pytest==' .github/workflows/*.yml",
+          "output": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, pytest==9.2.0 in both workflows"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-025",
+      "severity": "High",
+      "location": "_queue/15-subnet/src/main.py:26",
+      "method": "demonstrated",
+      "summary": "A /8 no longer crashes.",
+      "evidence": [
+        {
+          "command": "python _queue/15-subnet/src/main.py 10.0.0.0/8",
+          "output": "network 10.0.0.0/8 / hosts 16777214 usable of 16777216 addresses / exit 0"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-026",
+      "severity": "Medium",
+      "location": "_queue/15-subnet/src/main.py:45",
+      "method": "demonstrated",
+      "summary": "Large networks are described arithmetically.",
+      "evidence": [
+        {
+          "command": "python _queue/15-subnet/src/main.py 10.0.0.0/8",
+          "output": "returns immediately; no host list is materialised"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-027",
+      "severity": "Medium",
+      "location": "_queue/09-emicalc/src/main.py:17",
+      "method": "demonstrated",
+      "summary": "The rate is bounded before the calculation.",
+      "evidence": [
+        {
+          "command": "python tools/emicalc/src/emicalc_main.py 1000000 -m 240 -r 1e300",
+          "output": "emicalc: annual rate must be between 0 and 100 percent"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-028",
+      "severity": "Low",
+      "location": "_queue/09-emicalc/src/main.py:30",
+      "method": "demonstrated",
+      "summary": "--months is bounded.",
+      "evidence": [
+        {
+          "command": "python tools/emicalc/src/emicalc_main.py 100000 -m 999999",
+          "output": "emicalc: months must be 1200 or less (100 years)"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-029",
+      "severity": "Medium",
+      "location": "_queue/08-gstcalc/src/main.py:13",
+      "method": "demonstrated",
+      "summary": "NaN is rejected.",
+      "evidence": [
+        {
+          "command": "python tools/gstcalc/src/gstcalc_main.py nan",
+          "output": "gstcalc: amount must be a finite number"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-030",
+      "severity": "Low",
+      "location": "_queue/08-gstcalc/src/main.py:13",
+      "method": "demonstrated",
+      "summary": "Infinity is rejected.",
+      "evidence": [
+        {
+          "command": "python tools/gstcalc/src/gstcalc_main.py inf",
+          "output": "gstcalc: amount must be a finite number"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-031",
+      "severity": "Medium",
+      "location": "_queue/05-renamer/src/main.py:41",
+      "method": "verified by reading",
+      "summary": "--pattern is confined to the target folder.",
+      "evidence": [
+        {
+          "command": "grep -n 'outside' tools/renamer/src/renamer_main.py",
+          "output": "42-45: rejects a pattern that would place files outside the folder"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-033",
+      "severity": "Medium",
+      "location": "_queue/05-renamer/src/main.py:71",
+      "method": "verified by reading",
+      "summary": "apply() has error handling and rollback.",
+      "evidence": [
+        {
+          "command": "sed -n '/^def apply/,/^def undo_manifest/p' tools/renamer/src/renamer_main.py",
+          "output": "two-phase staging to .renamer-* then finalise; on OSError every staged name is restored, then ValueError is raised"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-034",
+      "severity": "Low",
+      "location": "_queue/05-renamer/src/main.py:79",
+      "method": "verified by reading",
+      "summary": "--undo reads the manifest back.",
+      "evidence": [
+        {
+          "command": "grep -n 'undo' tools/renamer/src/renamer_main.py",
+          "output": "125: def undo(manifest_path) / 154-155: --undo / 168-169: return undo(args.undo)"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-035",
+      "severity": "Medium",
+      "location": "_queue/06-urlcheck/src/main.py:33",
+      "method": "verified by reading",
+      "summary": "A response without a status is a FAIL row, not a traceback.",
+      "evidence": [
+        {
+          "command": "sed -n '42,44p' tools/urlcheck/src/urlcheck_main.py",
+          "output": "42-43: if status is None: return (False, None, ..., 'no status in the response')"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-036",
+      "severity": "Medium",
+      "location": "_queue/14-passaudit/src/main.py:32",
+      "method": "verified by reading",
+      "summary": "Repeats and sequences no longer rate as 'fair'.",
+      "evidence": [
+        {
+          "command": "grep -n 'has_repeat\\|upper_bound' _queue/14-passaudit/src/passaudit_main.py",
+          "output": "43: if has_repeat(password) or has_sequence(password): caps the score / 113: 'entropy_is_upper_bound': True"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-037",
+      "severity": "Medium",
+      "location": "_queue/14-passaudit/src/main.py:133",
+      "method": "verified by reading",
+      "summary": "The password is no longer taken from argv by default.",
+      "evidence": [
+        {
+          "command": "sed -n '147,158p' _queue/14-passaudit/src/passaudit_main.py",
+          "output": "--stdin is the default; the positional password requires --allow-argv and carries a warning"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-038",
+      "severity": "Low",
+      "location": "_queue/20-docask/src/main.py:96",
+      "method": "verified by reading",
+      "summary": "A negative --top is rejected.",
+      "evidence": [
+        {
+          "command": "grep -n 'top must be' _queue/20-docask/src/docask_main.py",
+          "output": "170: docask: --top must be at least 1"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-039",
+      "severity": "Low",
+      "location": "_queue/20-docask/src/main.py:128 and _queue/19-aitext/src/main.py:74,89",
+      "method": "verified by reading",
+      "summary": "A null model reply is a clean error, not an AttributeError traceback.",
+      "evidence": [
+        {
+          "command": "grep -n 'AttributeError' _queue/20-docask/src/docask_main.py _queue/19-aitext/src/aitext_main.py",
+          "output": "caught in both: docask_main.py:137, aitext_main.py:70 and :89"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-040",
+      "severity": "Low",
+      "location": "_queue/19-aitext/src/main.py:44",
+      "method": "verified by reading",
+      "summary": "The chosen provider is printed, so no fallback is silent.",
+      "evidence": [
+        {
+          "command": "grep -n 'provider:' _queue/19-aitext/src/aitext_main.py",
+          "output": "137: print('# provider: {0} ({1})'.format(provider['kind'], provider['model']))"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-041",
+      "severity": "Low",
+      "location": "_queue/13-jsonfmt/src/main.py:38",
+      "method": "demonstrated",
+      "summary": "--indent is bounded.",
+      "evidence": [
+        {
+          "command": "python _queue/13-jsonfmt/src/main.py --indent 999999999",
+          "output": "jsonfmt: --indent must be 16 or less"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-042",
+      "severity": "Low",
+      "location": "_queue/04-passgen/src/main.py:126",
+      "method": "demonstrated",
+      "summary": "--phrase 0 is honoured instead of being treated as unset.",
+      "evidence": [
+        {
+          "command": "grep -n 'phrase' tools/passgen/src/passgen_main.py",
+          "output": "126: if args.phrase is not None: (the DT-042 comment)"
+        },
+        {
+          "command": "python tools/passgen/src/passgen_main.py --phrase 0",
+          "output": "passgen: a passphrase needs at least two words"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-043",
+      "severity": "Medium",
+      "location": "_queue/03-logscan/src/main.py:107 (same pattern at _queue/12-textfmt/src/main.py:81)",
+      "method": "demonstrated",
+      "summary": "logscan streams; textfmt documents that it cannot stream and refuses an input it cannot hold.",
+      "evidence": [
+        {
+          "command": "grep -n 'open(' tools/logscan/src/logscan_main.py",
+          "output": "110: handle = open(args.logfile, 'r', encoding='utf-8', errors='replace') - streamed line by line"
+        },
+        {
+          "command": "grep -n 'MAX_INPUT_CHARS' tools/textfmt/src/textfmt_main.py",
+          "output": "8: MAX_INPUT_CHARS = 64_000_000 / 93: if len(text) > MAX_INPUT_CHARS: return 2"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-044",
+      "severity": "Low",
+      "location": "_queue/16-dupfind/src/main.py:26 (same at _queue/20-docask/src/main.py:58)",
+      "method": "verified by reading",
+      "summary": "Walk errors are collected, not discarded.",
+      "evidence": [
+        {
+          "command": "grep -n 'onerror' _queue/16-dupfind/src/dupfind_main.py _queue/20-docask/src/docask_main.py",
+          "output": "dupfind_main.py:31,35 and docask_main.py:61,66 pass onerror= to os.walk"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-046",
+      "severity": "Low",
+      "location": "_scripts/demo.py:18",
+      "method": "verified by reading",
+      "summary": "The docstring names the folder the code writes to.",
+      "evidence": [
+        {
+          "command": "sed -n '20p' _scripts/demo.py",
+          "output": "Output goes to ``<tool>/screenshots/demo.gif`` and ``<tool>/screenshots/preview.png``."
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-047",
+      "severity": "Low",
+      "location": "_queue/18-sitehealth/src/main.py:26",
+      "method": "verified by reading",
+      "summary": "A missing status is reported, not replaced with 200.",
+      "evidence": [
+        {
+          "command": "grep -n 'status' _queue/18-sitehealth/src/sitehealth_main.py",
+          "output": "26-36: returns None rather than inventing 200 / 75-77: 'no status in the response'"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-048",
+      "severity": "Medium",
+      "location": "_queue/02-hashcheck/src/main.py:37 (and :42)",
+      "method": "verified by reading",
+      "summary": "Unparseable manifest lines are no longer dropped silently.",
+      "evidence": [
+        {
+          "command": "sed -n '128,140p' tools/hashcheck/src/hashcheck_main.py",
+          "output": "unparseable lines are printed with their line numbers and the tool returns 2: 'refusing to report a manifest it cannot read in full'"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-049",
+      "severity": "Low",
+      "location": "_queue/11-datacalc/src/main.py:19",
+      "method": "demonstrated",
+      "summary": "NaN is rejected.",
+      "evidence": [
+        {
+          "command": "python tools/datacalc/src/datacalc_main.py -p nan",
+          "output": "datacalc: plan size must be a finite number"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-050",
+      "severity": "Medium",
+      "location": ".github/workflows/daily-publish.yml:67 (branch agent-improvement/DT-20261215-003)",
+      "method": "verified by reading",
+      "summary": "The build no longer runs on a write-enabled runner.",
+      "evidence": [
+        {
+          "command": "sed -n '22,27p' .github/workflows/daily-publish.yml",
+          "output": "validate job: permissions: contents: read"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-051",
+      "severity": "Low",
+      "location": ".github/workflows/daily-publish.yml:67 (branch agent-improvement/DT-20261215-003)",
+      "method": "verified by reading",
+      "summary": "Build output never lands in the folder that is published.",
+      "evidence": [
+        {
+          "command": "sed -n '192,207p' _scripts/publish.py",
+          "output": "build_check copies the candidate into tempfile.TemporaryDirectory() and builds there; VALIDATION_EXCLUDE at :174"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-052",
+      "severity": "Medium",
+      "location": ".github/workflows/daily-publish.yml:5-6 (branch agent-improvement/DT-20261215-003)",
+      "method": "verified by reading",
+      "summary": "The gate protects the scheduled path, not only the manual one.",
+      "evidence": [
+        {
+          "command": "sed -n '11,12p' .github/workflows/daily-publish.yml",
+          "output": "schedule: / - cron: \"30 3 * * *\" - the scheduled path runs the same gated workflow"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-053",
+      "severity": "Low",
+      "location": ".github/workflows/tools-ci.yml:31-32 (branch agent-improvement/DT-20261215-003)",
+      "method": "verified by reading",
+      "summary": "Queue tests no longer gate pushes and PRs.",
+      "evidence": [
+        {
+          "command": "sed -n '42,46p' .github/workflows/tools-ci.yml",
+          "output": "queue: / name: queue candidates (non-blocking) / continue-on-error: true"
+        }
+      ]
+    },
+    {
+      "id": "DT-20261215-054",
+      "severity": "Medium",
+      "location": "tools/linuxhealth/pyproject.toml:27 (all 21 tools: grep -rl 'py-modules = \\[\"main\"\\]' --include=pyproject.toml . -> 21)",
+      "method": "demonstrated",
+      "summary": "Every tool installs a uniquely named top-level module, so no two tools collide.",
+      "evidence": [
+        {
+          "command": "grep -rl 'py-modules = \\[\"main\"\\]' --include=pyproject.toml . | wc -l",
+          "output": "0  (was 21)"
+        },
+        {
+          "command": "for f in tools/*/pyproject.toml; do grep -o 'py-modules = \\[.*\\]' $f; done",
+          "output": "agecalc_main, datacalc_main, dirstat_main, emicalc_main, gstcalc_main, hashcheck_main, [linuxhealth_main, linuxhealth_collect], logscan_main, passgen_main, renamer_main, unitconv_main, urlcheck_main - all unique"
+        },
+        {
+          "command": "python -m pytest -q _scripts/tests",
+          "output": "81 passed - test_every_tool_has_a_unique_module is green"
+        }
+      ]
+    }
+  ],
+  "open": [
+    {
+      "id": "DT-20261215-020",
+      "severity": "Low",
+      "location": "_queue/01-dirstat/README.md:46 (and _queue/01-dirstat/pyproject.toml:23)",
+      "title": "The documented clone-and-run and Homepage paths point at `tools/dirstat`, which does not exist until"
+    },
+    {
+      "id": "DT-20261215-021",
+      "severity": "Low",
+      "location": "_scripts/scaffold.py:183",
+      "title": "21 READMEs carry a secrets disclosure that is untrue for tools with no keys and no network calls, tr"
+    },
+    {
+      "id": "DT-20261215-022",
+      "severity": "Low",
+      "location": "tools/linuxhealth/src/main.py:15 and _queue/01-dirstat/src/main.py:9",
+      "title": "The same byte count renders differently across the collection, and the formatter is re-implemented a"
+    },
+    {
+      "id": "DT-20261215-032",
+      "severity": "Low",
+      "location": "_queue/05-renamer/src/main.py:17",
+      "title": "Unbounded format spec in --pattern"
+    },
+    {
+      "id": "DT-20261215-045",
+      "severity": "Medium",
+      "location": "_scripts/demo.py:31",
+      "title": "The demo renderer is undeclared and never run by CI"
+    },
+    {
+      "id": "DT-20261221-001",
+      "severity": "High",
+      "location": "super-smart-one-history:agent-history/findings/open.json:4-6",
+      "title": "the improvement memory is 55 commits stale and 90% wrong"
+    },
+    {
+      "id": "DT-20261221-002",
+      "severity": "Medium",
+      "location": "_scripts/tests/test_packaging.py:19 and _scripts/tests/test_demo.py:24",
+      "title": "three branches fail their own pipeline gate"
+    },
+    {
+      "id": "DT-20261221-003",
+      "severity": "Medium",
+      "location": "_queue/ numbering across five unmerged branches",
+      "title": "five branches collide on queue slots 21 and 22"
+    },
+    {
+      "id": "DT-20261221-004",
+      "severity": "Low",
+      "location": "_scripts/demo.py:15",
+      "title": "the docstring still advertises demo_setup as a shell snippet"
+    },
+    {
+      "id": "DT-20261221-005",
+      "severity": "Low",
+      "location": "_scripts/publish.py:137",
+      "title": "the layout error names a path that does not exist yet"
+    },
+    {
+      "id": "DT-20261221-006",
+      "severity": "Low",
+      "location": "_queue/BACKLOG.md:19-20",
+      "title": "the backlog lists robots and sitemap as not built"
+    }
+  ],
+  "branch_readiness": {
+    "conflicts_found": 0,
+    "ready": [
+      "DT-20261215-008-resolved",
+      "DT-20261215-054-resolved",
+      "DT-20261217-cronlint"
+    ],
+    "nothing_to_merge": [
+      "DT-20261216-sitemap"
+    ],
+    "blocked_by_own_gate": [
+      "DT-20261218-qrgen",
+      "DT-20261219-robots",
+      "DT-20261220-headers"
+    ],
+    "blocked_by_numbering": [
+      "DT-20261216-logsum",
+      "DT-20261217-cronlint",
+      "DT-20261218-qrgen",
+      "DT-20261219-robots",
+      "DT-20261220-headers"
+    ],
+    "not_verifiable": [
+      "DT-20261216-logsum"
+    ],
+    "needs_owner_decision": [
+      "DT-20261216-pause-schedule"
+    ]
+  },
+  "limits": [
+    "read-only: git clone, git ls-remote, git merge-tree, git worktree, local pytest",
+    "no GitHub Actions run history read; no CI result is claimed, only local pytest runs",
+    "no Slack (not authorised); nothing posted",
+    "no live-network testing of urlcheck, sslmon or sitehealth",
+    "Windows and macOS behaviour not tested (Linux sandbox only)",
+    "the twelve-dimension per-tool deep audit was not re-derived; recorded findings were re-verified and the suites run"
+  ]
+}

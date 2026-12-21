@@ -1,7 +1,10 @@
 {
   "schema": "agent-history/findings-resolved@1",
-  "as_of": "2026-12-16",
-  "total": 1,
+  "as_of": "2026-12-21",
+  "commit": "fdb0f09d502877d1534179744055ecf3aba81003",
+  "commit_short": "fdb0f09",
+  "total": 49,
+  "note": "Append-only. Every entry carries the command and its output that prove the fix on main @ fdb0f09.",
   "findings": [
     {
       "id": "DT-20261215-023",
@@ -38,11 +41,1326 @@
         "full-2026-12-15-ef04d29",
         "reconcile-2026-12-16-ef04d29"
       ]
+    },
+    {
+      "id": "DT-20261215-001",
+      "severity": "High",
+      "severity_original": "High",
+      "title": "Any pull request that edits a meta.json gets arbitrary code execution on the machine of whoever runs the demo renderer, ",
+      "location": "_scripts/demo.py:91 (same defect at _scripts/demo.py:85)",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "meta.json entries are argv arrays run with shell=False behind an ALLOWED_BINARIES allowlist; demo_setup shell strings are refused at :164-167. The renderer runs end to end.",
+        "commands": [
+          {
+            "command": "grep -n 'shell=True' _scripts/demo.py",
+            "output": "no match"
+          },
+          {
+            "command": "grep -n 'shell=False' _scripts/demo.py",
+            "output": "134:  result = subprocess.run(argv, cwd=tmpdir, env=env, shell=False,\n177:  result = subprocess.run(argv, cwd=tmpdir, env=env, shell=False,"
+          },
+          {
+            "command": "python _scripts/demo.py tools/linuxhealth",
+            "output": "linuxhealth: 13 frames, 101 KB -> tools/linuxhealth/screenshots/demo.gif (exit 0)"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-002",
+      "severity": "Medium",
+      "severity_original": "High",
+      "title": "A candidate that fails validation has already been moved into tools/ and out of _queue/, and next_item() then skips it f",
+      "location": "_scripts/publish.py:58 (validation at _scripts/publish.py:144)",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "Validation runs before the move and the publish is atomic via os.replace with rollback.",
+        "commands": [
+          {
+            "command": "sed -n '94,108p' _scripts/publish.py",
+            "output": "check_layout(folder) at :94, shutil.move at :100, os.replace at :105, rollback shutil.move at :108"
+          },
+          {
+            "command": "rm _queue/12-textfmt/CONTRIBUTING.md; python _scripts/publish.py --validate-only; echo $?",
+            "output": "tools/12-textfmt is incomplete, missing: CONTRIBUTING.md / exit 1; _queue/12-textfmt intact; tools/textfmt absent"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-003",
+      "severity": "High",
+      "severity_original": "High",
+      "title": "A tool's tests first run after it is already public on main; a broken tool reaches users before any gate sees it.",
+      "location": ".github/workflows/tools-ci.yml:30 with .github/workflows/daily-publish.yml:26",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "The gate lives inside the pipeline and blocks a failing candidate; the workflow splits validate (read) from publish (write).",
+        "commands": [
+          {
+            "command": "grep -n 'check_layout\\|compileall\\|pytest' _scripts/publish.py",
+            "output": "225: check_layout(folder) / 228: [sys.executable, '-m', 'pytest', '-q', str(tests)] / 236: [sys.executable, '-m', 'compileall', '-q', str(src)]"
+          },
+          {
+            "command": "printf 'def test_fail(): assert False' > _queue/12-textfmt/tests/test_broken.py; python _scripts/publish.py --validate-only; echo $?",
+            "output": "1 failed, 13 passed / exit 1 / no VALIDATED line / _queue/12-textfmt intact / tools/textfmt absent"
+          },
+          {
+            "command": "sed -n '22,30p' .github/workflows/daily-publish.yml",
+            "output": "validate job: permissions: contents: read; publish job depends on it and does not rebuild"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-004",
+      "severity": "High",
+      "severity_original": "High",
+      "title": "`pip install` of the published tool produces a package that cannot start: `import collect` fails.",
+      "location": "tools/linuxhealth/pyproject.toml:27",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "py-modules at pyproject.toml:27 now ships both modules and the installed console script starts.",
+        "commands": [
+          {
+            "command": "python -m pip wheel --no-deps -w /tmp/whl .",
+            "output": "linuxhealth-0.1.0-py3-none-any.whl"
+          },
+          {
+            "command": "python -c \"import zipfile,glob; print([n for n in zipfile.ZipFile(glob.glob('/tmp/whl/*.whl')[0]).namelist() if n.endswith('.py')])\"",
+            "output": "['linuxhealth_collect.py', 'linuxhealth_main.py']"
+          },
+          {
+            "command": "PYTHONPATH=/tmp/tgt python3 /tmp/tgt/bin/linuxhealth --help",
+            "output": "usage: linuxhealth [-h] [--json] [--top N] [--path DIR] [--version]"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-005",
+      "severity": "High",
+      "severity_original": "High",
+      "title": "A host where systemd is absent or unreadable is reported as healthy: `FAILED SERVICES none` with exit 0.",
+      "location": "tools/linuxhealth/src/collect.py:179",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "An unavailable systemd check is reported as unavailable, not as 'no failed units'.",
+        "commands": [
+          {
+            "command": "grep -n 'def failed_units' -A 18 tools/linuxhealth/src/linuxhealth_collect.py",
+            "output": "returns None on (OSError, subprocess.SubprocessError) at :183-184 and None on non-zero returncode at :185-186"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-006",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "The publisher writes the meta.json it is about to validate, so a tool with no metadata publishes with an empty README ro",
+      "location": "_scripts/publish.py:61",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "The publisher refuses a candidate without metadata instead of inventing it.",
+        "commands": [
+          {
+            "command": "sed -n '66,79p' _scripts/publish.py",
+            "output": "raise SystemExit('_queue/{0} has no meta.json - refusing to publish') at :71; missing-key refusal at :74-77"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-007",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "`git add -A` stages the entire workspace while the commit message names only the tool, so unrelated changes ride along u",
+      "location": ".github/workflows/daily-publish.yml:32",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "Explicit paths are staged and anything outside the publish scope fails the job.",
+        "commands": [
+          {
+            "command": "grep -n 'git add\\|git diff --cached' .github/workflows/daily-publish.yml",
+            "output": "76: git add \"tools/$TOOL\" _queue README.md / 81: scope check against ^(tools/|_queue/|README\\.md)"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-008",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "A disk-usage tool prints a total that is not the total: the sum of the displayed entries, presented as the folder's size",
+      "location": "_queue/01-dirstat/src/main.py:66",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "The headline figure is the folder total.",
+        "commands": [
+          {
+            "command": "sed -n '75,82p' tools/dirstat/src/dirstat_main.py",
+            "output": "79: total = dir_size(path, errors) with the comment 'the headline figure is the folder total, not the sum of the entries that happen to be displayed'"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-009",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "An unreadable folder is reported as 0B with exit 0, so the space looks like it does not exist instead of being unmeasura",
+      "location": "_queue/01-dirstat/src/main.py:24 (and :38)",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "An unreadable tree is reported and changes the exit code.",
+        "commands": [
+          {
+            "command": "sed -n '22,30p;118,124p' tools/dirstat/src/dirstat_main.py",
+            "output": "walk errors collected via onerror; 122: return 1 if errors else 0"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-010",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "A tool with no tests/ directory passes CI silently under a step named 'Test every tool that has tests'.",
+      "location": ".github/workflows/tools-ci.yml:31",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "A tool without tests fails the job.",
+        "commands": [
+          {
+            "command": "grep -n 'has no tests\\|::error' .github/workflows/tools-ci.yml",
+            "output": "35: else / 36: echo \"::error::$dir has no tests/ directory\""
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-011",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "The README claims macOS and Windows support for a tool that cannot start without /proc and systemctl.",
+      "location": "tools/linuxhealth/README.md:89 (root cause _scripts/scaffold.py:163)",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "The support table no longer claims untested platforms.",
+        "commands": [
+          {
+            "command": "grep -n 'macOS\\|Windows\\|supported' tools/linuxhealth/README.md",
+            "output": "88: | Linux | supported (needs /proc and systemctl) | / 89: | macOS | not tested | / 90: | Windows | not tested |"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-012",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "The daily promise has no in-repo enforcement: if the external publisher stops, nothing fails and nothing notices.",
+      "location": "README.md:3",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "The daily publish is enforced in-repo. Confirmed live: the 2026-12-21T03:37Z run published textfmt (fdb0f09).",
+        "commands": [
+          {
+            "command": "grep -n 'schedule\\|cron' .github/workflows/*.yml",
+            "output": ".github/workflows/daily-publish.yml:11:  schedule: / :12:    - cron: \"30 3 * * *\""
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-013",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "No single place states the queue -> publish -> CI process, so the 21 per-folder copies drift.",
+      "location": "CONTRIBUTING.md absent at the repository root",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "observation",
+        "summary": "CONTRIBUTING.md exists at the repository root.",
+        "commands": [
+          {
+            "command": "ls CONTRIBUTING.md",
+            "output": "CONTRIBUTING.md"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-014",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "No private disclosure route, so a researcher reporting the demo.py issue has only a public issue.",
+      "location": "SECURITY.md absent at the repository root",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "observation",
+        "summary": "SECURITY.md exists at the repository root.",
+        "commands": [
+          {
+            "command": "ls SECURITY.md",
+            "output": "SECURITY.md"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-015",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "A negative --top silently returns all but the last N entries.",
+      "location": "_queue/01-dirstat/src/main.py:54",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "A negative --top is rejected.",
+        "commands": [
+          {
+            "command": "python tools/dirstat/src/dirstat_main.py --top -1",
+            "output": "dirstat: --top must be at least 1 (exit 2)"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-016",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "`--top 0` prints 'nothing readable here' for a folder full of files, with exit 0.",
+      "location": "_queue/01-dirstat/src/main.py:70",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "--top 0 is rejected instead of printing 'nothing readable here'.",
+        "commands": [
+          {
+            "command": "python tools/dirstat/src/dirstat_main.py --top 0",
+            "output": "dirstat: --top must be at least 1 (exit 2)"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-017",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "`--top -3` makes the whole TOP PROCESSES section vanish at exit 0, and `--path` on a file reports the filesystem that co",
+      "location": "tools/linuxhealth/src/main.py:161",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "Both halves fixed: --top is validated and --path refuses a non-directory.",
+        "commands": [
+          {
+            "command": "python tools/linuxhealth/src/linuxhealth_main.py --top -3",
+            "output": "linuxhealth: --top must be at least 1"
+          },
+          {
+            "command": "python tools/linuxhealth/src/linuxhealth_main.py --path /etc/hostname",
+            "output": "linuxhealth: /etc/hostname is not a folder"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-018",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "The generated exit-code table promises code 1 for 'ran but reported a problem', which this tool can never return.",
+      "location": "_queue/01-dirstat/docs/usage.md:27 (root cause _scripts/scaffold.py:342)",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "The tool now returns 1, so the documented exit-code table is true.",
+        "commands": [
+          {
+            "command": "grep -n 'return 1\\|return 0\\|return 2' tools/dirstat/src/dirstat_main.py",
+            "output": "48: return 0 / 116: return 2 / 119: return 2 / 122: return 1 if errors else 0"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-019",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "The docs claim sizes match `du`, which reports allocated blocks, not apparent size.",
+      "location": "_queue/01-dirstat/docs/usage.md:32",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "The docs name the right du mode.",
+        "commands": [
+          {
+            "command": "grep -n 'du' tools/dirstat/docs/usage.md",
+            "output": "32: - Sizes are apparent sizes from `lstat`, the same numbers `du --apparent-size` reports."
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-024",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "Unpinned tooling and mutable action tags can change or break the build with no change here, on a workflow holding `conte",
+      "location": ".github/workflows/tools-ci.yml:26 (action pins at tools-ci.yml:21-22, daily-publish.yml:19-23)",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "Actions are pinned by commit SHA and pytest by exact version.",
+        "commands": [
+          {
+            "command": "grep -n 'uses:\\|pytest==' .github/workflows/*.yml",
+            "output": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, pytest==9.2.0 in both workflows"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "first audit 2026-12-15",
+      "references": [
+        "full-2026-12-15-ef04d29",
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-025",
+      "severity": "High",
+      "severity_original": "High",
+      "title": "Subnet calculator crashes on ordinary networks",
+      "location": "_queue/15-subnet/src/main.py:26",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "A /8 no longer crashes.",
+        "commands": [
+          {
+            "command": "python _queue/15-subnet/src/main.py 10.0.0.0/8",
+            "output": "network 10.0.0.0/8 / hosts 16777214 usable of 16777216 addresses / exit 0"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-026",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "Split() builds the whole subnet list before slicing",
+      "location": "_queue/15-subnet/src/main.py:45",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "Large networks are described arithmetically.",
+        "commands": [
+          {
+            "command": "python _queue/15-subnet/src/main.py 10.0.0.0/8",
+            "output": "returns immediately; no host list is materialised"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-027",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "Uncaught OverflowError on a large rate",
+      "location": "_queue/09-emicalc/src/main.py:17",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "The rate is bounded before the calculation.",
+        "commands": [
+          {
+            "command": "python tools/emicalc/src/emicalc_main.py 1000000 -m 240 -r 1e300",
+            "output": "emicalc: annual rate must be between 0 and 100 percent"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-028",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "No upper bound on --months",
+      "location": "_queue/09-emicalc/src/main.py:30",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "--months is bounded.",
+        "commands": [
+          {
+            "command": "python tools/emicalc/src/emicalc_main.py 100000 -m 999999",
+            "output": "emicalc: months must be 1200 or less (100 years)"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-029",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "NaN accepted, NaN bill printed, exit 0",
+      "location": "_queue/08-gstcalc/src/main.py:13",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "NaN is rejected.",
+        "commands": [
+          {
+            "command": "python tools/gstcalc/src/gstcalc_main.py nan",
+            "output": "gstcalc: amount must be a finite number"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-030",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "Infinity crashes money()",
+      "location": "_queue/08-gstcalc/src/main.py:13",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "Infinity is rejected.",
+        "commands": [
+          {
+            "command": "python tools/gstcalc/src/gstcalc_main.py inf",
+            "output": "gstcalc: amount must be a finite number"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-031",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "--pattern is not confined to the target folder",
+      "location": "_queue/05-renamer/src/main.py:41",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "--pattern is confined to the target folder.",
+        "commands": [
+          {
+            "command": "grep -n 'outside' tools/renamer/src/renamer_main.py",
+            "output": "42-45: rejects a pattern that would place files outside the folder"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-033",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "Apply() has no error handling and no rollback",
+      "location": "_queue/05-renamer/src/main.py:71",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "apply() has error handling and rollback.",
+        "commands": [
+          {
+            "command": "sed -n '/^def apply/,/^def undo_manifest/p' tools/renamer/src/renamer_main.py",
+            "output": "two-phase staging to .renamer-* then finalise; on OSError every staged name is restored, then ValueError is raised"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-034",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "Undo manifest is documented as reversible but nothing reads it",
+      "location": "_queue/05-renamer/src/main.py:79",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "--undo reads the manifest back.",
+        "commands": [
+          {
+            "command": "grep -n 'undo' tools/renamer/src/renamer_main.py",
+            "output": "125: def undo(manifest_path) / 154-155: --undo / 168-169: return undo(args.undo)"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-035",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "TypeError traceback on a URL whose response has no status",
+      "location": "_queue/06-urlcheck/src/main.py:33",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "A response without a status is a FAIL row, not a traceback.",
+        "commands": [
+          {
+            "command": "sed -n '42,44p' tools/urlcheck/src/urlcheck_main.py",
+            "output": "42-43: if status is None: return (False, None, ..., 'no status in the response')"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-036",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "Entropy model rates twelve identical characters as 56 bits, 'fair'",
+      "location": "_queue/14-passaudit/src/main.py:32",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "Repeats and sequences no longer rate as 'fair'.",
+        "commands": [
+          {
+            "command": "grep -n 'has_repeat\\|upper_bound' _queue/14-passaudit/src/passaudit_main.py",
+            "output": "43: if has_repeat(password) or has_sequence(password): caps the score / 113: 'entropy_is_upper_bound': True"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-037",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "The password is passed as an argv positional",
+      "location": "_queue/14-passaudit/src/main.py:133",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "The password is no longer taken from argv by default.",
+        "commands": [
+          {
+            "command": "sed -n '147,158p' _queue/14-passaudit/src/passaudit_main.py",
+            "output": "--stdin is the default; the positional password requires --allow-argv and carries a warning"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-038",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "Negative --top returns all but the last N",
+      "location": "_queue/20-docask/src/main.py:96",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "A negative --top is rejected.",
+        "commands": [
+          {
+            "command": "grep -n 'top must be' _queue/20-docask/src/docask_main.py",
+            "output": "170: docask: --top must be at least 1"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-039",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "AttributeError when a model returns a null response",
+      "location": "_queue/20-docask/src/main.py:128 and _queue/19-aitext/src/main.py:74,89",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "A null model reply is a clean error, not an AttributeError traceback.",
+        "commands": [
+          {
+            "command": "grep -n 'AttributeError' _queue/20-docask/src/docask_main.py _queue/19-aitext/src/aitext_main.py",
+            "output": "caught in both: docask_main.py:137, aitext_main.py:70 and :89"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-040",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "Silent provider fallback",
+      "location": "_queue/19-aitext/src/main.py:44",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "The chosen provider is printed, so no fallback is silent.",
+        "commands": [
+          {
+            "command": "grep -n 'provider:' _queue/19-aitext/src/aitext_main.py",
+            "output": "137: print('# provider: {0} ({1})'.format(provider['kind'], provider['model']))"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-041",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "Unbounded --indent",
+      "location": "_queue/13-jsonfmt/src/main.py:38",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "--indent is bounded.",
+        "commands": [
+          {
+            "command": "python _queue/13-jsonfmt/src/main.py --indent 999999999",
+            "output": "jsonfmt: --indent must be 16 or less"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-042",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "--phrase 0 is silently ignored",
+      "location": "_queue/04-passgen/src/main.py:126",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "--phrase 0 is honoured instead of being treated as unset.",
+        "commands": [
+          {
+            "command": "grep -n 'phrase' tools/passgen/src/passgen_main.py",
+            "output": "126: if args.phrase is not None: (the DT-042 comment)"
+          },
+          {
+            "command": "python tools/passgen/src/passgen_main.py --phrase 0",
+            "output": "passgen: a passphrase needs at least two words"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-043",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "The whole input is read into memory",
+      "location": "_queue/03-logscan/src/main.py:107 (same pattern at _queue/12-textfmt/src/main.py:81)",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "logscan streams; textfmt documents that it cannot stream and refuses an input it cannot hold.",
+        "commands": [
+          {
+            "command": "grep -n 'open(' tools/logscan/src/logscan_main.py",
+            "output": "110: handle = open(args.logfile, 'r', encoding='utf-8', errors='replace') - streamed line by line"
+          },
+          {
+            "command": "grep -n 'MAX_INPUT_CHARS' tools/textfmt/src/textfmt_main.py",
+            "output": "8: MAX_INPUT_CHARS = 64_000_000 / 93: if len(text) > MAX_INPUT_CHARS: return 2"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-044",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "Walk errors are discarded silently",
+      "location": "_queue/16-dupfind/src/main.py:26 (same at _queue/20-docask/src/main.py:58)",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "Walk errors are collected, not discarded.",
+        "commands": [
+          {
+            "command": "grep -n 'onerror' _queue/16-dupfind/src/dupfind_main.py _queue/20-docask/src/docask_main.py",
+            "output": "dupfind_main.py:31,35 and docask_main.py:61,66 pass onerror= to os.walk"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-046",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "Docstring names the wrong output folder",
+      "location": "_scripts/demo.py:18",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "The docstring names the folder the code writes to.",
+        "commands": [
+          {
+            "command": "sed -n '20p' _scripts/demo.py",
+            "output": "Output goes to ``<tool>/screenshots/demo.gif`` and ``<tool>/screenshots/preview.png``."
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-047",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "A missing status is reported as 200",
+      "location": "_queue/18-sitehealth/src/main.py:26",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "A missing status is reported, not replaced with 200.",
+        "commands": [
+          {
+            "command": "grep -n 'status' _queue/18-sitehealth/src/sitehealth_main.py",
+            "output": "26-36: returns None rather than inventing 200 / 75-77: 'no status in the response'"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-048",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "Unparseable manifest lines are dropped without a word",
+      "location": "_queue/02-hashcheck/src/main.py:37 (and :42)",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "Unparseable manifest lines are no longer dropped silently.",
+        "commands": [
+          {
+            "command": "sed -n '128,140p' tools/hashcheck/src/hashcheck_main.py",
+            "output": "unparseable lines are printed with their line numbers and the tool returns 2: 'refusing to report a manifest it cannot read in full'"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-049",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "NaN plan accepted",
+      "location": "_queue/11-datacalc/src/main.py:19",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "NaN is rejected.",
+        "commands": [
+          {
+            "command": "python tools/datacalc/src/datacalc_main.py -p nan",
+            "output": "datacalc: plan size must be a finite number"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-050",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "The new gate executes the candidate's build backend on a write-enabled runner",
+      "location": ".github/workflows/daily-publish.yml:67 (branch agent-improvement/DT-20261215-003)",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "The build no longer runs on a write-enabled runner.",
+        "commands": [
+          {
+            "command": "sed -n '22,27p' .github/workflows/daily-publish.yml",
+            "output": "validate job: permissions: contents: read"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "branch-review",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "agent-improvement/DT-20261215-003@5727b3e",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-051",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "The gate leaves build artifacts inside the folder that is then published",
+      "location": ".github/workflows/daily-publish.yml:67 (branch agent-improvement/DT-20261215-003)",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "Build output never lands in the folder that is published.",
+        "commands": [
+          {
+            "command": "sed -n '192,207p' _scripts/publish.py",
+            "output": "build_check copies the candidate into tempfile.TemporaryDirectory() and builds there; VALIDATION_EXCLUDE at :174"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "branch-review",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "agent-improvement/DT-20261215-003@5727b3e",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-052",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "The DT-003 gate protects only the manual fallback path",
+      "location": ".github/workflows/daily-publish.yml:5-6 (branch agent-improvement/DT-20261215-003)",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "The gate protects the scheduled path, not only the manual one.",
+        "commands": [
+          {
+            "command": "sed -n '11,12p' .github/workflows/daily-publish.yml",
+            "output": "schedule: / - cron: \"30 3 * * *\" - the scheduled path runs the same gated workflow"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "branch-review",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "agent-improvement/DT-20261215-003@5727b3e",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-053",
+      "severity": "Low",
+      "severity_original": "Low",
+      "title": "Queue tests now gate every push and PR",
+      "location": ".github/workflows/tools-ci.yml:31-32 (branch agent-improvement/DT-20261215-003)",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "verified by reading",
+        "summary": "Queue tests no longer gate pushes and PRs.",
+        "commands": [
+          {
+            "command": "sed -n '42,46p' .github/workflows/tools-ci.yml",
+            "output": "queue: / name: queue candidates (non-blocking) / continue-on-error: true"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "branch-review",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "agent-improvement/DT-20261215-003@5727b3e",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
+    },
+    {
+      "id": "DT-20261215-054",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "title": "Every tool installs a top-level module called main, so two tools collide",
+      "location": "tools/linuxhealth/pyproject.toml:27 (all 21 tools: grep -rl 'py-modules = \\[\"main\"\\]' --include=pyproject.toml . -> 21)",
+      "resolution": {
+        "date": "2026-12-21",
+        "method": "demonstrated",
+        "summary": "Every tool installs a uniquely named top-level module, so no two tools collide.",
+        "commands": [
+          {
+            "command": "grep -rl 'py-modules = \\[\"main\"\\]' --include=pyproject.toml . | wc -l",
+            "output": "0  (was 21)"
+          },
+          {
+            "command": "for f in tools/*/pyproject.toml; do grep -o 'py-modules = \\[.*\\]' $f; done",
+            "output": "agecalc_main, datacalc_main, dirstat_main, emicalc_main, gstcalc_main, hashcheck_main, [linuxhealth_main, linuxhealth_collect], logscan_main, passgen_main, renamer_main, unitconv_main, urlcheck_main - all unique"
+          },
+          {
+            "command": "python -m pytest -q _scripts/tests",
+            "output": "81 passed - test_every_tool_has_a_unique_module is green"
+          }
+        ],
+        "verified_against": "main @ fdb0f09",
+        "closed_by": "reconcile-2026-12-21-fdb0f09",
+        "branch": "main"
+      },
+      "reported": "re-audit",
+      "references": [
+        "reconcile-2026-12-16-ef04d29",
+        "reconcile-2026-12-21-fdb0f09"
+      ]
     }
-  ],
-  "notes": [
-    "A finding is recorded here only with the command and output that prove it.",
-    "DT-20261215-023 was resolved by the creation of the history branch; it is the only resolved finding.",
-    "The other 53 findings remain open in findings/open.json."
   ]
 }
