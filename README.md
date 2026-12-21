@@ -35,6 +35,7 @@ and a recorded demo, and is short enough to read in one sitting.
 | 10 | [gstcalc](tools/gstcalc) | Add or remove GST, split into CGST and SGST, without opening a website. | Daily Utilities | easy | 2026-12-19 |
 | 11 | [datacalc](tools/datacalc) | Work out how far your daily data allowance actually goes. | Daily Utilities | easy | 2026-12-20 |
 | 12 | [unitconv](tools/unitconv) | Convert length, mass, temperature and data units from the terminal. | Daily Utilities | easy | 2026-12-20 |
+| 13 | [textfmt](tools/textfmt) | Clean up pasted text: trim, dedupe, sort, collapse blanks, wrap, change case. | Developer Tools | easy | 2026-12-21 |
 <!-- TOOLS:END -->
 
 ## What every tool folder contains
