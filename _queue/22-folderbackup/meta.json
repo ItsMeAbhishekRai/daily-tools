@@ -1,0 +1,63 @@
+{
+  "name": "folderbackup",
+  "description": "Back up a folder to a timestamped zip, then prove the copy is intact.",
+  "category": "Automation",
+  "difficulty": "medium",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    [
+      "python",
+      "src/main.py",
+      "backup",
+      "site",
+      "-o",
+      "site-backup.zip"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "list",
+      "site-backup.zip"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "verify",
+      "site-backup.zip"
+    ]
+  ],
+  "demo_fixture": [
+    {
+      "mkdir": [
+        "site",
+        "site/css",
+        "site/posts"
+      ]
+    },
+    {
+      "write": {
+        "path": "site/index.html",
+        "text": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\">\n    <title>daily-tools - one new tool a day</title>\n    <link rel=\"stylesheet\" href=\"css/app.css\">\n  </head>\n  <body>\n    <header class=\"site\">\n      <nav class=\"site-nav\">\n        <a href=\"/\">home</a>\n        <a href=\"about.html\">about</a>\n        <a href=\"posts/first.html\">first post</a>\n      </nav>\n    </header>\n    <main class=\"page\">\n      <h1>Small tools that solve real annoyances</h1>\n      <p>One new tool a day: Linux, security, networking, automation and\n         the small utilities you keep reaching for.</p>\n      <ul class=\"tool-list\">\n        <li>dirstat - where the disk space went</li>\n        <li>hashcheck - sha256 manifests that sha256sum understands</li>\n        <li>folderbackup - a zip you can prove is intact</li>\n      </ul>\n    </main>\n    <footer class=\"site-footer\">\n      <p>MIT licensed. Built in the open.</p>\n    </footer>\n  </body>\n</html>\n"
+      }
+    },
+    {
+      "write": {
+        "path": "site/about.html",
+        "text": "<!doctype html>\n<title>about</title>\n<h1>about</h1>\n<p>daily-tools is one repository, one tool a day, standard library only.</p>\n<p>Every tool ships with tests, a recorded demo and docs.</p>\n"
+      }
+    },
+    {
+      "write": {
+        "path": "site/css/app.css",
+        "text": ":root {\n  --bg: #10131a;\n  --text: #d6deeb;\n  --accent: #7ee787;\n  --muted: #6b7a90;\n}\n\nhtml { font-size: 16px; }\nbody { margin: 0; background: var(--bg); color: var(--text);\n  font-family: system-ui, -apple-system, sans-serif; line-height: 1.55; }\n\n.site { padding: 1rem 1.5rem; border-bottom: 1px solid #1b2030; }\n.site-nav { display: flex; gap: 1.25rem; }\n.site-nav a { color: var(--accent); text-decoration: none; }\n.site-nav a:hover { text-decoration: underline; }\n\n.page { max-width: 46rem; margin: 2rem auto; padding: 0 1.5rem; }\n.page h1 { font-size: 2rem; letter-spacing: -0.02em; margin-bottom: 0.5rem; }\n.page p { color: var(--muted); }\n\n.tool-list { list-style: square; padding-left: 1.25rem; }\n.tool-list li { margin-bottom: 0.35rem; }\n\n.site-footer { padding: 2rem 1.5rem; color: var(--muted);\n  border-top: 1px solid #1b2030; font-size: 0.875rem; }\n"
+      }
+    },
+    {
+      "write": {
+        "path": "site/posts/first.md",
+        "text": "# first post\n\nA backup you cannot verify is a hope, not a backup.\n\n`folderbackup` writes every file's sha256 into the archive itself, so the copy\ncan be checked later - by this tool, by `hashcheck`, or by `sha256sum -c`.\n"
+      }
+    }
+  ]
+}

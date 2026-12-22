@@ -23,11 +23,10 @@ grouped; difficulty is about the amount of work, not the value.
 
 ## Automation
 
-`renamer` and `dupfind` are built; the ones below are not.
+`renamer`, `dupfind` and `folderbackup` are built; the ones below are not.
 
 | Tool | What it will do | Difficulty |
 | --- | --- | --- |
-| folderbackup | timestamped zip of a folder with a checksum and a restore listing | medium |
 | organizer | sort a messy folder into folders by extension, with a dry run | easy |
 | sitebackup | archive a website's public pages for offline reading | hard |
 | watchdir | run a command when files in a folder change, without a daemon | medium |
