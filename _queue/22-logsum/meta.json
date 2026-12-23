@@ -1,0 +1,29 @@
+{
+  "name": "logsum",
+  "description": "Summarise an SSH auth log: who failed, who got in, and who got in after failing.",
+  "category": "Cyber Security",
+  "difficulty": "medium",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    [
+      "cat",
+      "auth.log"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "auth.log",
+      "--top",
+      "2"
+    ]
+  ],
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "auth.log",
+        "text": "Dec 23 04:01:02 web1 sshd[2201]: Failed password for invalid user admin from 203.0.113.9 port 51234 ssh2\nDec 23 04:01:04 web1 sshd[2201]: Failed password for root from 203.0.113.9 port 51235 ssh2\nDec 23 04:01:09 web1 sshd[2202]: Invalid user oracle from 203.0.113.10 port 40000\nDec 23 04:01:18 web1 sshd[2203]: error: maximum authentication attempts exceeded for root from 203.0.113.11 port 40002 ssh2 [preauth]\nDec 23 04:01:25 web1 sshd[2204]: Accepted password for deploy from 203.0.113.9 port 51240 ssh2\nDec 23 04:01:31 web1 sshd[2205]: Accepted publickey for abhishek from 198.51.100.7 port 51000 ssh2: RSA SHA256:x9f\nDec 23 04:01:44 web1 sshd[2206]: Connection closed by authenticating user root 203.0.113.12 port 40010 [preauth]\n"
+      }
+    }
+  ]
+}

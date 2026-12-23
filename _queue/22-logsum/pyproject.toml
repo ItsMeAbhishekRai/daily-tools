@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "logsum"
+version = "0.1.0"
+description = "Summarise an SSH auth log: who failed, who got in, and who got in after failing."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abhishek Rai" }]
+keywords = ["ssh", "auth.log", "log", "brute force", "security", "syslog", "cli"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+logsum = "logsum_main:main"
+
+[project.urls]
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/22-logsum"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["logsum_main"]
