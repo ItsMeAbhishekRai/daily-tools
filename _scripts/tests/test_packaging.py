@@ -15,9 +15,10 @@ def tool_name(folder: Path) -> str:
 
 
 def test_every_tool_has_a_unique_module():
+    """DT-20261223-001: no hardcoded folder count - uniqueness is the invariant."""
     names = [tool_name(f) for f in FOLDERS if (f / "src" / "main.py").exists()]
-    assert len(names) == 23
-    assert len(set(names)) == 23, "two tools would install the same module name"
+    assert names, "no tool folders found - the glob is wrong"
+    assert len(set(names)) == len(names), "two tools would install the same module name"
     assert "main" not in names
 
 

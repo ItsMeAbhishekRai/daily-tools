@@ -16,7 +16,6 @@ import shutil
 import subprocess
 import tempfile
 import re
-import shutil
 import sys
 from datetime import date
 
@@ -223,7 +222,7 @@ def validate_candidate(folder: pathlib.Path, run_build: bool = True) -> dict:
     if not tests.is_dir():
         raise SystemExit("_queue/{0} has no tests/ - refusing to publish".format(folder.name))
     check_layout(folder)
-    meta = read_meta(folder) if "read_meta" in globals() else _require_meta(folder)
+    meta = read_meta(folder)
     result = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", str(tests)],
         capture_output=True, text=True, timeout=900,
@@ -241,20 +240,6 @@ def validate_candidate(folder: pathlib.Path, run_build: bool = True) -> dict:
                 compiled.stdout, compiled.stderr))
     wheel = build_check(folder) if run_build else None
     return {"folder": folder.name, "hash": folder_hash(folder), "wheel": wheel, "meta": meta}
-
-
-def _require_meta(folder: pathlib.Path) -> dict:
-    """This branch predates read_meta(); keep the metadata requirement here too."""
-    meta_path = folder / "meta.json"
-    if not meta_path.exists():
-        raise SystemExit("_queue/{0} has no meta.json - refusing to publish".format(folder.name))
-    meta = json.loads(meta_path.read_text())
-    missing = [k for k in ("name", "description", "category", "difficulty")
-               if not str(meta.get(k, "")).strip()]
-    if missing:
-        raise SystemExit("_queue/{0}/meta.json is missing: {1}".format(
-            folder.name, ", ".join(missing)))
-    return meta
 
 
 def main(argv=None) -> int:
@@ -289,7 +274,7 @@ def main(argv=None) -> int:
                 "candidate changed since it was validated: expected {0}, found {1}".format(
                     args.assume_validated, actual))
         check_layout(folder)
-        _require_meta(folder)
+        read_meta(folder)
     else:
         validate_candidate(folder)
 

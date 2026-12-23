@@ -16,12 +16,20 @@ sys.path.insert(0, str(ROOT / "_scripts"))
 
 import demo  # noqa: E402
 
+FOLDERS = sorted(path for path in (ROOT / "tools").glob("*") if path.is_dir()) + \
+    sorted(path for path in (ROOT / "_queue").glob("*") if path.is_dir())
 META_FILES = sorted(ROOT.glob("tools/*/meta.json")) + sorted(ROOT.glob("_queue/*/meta.json"))
 
 
 def test_every_meta_json_is_valid():
-    """All 23 shipped meta.json files use arrays and allowed programs."""
-    assert len(META_FILES) == 23
+    """Every tool folder ships a meta.json using argv arrays and allowed programs.
+
+    DT-20261223-001: this used to assert a hardcoded folder count, so every new
+    tool turned the suite red before its code was read. The invariant is one
+    meta.json per folder, whatever the number of folders happens to be.
+    """
+    assert FOLDERS, "no tool folders found - the glob is wrong"
+    assert len(META_FILES) == len(FOLDERS), "a tool folder is missing its meta.json"
     for path in META_FILES:
         meta = json.loads(path.read_text())
         assert "demo_setup" not in meta, "{0} still has a shell demo_setup".format(path)
