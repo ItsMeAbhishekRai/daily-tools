@@ -37,6 +37,7 @@ and a recorded demo, and is short enough to read in one sitting.
 | 12 | [unitconv](tools/unitconv) | Convert length, mass, temperature and data units from the terminal. | Daily Utilities | easy | 2026-12-20 |
 | 13 | [textfmt](tools/textfmt) | Clean up pasted text: trim, dedupe, sort, collapse blanks, wrap, change case. | Developer Tools | easy | 2026-12-21 |
 | 14 | [jsonfmt](tools/jsonfmt) | Format, minify and validate JSON, with the exact line and column when it breaks. | Developer Tools | easy | 2026-12-22 |
+| 15 | [passaudit](tools/passaudit) | Score a password, and explain every point it lost. | Cyber Security | easy | 2026-12-23 |
 <!-- TOOLS:END -->
 
 ## What every tool folder contains

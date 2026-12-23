@@ -10,7 +10,7 @@ python src/main.py --help
 
 ## Options
 
-### `python src/main.py 'hunter2'`
+### `python src/main.py --allow-argv 'hunter2'`
 
 score one password
 
@@ -18,7 +18,7 @@ score one password
 
 type it without leaving a trace
 
-### `python src/main.py 'Tr0ub4dor&3' --json`
+### `python src/main.py --allow-argv 'Tr0ub4dor&3' --json`
 
 JSON output
 

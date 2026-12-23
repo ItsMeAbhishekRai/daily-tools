@@ -4,16 +4,18 @@
   "category": "Cyber Security",
   "difficulty": "easy",
   "language": "Python",
-  "added": "",
+  "added": "2026-12-23",
   "demo": [
     [
       "python",
       "src/main.py",
+      "--allow-argv",
       "password"
     ],
     [
       "python",
       "src/main.py",
+      "--allow-argv",
       "v7Kq2!mZx9#Lp4Rt"
     ]
   ]

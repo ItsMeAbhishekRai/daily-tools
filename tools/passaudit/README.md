@@ -59,20 +59,20 @@ passaudit --help
 
 | Command | What it does |
 | --- | --- |
-| `python src/main.py 'hunter2'` | score one password |
+| `python src/main.py --allow-argv 'hunter2'` | score one password |
 | `python src/main.py --stdin < /dev/tty` | type it without leaving a trace |
-| `python src/main.py 'Tr0ub4dor&3' --json` | JSON output |
+| `python src/main.py --allow-argv 'Tr0ub4dor&3' --json` | JSON output |
 
 ## Command Examples
 
 ```bash
-python src/main.py password
+python src/main.py --allow-argv password
 ```
 
 The weakest case: common password, score 0, with the reason.
 
 ```bash
-python src/main.py 'v7Kq2!mZx9#Lp4Rt'
+python src/main.py --allow-argv 'v7Kq2!mZx9#Lp4Rt'
 ```
 
 A random 16 character password: very strong.
