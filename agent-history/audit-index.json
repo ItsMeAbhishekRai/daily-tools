@@ -473,6 +473,43 @@
         "no CI run of the merged workflow was observed",
         "no Slack, nothing posted"
       ]
+    },
+    {
+      "id": "daily-2026-12-23-0c3fecb",
+      "date": "2026-12-23",
+      "mode": "daily read-only audit",
+      "read_only": true,
+      "commit": "0c3fecb",
+      "commit_short": "0c3fecb",
+      "branch": "main",
+      "tip_at_write": "fb3830e",
+      "scope": {
+        "tools_audited": 15,
+        "candidates_evaluated": 7,
+        "tool_test_suites_run": 22,
+        "improvement_branches_checked": 30,
+        "findings_rechecked": 11
+      },
+      "counts_as_reported": {
+        "critical": 0,
+        "high": 1,
+        "medium": 4,
+        "low": 8
+      },
+      "findings_total": 13,
+      "closures": 0,
+      "opened": 2,
+      "report": "audits/full-audits/2026-12-23-0c3fecb.md",
+      "record": "audits/full-audits/2026-12-23-0c3fecb.json",
+      "status": "findings/status-2026-12-23.json",
+      "tests": {
+        "tool_suites": 22,
+        "tool_passed": 341,
+        "tool_failed": 0,
+        "pipeline_passed": 81,
+        "pipeline_failed": 0
+      },
+      "verdict": "READY to publish by manual dispatch"
     }
   ]
 }

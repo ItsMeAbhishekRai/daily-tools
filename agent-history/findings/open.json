@@ -1,30 +1,24 @@
 {
   "schema": "agent-history/findings-open@1",
-  "as_of": "2026-12-21",
-  "commit": "fdb0f09d502877d1534179744055ecf3aba81003",
-  "commit_short": "fdb0f09",
-  "reconciled_by": "reconcile-2026-12-21-fdb0f09",
-  "source_record": "audits/full-audits/2026-12-21-fdb0f09.json",
-  "total": 11,
+  "as_of": "2026-12-23",
+  "commit": "0c3fecb",
+  "commit_short": "0c3fecb",
+  "reconciled_by": "daily-2026-12-23-0c3fecb",
+  "source_record": "audits/full-audits/2026-12-23-0c3fecb.json",
+  "total": 13,
   "status_counts": {
-    "OPEN": 11
+    "OPEN": 13
   },
   "severity_counts": {
     "critical": 0,
     "high": 1,
-    "medium": 3,
-    "low": 7
+    "medium": 4,
+    "low": 8
   },
   "status_map": {
     "OPEN": "open"
   },
-  "notes": [
-    "This file holds open findings only. Resolved findings belong in findings/resolved.json.",
-    "48 findings were closed on 2026-12-21 with a command and its output; see findings/resolved.json.",
-    "DT-20261215-023 was resolved on 2026-12-16 and remains in resolved.json.",
-    "Six findings were added on 2026-12-21: DT-20261221-001 .. DT-20261221-006.",
-    "Register total across open + resolved = 54 + 6 = 60 unique IDs."
-  ],
+  "notes": "Re-checked on 2026-12-23 against main @ 0c3fecb. All 11 carried-in findings remain present; none was closed because no fix for any of them exists on main. Two findings were opened this run (DT-20261223-001, DT-20261223-002). DT-20261215-020, -021, -022 and -032 have moved locations because the tools adopted the src/main.py shim plus <name>_main.py layout; the original path is kept in location_previous.",
   "excluded": [
     {
       "id": "DT-20261215-023",
@@ -48,23 +42,32 @@
       "status": "open",
       "reconciliation_status": "RE-OPEN-CONFIRMED",
       "origin": "first audit 2026-12-15",
-      "location": "_queue/01-dirstat/README.md:46 (and _queue/01-dirstat/pyproject.toml:23)",
+      "location": "tools/dirstat/README.md:46 and tools/dirstat/pyproject.toml:23",
       "detail": "The documented clone-and-run and Homepage paths point at `tools/dirstat`, which does not exist until publish.",
       "impact": "The documented clone-and-run and Homepage paths point at `tools/dirstat`, which does not exist until publish.",
-      "evidence": "tools/dirstat/README.md:46 'cd daily-tools/_queue/01-dirstat' and tools/dirstat/pyproject.toml:23 Homepage '.../tree/main/_queue/01-dirstat'; ls -d _queue/01-dirstat -> No such file or directory.",
+      "evidence": "grep -ln 'cd daily-tools/_queue' tools/*/README.md -> 12 files; with pyproject.toml, 24 files. sed -n '46p' tools/dirstat/README.md -> 'cd daily-tools/_queue/01-dirstat'; ls -d _queue/01-dirstat -> No such file or directory.",
       "fix": "Emit the `_queue/<nn>-<name>` path while the tool is queued.",
       "verified": false,
       "characterisation": "plausible risk",
       "references": [
         "full-2026-12-15-ef04d29",
-        "reconcile-2026-12-16-ef04d29"
+        "reconcile-2026-12-16-ef04d29",
+        "daily-2026-12-23-0c3fecb"
       ],
       "recheck": {
+        "date": "2026-12-23",
+        "commit": "0c3fecb",
+        "result": "still present",
+        "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
+      },
+      "location_previous": "_queue/01-dirstat/README.md:46 (and _queue/01-dirstat/pyproject.toml:23)",
+      "recheck_previous": {
         "date": "2026-12-21",
         "commit": "fdb0f09",
         "result": "still present",
         "note": "Re-checked against main @ fdb0f09 and still present; see the evidence field."
-      }
+      },
+      "scope_change": "1 tool -> 12 published tools (24 files): the defect now covers every published README."
     },
     {
       "id": "DT-20261215-021",
@@ -76,20 +79,28 @@
       "location": "_scripts/scaffold.py:183",
       "detail": "21 READMEs carry a secrets disclosure that is untrue for tools with no keys and no network calls, training readers to skip the section.",
       "impact": "21 READMEs carry a secrets disclosure that is untrue for tools with no keys and no network calls, training readers to skip the section.",
-      "evidence": "_scripts/scaffold.py:183 still emits '- This tool needs no credentials: it makes no network calls and reads no API keys', landing at _queue/19-aitext/README.md:110 next to :105 'API keys are read from the environment' and :11 'defaults to a local Ollama server'. The 'No secrets are stored' phrase is gone (0 matches) but the false unconditional claim remains.",
+      "evidence": "sed -n '183p' _scripts/scaffold.py -> '- This tool needs no credentials: it makes no network calls and reads no API keys'; grep -rln 'needs no credentials' tools/*/README.md _queue/*/README.md | wc -l -> 22; lands at _queue/19-aitext/README.md:110 beside :105 and :24.",
       "fix": "Make the section conditional on the spec declaring credentials.",
       "verified": false,
       "characterisation": "plausible risk",
       "references": [
         "full-2026-12-15-ef04d29",
-        "reconcile-2026-12-16-ef04d29"
+        "reconcile-2026-12-16-ef04d29",
+        "daily-2026-12-23-0c3fecb"
       ],
       "recheck": {
+        "date": "2026-12-23",
+        "commit": "0c3fecb",
+        "result": "still present",
+        "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
+      },
+      "recheck_previous": {
         "date": "2026-12-21",
         "commit": "fdb0f09",
         "result": "still present",
         "note": "Re-checked against main @ fdb0f09 and still present; see the evidence field."
-      }
+      },
+      "scope_change": "21 -> 22 READMEs."
     },
     {
       "id": "DT-20261215-022",
@@ -98,18 +109,26 @@
       "status": "open",
       "reconciliation_status": "RE-OPEN-CONFIRMED",
       "origin": "first audit 2026-12-15",
-      "location": "tools/linuxhealth/src/main.py:15 and _queue/01-dirstat/src/main.py:9",
+      "location": "tools/linuxhealth/src/linuxhealth_main.py:15, tools/dirstat/src/dirstat_main.py:9, _queue/16-dupfind/src/dupfind_main.py:79",
       "detail": "The same byte count renders differently across the collection, and the formatter is re-implemented and re-tested per tool.",
       "impact": "The same byte count renders differently across the collection, and the formatter is re-implemented and re-tested per tool.",
-      "evidence": "`human_bytes` emits KiB/MiB at `tools/linuxhealth/src/main.py:15`; `human` emits K/M/G at `_queue/01-dirstat/src/main.py:9` and again at `_queue/16-dupfind/src/main.py:70`.",
+      "evidence": "grep -rn 'def human_bytes|def human' -> linuxhealth_main.py:15 renders B/KiB/MiB/GiB; dirstat_main.py:9 and dupfind_main.py:79 render B/K/M/G.",
       "fix": "One shared helper, one convention, tested once.",
       "verified": false,
       "characterisation": "plausible risk",
       "references": [
         "full-2026-12-15-ef04d29",
-        "reconcile-2026-12-16-ef04d29"
+        "reconcile-2026-12-16-ef04d29",
+        "daily-2026-12-23-0c3fecb"
       ],
       "recheck": {
+        "date": "2026-12-23",
+        "commit": "0c3fecb",
+        "result": "still present",
+        "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
+      },
+      "location_previous": "tools/linuxhealth/src/main.py:15 and _queue/01-dirstat/src/main.py:9",
+      "recheck_previous": {
         "date": "2026-12-21",
         "commit": "fdb0f09",
         "result": "still present",
@@ -123,17 +142,25 @@
       "status": "open",
       "reconciliation_status": "RE-OPEN-CONFIRMED",
       "origin": "re-audit",
-      "location": "_queue/05-renamer/src/main.py:17",
+      "location": "tools/renamer/src/renamer_main.py:47",
       "detail": "Unbounded format spec in --pattern",
       "impact": "Unbounded format spec in --pattern",
-      "evidence": "python tools/renamer/src/renamer_main.py . --pattern 'x{n:999999999d}.{ext}' -> MemoryError traceback at tools/renamer/src/renamer_main.py:47, exit 1. The 255-byte guard runs after pattern.format() has already allocated the string.",
+      "evidence": "python3 tools/renamer/src/renamer_main.py . --pattern 'x{n:999999999d}.{ext}' -> MemoryError at renamer_main.py:47 (the 255-byte guard), exit 1.",
       "fix": "reject patterns whose formatted name exceeds 255 bytes (NAME_MAX) before building it",
       "verified": true,
       "characterisation": "reproduced",
       "references": [
-        "reconcile-2026-12-16-ef04d29"
+        "reconcile-2026-12-16-ef04d29",
+        "daily-2026-12-23-0c3fecb"
       ],
       "recheck": {
+        "date": "2026-12-23",
+        "commit": "0c3fecb",
+        "result": "still present",
+        "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
+      },
+      "location_previous": "_queue/05-renamer/src/main.py:17",
+      "recheck_previous": {
         "date": "2026-12-21",
         "commit": "fdb0f09",
         "result": "still present",
@@ -147,17 +174,25 @@
       "status": "open",
       "reconciliation_status": "RE-OPEN-CONFIRMED",
       "origin": "re-audit",
-      "location": "_scripts/demo.py:31",
+      "location": ".github/workflows/tools-ci.yml (no job runs _scripts/demo.py)",
       "detail": "The demo renderer is undeclared and never run by CI",
       "impact": "The demo renderer is undeclared and never run by CI",
-      "evidence": "Pillow is now declared at _scripts/requirements.txt:3, but grep -rn 'demo.py' .github/ returns no match: no workflow runs the renderer, so README.md:69-73 ('if the tool breaks, the demo breaks with it') is still unenforced.",
+      "evidence": "grep -rn 'demo.py' .github/ -> no match. python3 _scripts/demo.py _queue/14-passaudit -> '8 frames, 76 KB', so the renderer works and only the gate is missing.",
       "fix": "add _scripts/requirements.txt with Pillow, and a CI job that runs demo.py for the published tool and fails on a non-zero exit",
       "verified": true,
       "characterisation": "verified by reading",
       "references": [
-        "reconcile-2026-12-16-ef04d29"
+        "reconcile-2026-12-16-ef04d29",
+        "daily-2026-12-23-0c3fecb"
       ],
       "recheck": {
+        "date": "2026-12-23",
+        "commit": "0c3fecb",
+        "result": "still present",
+        "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
+      },
+      "location_previous": "_scripts/demo.py:31",
+      "recheck_previous": {
         "date": "2026-12-21",
         "commit": "fdb0f09",
         "result": "still present",
@@ -173,48 +208,76 @@
       "title": "the improvement memory is 55 commits stale and 90% wrong",
       "detail": "The register recorded as_of 2026-12-16 at commit ef04d29 while main had moved to 13abf34, 55 commits ahead. 48 of its 53 open entries were fixed on main, so the next audit would start from a baseline that is 90% incorrect and would re-report resolved issues as open.",
       "impact": "Every later audit inherits a wrong baseline; the owner cannot tell what is actually outstanding from the register alone.",
-      "evidence": "git rev-list --count origin/super-smart-one-history..main -> 55; open.json 'as_of' 2026-12-16, 'commit' ef04d296e2b9554ff0a2ca764dae195ff8983802; 48 closures proven in this audit.",
+      "evidence": "git rev-list --count fdb0f09..origin/main -> 3 (jsonfmt, pause-schedule, jsonfmt-era ci); register still says as_of 2026-12-21 / fdb0f09; git rev-list --count origin/super-smart-one-history..origin/main -> 59.",
       "fix": "Append a reconciliation entry recording the 48 closures with their evidence (done 2026-12-21), and keep the register synced on every run.",
       "verified": true,
       "characterisation": "demonstrated",
       "references": [
         "reconcile-2026-12-21-fdb0f09",
-        "reconcile-2026-12-16-ef04d29"
-      ]
+        "reconcile-2026-12-16-ef04d29",
+        "daily-2026-12-23-0c3fecb"
+      ],
+      "recheck_previous": null,
+      "recheck": {
+        "date": "2026-12-23",
+        "commit": "0c3fecb",
+        "result": "still present",
+        "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
+      }
     },
     {
       "id": "DT-20261221-002",
       "severity": "Medium",
       "status": "open",
       "origin": "audit 2026-12-21",
-      "location": "_scripts/tests/test_packaging.py:19 and _scripts/tests/test_demo.py:24",
+      "location": "_scripts/tests/test_demo.py:24 and _scripts/tests/test_packaging.py:19",
       "title": "three branches fail their own pipeline gate",
       "detail": "agent-improvement/DT-20261218-qrgen, DT-20261219-robots and DT-20261220-headers each add a 23rd tool without bumping the asserted count, so python -m pytest -q _scripts/tests fails on the branch itself.",
       "impact": "Merging any of the three as-is turns the gate that guards publishing red on main.",
-      "evidence": "On each branch: 2 failed, 81 passed - FAILED test_demo.py::test_every_meta_json_is_valid (assert len(META_FILES) == 22) and FAILED test_packaging.py::test_every_tool_has_a_unique_module (AssertionError: assert 23 == 22). DT-20261217-cronlint bumped both counts and passes with 83.",
+      "evidence": "On each of logsum, qrgen, robots, headers merged into main: assert len(META_FILES) == 22 -> AssertionError: assert 23 == 22; assert len(names) == 22 -> assert 23 == 22; 2 failed, 81 passed. cronlint and both folderbackup branches now give 83 passed. Re-confirmed at fb3830e.",
       "fix": "Bump both counts to 23 in each branch before merge.",
       "verified": true,
       "characterisation": "demonstrated",
       "references": [
-        "reconcile-2026-12-21-fdb0f09"
-      ]
+        "reconcile-2026-12-21-fdb0f09",
+        "daily-2026-12-23-0c3fecb"
+      ],
+      "location_previous": "_scripts/tests/test_packaging.py:19 and _scripts/tests/test_demo.py:24",
+      "recheck_previous": null,
+      "recheck": {
+        "date": "2026-12-23",
+        "commit": "0c3fecb",
+        "result": "still present",
+        "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
+      },
+      "scope_change": "logsum joins qrgen, robots, headers; cronlint and both folderbackup branches are fixed."
     },
     {
       "id": "DT-20261221-003",
       "severity": "Medium",
       "status": "open",
       "origin": "audit 2026-12-21",
-      "location": "_queue/ numbering across five unmerged branches",
+      "location": "_queue/ numbering across six unmerged branches",
       "title": "five branches collide on queue slots 21 and 22",
       "detail": "_queue/21-logsum collides with main's existing _queue/21-sitemap; _queue/22-cronlint, 22-qrgen, 22-robots and 22-headers all claim slot 22. Git merges these cleanly because the paths differ, so no conflict surfaces.",
       "impact": "publish.py picks the next candidate by sorted folder name, so merge order silently decides which tool ships and the losers sit behind a duplicate number.",
-      "evidence": "ls -d _queue/*/ on each branch shows 21-logsum, 22-cronlint, 22-qrgen, 22-robots, 22-headers; main has 21-sitemap and no 22-*.",
+      "evidence": "Slot 22 is claimed by 22-cronlint, 22-qrgen, 22-robots, 22-headers and 22-folderbackup on two branches; 21-logsum collides with main's 21-sitemap. _scripts/publish.py:36 sorts by folder name, so merge order decides what ships.",
       "fix": "Renumber the losers to 23-27 at merge time.",
       "verified": true,
       "characterisation": "demonstrated",
       "references": [
-        "reconcile-2026-12-21-fdb0f09"
-      ]
+        "reconcile-2026-12-21-fdb0f09",
+        "daily-2026-12-23-0c3fecb"
+      ],
+      "location_previous": "_queue/ numbering across five unmerged branches",
+      "recheck_previous": null,
+      "recheck": {
+        "date": "2026-12-23",
+        "commit": "0c3fecb",
+        "result": "still present",
+        "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
+      },
+      "scope_change": "slot 22 claimed six times, up from four."
     },
     {
       "id": "DT-20261221-004",
@@ -225,13 +288,21 @@
       "title": "the docstring still advertises demo_setup as a shell snippet",
       "detail": "The docstring offers \"demo_setup\": \"mkdir -p photos && ...\", optional shell snippet, runs first, but the code raises SystemExit at :164-167 saying demo_setup is a shell string and is no longer executed.",
       "impact": "A contributor following the docstring writes a demo_setup key and the renderer exits.",
-      "evidence": "sed -n '15p' _scripts/demo.py -> \"demo_setup\": \"mkdir -p photos && ...\",     optional shell snippet, runs first; sed -n '164,167p' -> raise SystemExit('demo_setup is a shell string and is no longer executed...')",
+      "evidence": "sed -n '15p' _scripts/demo.py -> '\"demo_setup\": \"mkdir -p photos && ...\",     optional shell snippet, runs first'; sed -n '164,167p' -> raise SystemExit('demo_setup is a shell string and is no longer executed...').",
       "fix": "Delete the line and document demo_fixture.",
       "verified": true,
       "characterisation": "demonstrated",
       "references": [
-        "reconcile-2026-12-21-fdb0f09"
-      ]
+        "reconcile-2026-12-21-fdb0f09",
+        "daily-2026-12-23-0c3fecb"
+      ],
+      "recheck_previous": null,
+      "recheck": {
+        "date": "2026-12-23",
+        "commit": "0c3fecb",
+        "result": "still present",
+        "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
+      }
     },
     {
       "id": "DT-20261221-005",
@@ -242,30 +313,94 @@
       "title": "the layout error names a path that does not exist yet",
       "detail": "check_layout reports tools/{0} using target.name, but validation runs against the candidate while it is still in _queue/.",
       "impact": "The message sends a maintainer to a directory that does not exist.",
-      "evidence": "rm _queue/12-textfmt/CONTRIBUTING.md; python _scripts/publish.py --validate-only -> tools/12-textfmt is incomplete, missing: CONTRIBUTING.md",
+      "evidence": "After moving _queue/14-passaudit/CONTRIBUTING.md aside: python3 _scripts/publish.py --validate-only -> 'tools/14-passaudit is incomplete, missing: CONTRIBUTING.md' while the file lives in _queue/14-passaudit. File restored, git status clean.",
       "fix": "Pass the real path into the message.",
       "verified": true,
       "characterisation": "demonstrated",
       "references": [
-        "reconcile-2026-12-21-fdb0f09"
-      ]
+        "reconcile-2026-12-21-fdb0f09",
+        "daily-2026-12-23-0c3fecb"
+      ],
+      "recheck_previous": null,
+      "recheck": {
+        "date": "2026-12-23",
+        "commit": "0c3fecb",
+        "result": "still present",
+        "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
+      }
     },
     {
       "id": "DT-20261221-006",
       "severity": "Low",
       "status": "open",
       "origin": "audit 2026-12-21",
-      "location": "_queue/BACKLOG.md:19-20",
+      "location": "_queue/BACKLOG.md:8 and _queue/BACKLOG.md:19-20",
       "title": "the backlog lists robots and sitemap as not built",
       "detail": "The Networking/Developer Tools section is headed 'the ones below are not [built]' yet still lists robots and sitemap, while _queue/21-sitemap is queued on main and 22-robots exists on its branch.",
       "impact": "The backlog understates what is already built and misleads the next tool choice.",
-      "evidence": "grep -n 'robots\\|sitemap' _queue/BACKLOG.md -> 19: | robots | ... / 20: | sitemap | ...; ls -d _queue/21-sitemap",
+      "evidence": "sed -n '8p' -> '`urlcheck`, `subnet` and `sitehealth` are built; the ones below are not.' although urlcheck is in tools/; lines 19-20 still list robots and sitemap as not built while _queue/21-sitemap is on main.",
       "fix": "Mark both as built.",
       "verified": true,
       "characterisation": "demonstrated",
       "references": [
-        "reconcile-2026-12-21-fdb0f09"
-      ]
+        "reconcile-2026-12-21-fdb0f09",
+        "daily-2026-12-23-0c3fecb"
+      ],
+      "location_previous": "_queue/BACKLOG.md:19-20",
+      "recheck_previous": null,
+      "recheck": {
+        "date": "2026-12-23",
+        "commit": "0c3fecb",
+        "result": "still present",
+        "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
+      },
+      "scope_change": "urlcheck is published, so line 8 is now wrong as well as lines 19-20."
+    },
+    {
+      "id": "DT-20261223-001",
+      "severity": "Medium",
+      "status": "open",
+      "origin": "daily audit 2026-12-23",
+      "location": "_queue/22-folderbackup/* on agent-improvement/DT-20261221-folderbackup and agent-improvement/DT-20261222-folderbackup",
+      "title": "Two competing folderbackup branches cannot both land",
+      "detail": "Two independent implementations of the same tool both add _queue/22-folderbackup. PR #6 is built from the older one (df6a136); the newer, gate-passing d4ee906 has no PR.",
+      "impact": "Merging PR #6 and then its successor conflicts add/add on six files, and the maintainer has no signal about which implementation is the intended one.",
+      "evidence": "Each branch merges cleanly into main alone. Merging df6a136 then d4ee906 gives CONFLICT (add/add) in _queue/22-folderbackup/CHANGELOG.md, README.md, SECURITY.md, docs/usage.md, meta.json, pyproject.toml. Both pass the gate (83 passed).",
+      "fix": "Close PR #6 and open a PR from DT-20261222-folderbackup, or renumber one of the two.",
+      "verified": true,
+      "characterisation": "demonstrated",
+      "references": [
+        "daily-2026-12-23-0c3fecb"
+      ],
+      "recheck": {
+        "date": "2026-12-23",
+        "commit": "0c3fecb",
+        "result": "new this run",
+        "note": "Not previously reported."
+      }
+    },
+    {
+      "id": "DT-20261223-002",
+      "severity": "Low",
+      "status": "open",
+      "origin": "daily audit 2026-12-23",
+      "location": "agent-improvement/* \u2014 20 branches fully contained in main, plus DT-20261216-sitemap",
+      "title": "21 dead improvement branches",
+      "detail": "Twenty improvement branches have no commit that is not already in main, and DT-20261216-sitemap's only commit is already upstream under a different SHA.",
+      "impact": "Thirty improvement branches exist for 14 published tools, so the branch list no longer tells the owner what work is actually outstanding.",
+      "evidence": "git rev-list --count origin/main..origin/<b> -> 0 for DT-20261215-001..048 and DT-20261216-pause-schedule (20 branches); git cherry origin/main agent-improvement/DT-20261216-sitemap -> '- 66fdc65' (patch already upstream).",
+      "fix": "Delete the 20 contained branches and DT-20261216-sitemap after owner approval.",
+      "verified": true,
+      "characterisation": "demonstrated",
+      "references": [
+        "daily-2026-12-23-0c3fecb"
+      ],
+      "recheck": {
+        "date": "2026-12-23",
+        "commit": "0c3fecb",
+        "result": "new this run",
+        "note": "Not previously reported."
+      }
     }
   ]
 }

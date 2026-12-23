@@ -1,0 +1,36 @@
+{
+  "schema": "agent-history/test-results@1",
+  "baseline": {
+    "commit": "fb3830e",
+    "date": "2026-12-23",
+    "recorded_by": "daily-2026-12-23-0c3fecb",
+    "environment": "Python 3.12.16, pytest 9.2.0, Debian 12 x86_64",
+    "tools_published": {
+      "suites": 15,
+      "passed": 226,
+      "failed": 0
+    },
+    "queue_candidates": {
+      "suites": 7,
+      "passed": 115,
+      "failed": 0
+    },
+    "tool_total": {
+      "suites": 22,
+      "passed": 341,
+      "failed": 0
+    },
+    "pipeline": {
+      "suites": 1,
+      "files": 6,
+      "passed": 81,
+      "failed": 0
+    },
+    "previous_baseline": {
+      "commit": "ef04d29",
+      "linuxhealth": 24,
+      "dirstat": 9
+    },
+    "note": "Recorded as the comparison point for the next regression check. The ef04d29 baseline stays in baselines/test-results.json unchanged."
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "agent-history/findings-status@1",
+  "as_of": "2026-12-23",
+  "commit": "0c3fecb",
+  "commit_short": "0c3fecb",
+  "audit": "daily-2026-12-23-0c3fecb",
+  "counts": {
+    "carried_in": 11,
+    "closed": 0,
+    "opened": 2,
+    "open_now": 13
+  },
+  "severity_open": {
+    "critical": 0,
+    "high": 1,
+    "medium": 4,
+    "low": 8
+  },
+  "closed": [],
+  "open": [
+    {
+      "id": "DT-20261215-020",
+      "severity": "Low",
+      "location": "tools/dirstat/README.md:46 and tools/dirstat/pyproject.toml:23"
+    },
+    {
+      "id": "DT-20261215-021",
+      "severity": "Low",
+      "location": "_scripts/scaffold.py:183"
+    },
+    {
+      "id": "DT-20261215-022",
+      "severity": "Low",
+      "location": "tools/linuxhealth/src/linuxhealth_main.py:15, tools/dirstat/src/dirstat_main.py:9, _queue/16-dupfind/src/dupfind_main.py:79"
+    },
+    {
+      "id": "DT-20261215-032",
+      "severity": "Low",
+      "location": "tools/renamer/src/renamer_main.py:47"
+    },
+    {
+      "id": "DT-20261215-045",
+      "severity": "Medium",
+      "location": ".github/workflows/tools-ci.yml (no job runs _scripts/demo.py)"
+    },
+    {
+      "id": "DT-20261221-001",
+      "severity": "High",
+      "location": "super-smart-one-history:agent-history/findings/open.json:4-6"
+    },
+    {
+      "id": "DT-20261221-002",
+      "severity": "Medium",
+      "location": "_scripts/tests/test_demo.py:24 and _scripts/tests/test_packaging.py:19"
+    },
+    {
+      "id": "DT-20261221-003",
+      "severity": "Medium",
+      "location": "_queue/ numbering across six unmerged branches"
+    },
+    {
+      "id": "DT-20261221-004",
+      "severity": "Low",
+      "location": "_scripts/demo.py:15"
+    },
+    {
+      "id": "DT-20261221-005",
+      "severity": "Low",
+      "location": "_scripts/publish.py:137"
+    },
+    {
+      "id": "DT-20261221-006",
+      "severity": "Low",
+      "location": "_queue/BACKLOG.md:8 and _queue/BACKLOG.md:19-20"
+    },
+    {
+      "id": "DT-20261223-001",
+      "severity": "Medium",
+      "location": "_queue/22-folderbackup/* on agent-improvement/DT-20261221-folderbackup and agent-improvement/DT-20261222-folderbackup"
+    },
+    {
+      "id": "DT-20261223-002",
+      "severity": "Low",
+      "location": "agent-improvement/* (20 contained branches plus DT-20261216-sitemap)"
+    }
+  ],
+  "status_semantics": "Closed means merged to main and verified there with a command and its output. Nothing was closed on the strength of a branch or a claim."
+}
