@@ -42,7 +42,7 @@ The still above is the final frame, saved as `screenshots/preview.png`.
 
 ```bash
 git clone https://github.com/ItsMeAbhishekRai/daily-tools.git
-cd daily-tools/_queue/15-subnet
+cd daily-tools/tools/subnet
 python src/main.py --help
 ```
 
@@ -82,7 +82,7 @@ CI runs from the repository root: GitHub only executes workflows stored in `.git
 
 ## Troubleshooting
 
-****host count looks wrong for /31****
+**Host count looks wrong for /31**
 
 A /31 point-to-point link has two usable addresses, not zero. The tool reports it that way.
 
