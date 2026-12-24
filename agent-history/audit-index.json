@@ -510,6 +510,43 @@
         "pipeline_failed": 0
       },
       "verdict": "READY to publish by manual dispatch"
+    },
+    {
+      "id": "daily-2026-12-24-fb3830e",
+      "date": "2026-12-24",
+      "mode": "daily read-only audit",
+      "read_only": true,
+      "commit": "fb3830e",
+      "commit_short": "fb3830e",
+      "branch": "main",
+      "tip_at_write": "5656a97",
+      "scope": {
+        "tools_audited": 15,
+        "candidates_evaluated": 7,
+        "tool_test_suites_run": 22,
+        "improvement_branches_checked": 31,
+        "findings_rechecked": 13
+      },
+      "counts_as_reported": {
+        "critical": 0,
+        "high": 1,
+        "medium": 5,
+        "low": 8
+      },
+      "findings_total": 14,
+      "closures": 0,
+      "opened": 1,
+      "report": "audits/full-audits/2026-12-24-fb3830e.md",
+      "record": "audits/full-audits/2026-12-24-fb3830e.json",
+      "status": "findings/status-2026-12-24.json",
+      "tests": {
+        "tool_suites": 22,
+        "tool_passed": 341,
+        "tool_failed": 0,
+        "pipeline_passed": 81,
+        "pipeline_failed": 0
+      },
+      "verdict": "READY to publish by manual dispatch"
     }
   ]
 }

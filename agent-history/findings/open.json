@@ -1,24 +1,24 @@
 {
   "schema": "agent-history/findings-open@1",
-  "as_of": "2026-12-23",
-  "commit": "0c3fecb",
-  "commit_short": "0c3fecb",
-  "reconciled_by": "daily-2026-12-23-0c3fecb",
-  "source_record": "audits/full-audits/2026-12-23-0c3fecb.json",
-  "total": 13,
+  "as_of": "2026-12-24",
+  "commit": "fb3830e",
+  "commit_short": "fb3830e",
+  "reconciled_by": "daily-2026-12-24-fb3830e",
+  "source_record": "audits/full-audits/2026-12-24-fb3830e.json",
+  "total": 14,
   "status_counts": {
-    "OPEN": 13
+    "OPEN": 14
   },
   "severity_counts": {
     "critical": 0,
     "high": 1,
-    "medium": 4,
+    "medium": 5,
     "low": 8
   },
   "status_map": {
     "OPEN": "open"
   },
-  "notes": "Re-checked on 2026-12-23 against main @ 0c3fecb. All 11 carried-in findings remain present; none was closed because no fix for any of them exists on main. Two findings were opened this run (DT-20261223-001, DT-20261223-002). DT-20261215-020, -021, -022 and -032 have moved locations because the tools adopted the src/main.py shim plus <name>_main.py layout; the original path is kept in location_previous.",
+  "notes": "Re-checked on 2026-12-24 against main @ fb3830e. All 13 carried-in findings remain present; none was closed. One finding was opened this run (DT-20261224-001). DT-20261221-001 narrowed: the register commit 0c3fecb is 1 behind main (fb3830e); the history branch is 60 commits behind main.",
   "excluded": [
     {
       "id": "DT-20261215-023",
@@ -55,17 +55,17 @@
         "daily-2026-12-23-0c3fecb"
       ],
       "recheck": {
+        "date": "2026-12-24",
+        "commit": "fb3830e",
+        "result": "still present",
+        "note": "grep -ln 'cd daily-tools/_queue' tools/*/README.md -> 13 files; sed -n '46p' tools/dirstat/README.md -> 'cd daily-tools/_queue/01-dirstat'; _queue/01-dirstat absent. Same count at 5656a97."
+      },
+      "location_previous": "_queue/01-dirstat/README.md:46 (and _queue/01-dirstat/pyproject.toml:23)",
+      "recheck_previous": {
         "date": "2026-12-23",
         "commit": "0c3fecb",
         "result": "still present",
         "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
-      },
-      "location_previous": "_queue/01-dirstat/README.md:46 (and _queue/01-dirstat/pyproject.toml:23)",
-      "recheck_previous": {
-        "date": "2026-12-21",
-        "commit": "fdb0f09",
-        "result": "still present",
-        "note": "Re-checked against main @ fdb0f09 and still present; see the evidence field."
       },
       "scope_change": "1 tool -> 12 published tools (24 files): the defect now covers every published README."
     },
@@ -89,16 +89,16 @@
         "daily-2026-12-23-0c3fecb"
       ],
       "recheck": {
+        "date": "2026-12-24",
+        "commit": "fb3830e",
+        "result": "still present",
+        "note": "sed -n '183p' _scripts/scaffold.py -> the credentials line; grep -rln 'needs no credentials' tools/*/README.md _queue/*/README.md -> 22 files. Same at 5656a97."
+      },
+      "recheck_previous": {
         "date": "2026-12-23",
         "commit": "0c3fecb",
         "result": "still present",
         "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
-      },
-      "recheck_previous": {
-        "date": "2026-12-21",
-        "commit": "fdb0f09",
-        "result": "still present",
-        "note": "Re-checked against main @ fdb0f09 and still present; see the evidence field."
       },
       "scope_change": "21 -> 22 READMEs."
     },
@@ -122,17 +122,17 @@
         "daily-2026-12-23-0c3fecb"
       ],
       "recheck": {
+        "date": "2026-12-24",
+        "commit": "fb3830e",
+        "result": "still present",
+        "note": "grep -rn 'def human_bytes|def human' -> linuxhealth_main.py:15 (B/KiB/MiB/GiB), dirstat_main.py:9 and dupfind_main.py:79 (B/K/M/G)."
+      },
+      "location_previous": "tools/linuxhealth/src/main.py:15 and _queue/01-dirstat/src/main.py:9",
+      "recheck_previous": {
         "date": "2026-12-23",
         "commit": "0c3fecb",
         "result": "still present",
         "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
-      },
-      "location_previous": "tools/linuxhealth/src/main.py:15 and _queue/01-dirstat/src/main.py:9",
-      "recheck_previous": {
-        "date": "2026-12-21",
-        "commit": "fdb0f09",
-        "result": "still present",
-        "note": "Re-checked against main @ fdb0f09 and still present; see the evidence field."
       }
     },
     {
@@ -154,17 +154,17 @@
         "daily-2026-12-23-0c3fecb"
       ],
       "recheck": {
+        "date": "2026-12-24",
+        "commit": "fb3830e",
+        "result": "still present",
+        "note": "still present: the 255-byte guard at renamer_main.py:47 runs after new_name() formats at :16; new_name('x{n:20000000d}.{ext}') raised max RSS by 19.0 MB before returning. A 1e9-width spec still reaches MemoryError first."
+      },
+      "location_previous": "_queue/05-renamer/src/main.py:17",
+      "recheck_previous": {
         "date": "2026-12-23",
         "commit": "0c3fecb",
         "result": "still present",
         "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
-      },
-      "location_previous": "_queue/05-renamer/src/main.py:17",
-      "recheck_previous": {
-        "date": "2026-12-21",
-        "commit": "fdb0f09",
-        "result": "still present",
-        "note": "Re-checked against main @ fdb0f09 and still present; see the evidence field."
       }
     },
     {
@@ -186,17 +186,17 @@
         "daily-2026-12-23-0c3fecb"
       ],
       "recheck": {
+        "date": "2026-12-24",
+        "commit": "fb3830e",
+        "result": "still present",
+        "note": "grep -n demo .github/workflows/tools-ci.yml -> no match."
+      },
+      "location_previous": "_scripts/demo.py:31",
+      "recheck_previous": {
         "date": "2026-12-23",
         "commit": "0c3fecb",
         "result": "still present",
         "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
-      },
-      "location_previous": "_scripts/demo.py:31",
-      "recheck_previous": {
-        "date": "2026-12-21",
-        "commit": "fdb0f09",
-        "result": "still present",
-        "note": "Re-checked against main @ fdb0f09 and still present; see the evidence field."
       }
     },
     {
@@ -217,12 +217,17 @@
         "reconcile-2026-12-16-ef04d29",
         "daily-2026-12-23-0c3fecb"
       ],
-      "recheck_previous": null,
-      "recheck": {
+      "recheck_previous": {
         "date": "2026-12-23",
         "commit": "0c3fecb",
         "result": "still present",
         "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
+      },
+      "recheck": {
+        "date": "2026-12-24",
+        "commit": "fb3830e",
+        "result": "still present",
+        "note": "git show origin/super-smart-one-history:agent-history/findings/open.json -> as_of 2026-12-23, commit 0c3fecb; git rev-list --count 0c3fecb..origin/main -> 1; git rev-list --count origin/super-smart-one-history..origin/main -> 60. Narrowed from 55 commits behind; none of the 13 open entries is affected by the one commit."
       }
     },
     {
@@ -243,12 +248,17 @@
         "daily-2026-12-23-0c3fecb"
       ],
       "location_previous": "_scripts/tests/test_packaging.py:19 and _scripts/tests/test_demo.py:24",
-      "recheck_previous": null,
-      "recheck": {
+      "recheck_previous": {
         "date": "2026-12-23",
         "commit": "0c3fecb",
         "result": "still present",
         "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
+      },
+      "recheck": {
+        "date": "2026-12-24",
+        "commit": "fb3830e",
+        "result": "still present",
+        "note": "merging each branch into main: DT-20261216-logsum, DT-20261218-qrgen, DT-20261219-robots, DT-20261220-headers -> 2 failed, 81 passed (assert 23 == 22); cronlint and both folderbackup branches 83 passed."
       },
       "scope_change": "logsum joins qrgen, robots, headers; cronlint and both folderbackup branches are fixed."
     },
@@ -270,12 +280,17 @@
         "daily-2026-12-23-0c3fecb"
       ],
       "location_previous": "_queue/ numbering across five unmerged branches",
-      "recheck_previous": null,
-      "recheck": {
+      "recheck_previous": {
         "date": "2026-12-23",
         "commit": "0c3fecb",
         "result": "still present",
         "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
+      },
+      "recheck": {
+        "date": "2026-12-24",
+        "commit": "fb3830e",
+        "result": "still present",
+        "note": "slot 22 claimed seven times across unmerged branches (cronlint, qrgen, robots, headers, folderbackup x2, logsum); 21-logsum collides with main's 21-sitemap; all merge cleanly."
       },
       "scope_change": "slot 22 claimed six times, up from four."
     },
@@ -296,12 +311,17 @@
         "reconcile-2026-12-21-fdb0f09",
         "daily-2026-12-23-0c3fecb"
       ],
-      "recheck_previous": null,
-      "recheck": {
+      "recheck_previous": {
         "date": "2026-12-23",
         "commit": "0c3fecb",
         "result": "still present",
         "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
+      },
+      "recheck": {
+        "date": "2026-12-24",
+        "commit": "fb3830e",
+        "result": "still present",
+        "note": "sed -n '15p' _scripts/demo.py -> demo_setup offered as an optional shell snippet; :164-167 still raises SystemExit."
       }
     },
     {
@@ -321,12 +341,17 @@
         "reconcile-2026-12-21-fdb0f09",
         "daily-2026-12-23-0c3fecb"
       ],
-      "recheck_previous": null,
-      "recheck": {
+      "recheck_previous": {
         "date": "2026-12-23",
         "commit": "0c3fecb",
         "result": "still present",
         "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
+      },
+      "recheck": {
+        "date": "2026-12-24",
+        "commit": "fb3830e",
+        "result": "still present",
+        "note": "sed -n '137p' _scripts/publish.py -> 'tools/{0}' from target.name while validating the _queue candidate."
       }
     },
     {
@@ -347,12 +372,17 @@
         "daily-2026-12-23-0c3fecb"
       ],
       "location_previous": "_queue/BACKLOG.md:19-20",
-      "recheck_previous": null,
-      "recheck": {
+      "recheck_previous": {
         "date": "2026-12-23",
         "commit": "0c3fecb",
         "result": "still present",
         "note": "Re-checked against main @ 0c3fecb; see the evidence field. Re-confirmed on fb3830e where the check is a gate or merge test."
+      },
+      "recheck": {
+        "date": "2026-12-24",
+        "commit": "fb3830e",
+        "result": "still present",
+        "note": "sed -n '8p;19,20p' _queue/BACKLOG.md -> 'the ones below are not [built]' above robots and sitemap."
       },
       "scope_change": "urlcheck is published, so line 8 is now wrong as well as lines 19-20."
     },
@@ -373,6 +403,12 @@
         "daily-2026-12-23-0c3fecb"
       ],
       "recheck": {
+        "date": "2026-12-24",
+        "commit": "fb3830e",
+        "result": "still present",
+        "note": "git merge-tree of DT-20261221-folderbackup and DT-20261222-folderbackup -> add/add conflicts in 6 files under _queue/22-folderbackup; PR #6 still open from DT-20261221-folderbackup."
+      },
+      "recheck_previous": {
         "date": "2026-12-23",
         "commit": "0c3fecb",
         "result": "new this run",
@@ -396,8 +432,38 @@
         "daily-2026-12-23-0c3fecb"
       ],
       "recheck": {
+        "date": "2026-12-24",
+        "commit": "fb3830e",
+        "result": "still present",
+        "note": "git cherry origin/main origin/agent-improvement/<b> -> 0 ahead commits for 20 branches; DT-20261216-sitemap '- 66fdc65'; 21 of 31 improvement branches are dead."
+      },
+      "recheck_previous": {
         "date": "2026-12-23",
         "commit": "0c3fecb",
+        "result": "new this run",
+        "note": "Not previously reported."
+      }
+    },
+    {
+      "id": "DT-20261224-001",
+      "severity": "Medium",
+      "severity_original": "Medium",
+      "status": "open",
+      "origin": "daily audit 2026-12-24",
+      "location": "_scripts/tests/test_demo.py:32 and _scripts/tests/test_packaging.py:21 on agent-improvement/DT-20261223-logsum",
+      "title": "The new logsum branch conflicts pairwise with three gate-passing branches",
+      "detail": "DT-20261223-logsum rewrites the pipeline test assertions to be count-free (test_demo.py:32, test_packaging.py:21), while DT-20261217-cronlint, DT-20261221-folderbackup and DT-20261222-folderbackup bump the same assertions to 23 (test_demo.py:26/:24, test_packaging.py:21/:19). Each branch merges cleanly into main alone and passes 83 tests; together they cannot both land.",
+      "impact": "Merging any one of the three count-bumping branches and then logsum (or the reverse) conflicts in the two pipeline test files, so the gate that guards publishing needs a manual resolution before the second branch can land.",
+      "evidence": "git merge-tree --write-tree origin/agent-improvement/DT-20261223-logsum <other> -> CONFLICT (content) in _scripts/tests/test_demo.py and _scripts/tests/test_packaging.py for cronlint, DT-20261221-folderbackup and DT-20261222-folderbackup. Each branch alone merged into main: 83 passed, 0 failed.",
+      "fix": "Rebase logsum onto the count bump after whichever count-bumping branch lands first, or merge logsum first and drop the count assertions from the others.",
+      "verified": true,
+      "characterisation": "demonstrated",
+      "references": [
+        "daily-2026-12-24-fb3830e"
+      ],
+      "recheck": {
+        "date": "2026-12-24",
+        "commit": "fb3830e",
         "result": "new this run",
         "note": "Not previously reported."
       }

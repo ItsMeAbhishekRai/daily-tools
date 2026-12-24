@@ -1,0 +1,37 @@
+{
+  "schema": "agent-history/test-results@1",
+  "baseline": {
+    "commit": "5656a97",
+    "date": "2026-12-24",
+    "recorded_by": "daily-2026-12-24-fb3830e",
+    "environment": "Python 3.12.16, pytest 9.2.0, Debian 12 x86_64",
+    "tools_published": {
+      "suites": 16,
+      "passed": 243,
+      "failed": 0
+    },
+    "queue_candidates": {
+      "suites": 6,
+      "passed": 98,
+      "failed": 0
+    },
+    "tool_total": {
+      "suites": 22,
+      "passed": 341,
+      "failed": 0
+    },
+    "pipeline": {
+      "suites": 1,
+      "files": 6,
+      "passed": 81,
+      "failed": 0
+    },
+    "previous_baseline": {
+      "commit": "fb3830e",
+      "tool_suites": 22,
+      "tool_passed": 341,
+      "tool_failed": 0
+    },
+    "note": "Recorded as the comparison point for the next regression check. Earlier baselines stay unchanged."
+  }
+}

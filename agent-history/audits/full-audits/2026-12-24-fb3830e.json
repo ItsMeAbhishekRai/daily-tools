@@ -1,0 +1,336 @@
+{
+  "schema": "agent-history/audit@1",
+  "id": "daily-2026-12-24-fb3830e",
+  "date": "2026-12-24",
+  "mode": "daily read-only audit",
+  "read_only": true,
+  "repository": "ItsMeAbhishekRai/daily-tools",
+  "commit": "fb3830e",
+  "commit_short": "fb3830e",
+  "tip_at_write": {
+    "commit": "5656a97",
+    "date": "2026-12-24T03:40:04Z",
+    "subject": "feat(subnet): publish subnet with demo"
+  },
+  "previous_baseline": "0c3fecb",
+  "history_branch": {
+    "commit": "5a7ecb0",
+    "behind_main": 60
+  },
+  "main_moved": {
+    "previous_record_commit": "0c3fecb",
+    "yes": true,
+    "commits": [
+      {
+        "sha": "fb3830e",
+        "date": "2026-12-23T03:37:34Z",
+        "subject": "feat(passaudit): publish passaudit with demo"
+      },
+      {
+        "sha": "5656a97",
+        "date": "2026-12-24",
+        "subject": "feat(subnet): publish subnet with demo"
+      }
+    ],
+    "note": "main was unchanged at fb3830e when the audit ran and moved to 5656a97 (publish 15-subnet) before this record was written. Findings were re-checked at fb3830e; the test suites and the two affected counts (020, 021) were re-run at 5656a97: 16 published + 6 queued suites, 341 passed, 0 failed, 81 pipeline passed, README counts unchanged at 13 and 22."
+  },
+  "counts": {
+    "critical": 0,
+    "high": 1,
+    "medium": 5,
+    "low": 8,
+    "total": 14
+  },
+  "tests": {
+    "command": "python3 -m pytest -q in each tool folder, plus python3 -m pytest -q _scripts/tests",
+    "audited_tip": {
+      "commit": "fb3830e",
+      "tool_suites": 22,
+      "tools_published": {
+        "suites": 15,
+        "passed": 226,
+        "failed": 0
+      },
+      "queue_candidates": {
+        "suites": 7,
+        "passed": 115,
+        "failed": 0
+      },
+      "pipeline": {
+        "suites": 1,
+        "files": 6,
+        "passed": 81,
+        "failed": 0
+      },
+      "total_passed": 341,
+      "total_failed": 0
+    },
+    "write_tip": {
+      "commit": "5656a97",
+      "tool_suites": 22,
+      "tools_published": {
+        "suites": 16,
+        "passed": 243,
+        "failed": 0
+      },
+      "queue_candidates": {
+        "suites": 6,
+        "passed": 98,
+        "failed": 0
+      },
+      "pipeline": {
+        "suites": 1,
+        "files": 6,
+        "passed": 81,
+        "failed": 0
+      },
+      "total_passed": 341,
+      "total_failed": 0
+    },
+    "regression_vs_baseline": {
+      "baseline": "ef04d29",
+      "linuxhealth": {
+        "baseline": 24,
+        "now": 31
+      },
+      "dirstat": {
+        "baseline": 9,
+        "now": 13
+      },
+      "result": "no regression; matches the 2026-12-23 baseline (341 passed, 0 failed) exactly; no suite failed at either tip"
+    },
+    "note": "The brief said 21 tool suites; the real count is 22 (15 published + 7 queued at fb3830e). The tool total stays 341 across both tips because subnet's 17 tests moved from _queue/ to tools/ when it shipped."
+  },
+  "closures": [],
+  "closure_note": "Nothing was closed. Every one of the 13 carried findings is still present on main; DT-20261215-032 was re-reproduced: the 255-byte guard at renamer_main.py:47 runs after new_name() formats the pattern at :16, and new_name('x{n:20000000d}.{ext}') raised max RSS by 19.0 MB before the guard could run.",
+  "open": [
+    {
+      "id": "DT-20261215-020",
+      "severity": "Low",
+      "location": "tools/dirstat/README.md:46 and tools/dirstat/pyproject.toml:23",
+      "title": "Every published README's clone path points at _queue/<nn>-<name>, which no longer exists",
+      "result": "still present",
+      "scope_change": "13 published READMEs at fb3830e and 5656a97"
+    },
+    {
+      "id": "DT-20261215-021",
+      "severity": "Low",
+      "location": "_scripts/scaffold.py:183",
+      "title": "READMEs carry a credentials claim that is false for network tools",
+      "result": "still present",
+      "scope_change": "22 READMEs at fb3830e and 5656a97"
+    },
+    {
+      "id": "DT-20261215-022",
+      "severity": "Low",
+      "location": "tools/linuxhealth/src/linuxhealth_main.py:15, tools/dirstat/src/dirstat_main.py:9, _queue/16-dupfind/src/dupfind_main.py:79",
+      "title": "Three byte formatters, two conventions",
+      "result": "still present",
+      "scope_change": "none"
+    },
+    {
+      "id": "DT-20261215-032",
+      "severity": "Low",
+      "location": "tools/renamer/src/renamer_main.py:47",
+      "title": "Unbounded format spec in --pattern",
+      "result": "still present, reproduced",
+      "scope_change": "none"
+    },
+    {
+      "id": "DT-20261215-045",
+      "severity": "Medium",
+      "location": ".github/workflows/tools-ci.yml (no job runs _scripts/demo.py)",
+      "title": "The demo renderer is never run by CI",
+      "result": "still present",
+      "scope_change": "none"
+    },
+    {
+      "id": "DT-20261221-001",
+      "severity": "High",
+      "location": "super-smart-one-history:agent-history/findings/open.json:4-6",
+      "title": "The improvement memory is stale again",
+      "result": "still present",
+      "scope_change": "narrowed: register commit 0c3fecb is 1 behind main (fb3830e); history branch 60 commits behind main; none of the 13 open entries is affected by that one commit"
+    },
+    {
+      "id": "DT-20261221-002",
+      "severity": "Medium",
+      "location": "_scripts/tests/test_demo.py:24 and _scripts/tests/test_packaging.py:19",
+      "title": "Four branches fail their own pipeline gate",
+      "result": "still present",
+      "scope_change": "DT-20261216-logsum, DT-20261218-qrgen, DT-20261219-robots, DT-20261220-headers each give 2 failed, 81 passed when merged; DT-20261223-logsum passes (83) and is not part of this finding"
+    },
+    {
+      "id": "DT-20261221-003",
+      "severity": "Medium",
+      "location": "_queue/ numbering across unmerged branches",
+      "title": "Branches collide on queue slots 21 and 22",
+      "result": "still present",
+      "scope_change": "slot 22 now claimed seven times (cronlint, qrgen, robots, headers, folderbackup x2, logsum); 21-logsum collides with main's 21-sitemap"
+    },
+    {
+      "id": "DT-20261221-004",
+      "severity": "Low",
+      "location": "_scripts/demo.py:15",
+      "title": "The docstring still advertises demo_setup as a shell snippet",
+      "result": "still present",
+      "scope_change": "none"
+    },
+    {
+      "id": "DT-20261221-005",
+      "severity": "Low",
+      "location": "_scripts/publish.py:137",
+      "title": "The layout error names a path that does not exist yet",
+      "result": "still present",
+      "scope_change": "none"
+    },
+    {
+      "id": "DT-20261221-006",
+      "severity": "Low",
+      "location": "_queue/BACKLOG.md:8 and _queue/BACKLOG.md:19-20",
+      "title": "The backlog lists built tools as not built",
+      "result": "still present",
+      "scope_change": "none"
+    },
+    {
+      "id": "DT-20261223-001",
+      "severity": "Medium",
+      "location": "_queue/22-folderbackup/* on agent-improvement/DT-20261221-folderbackup and agent-improvement/DT-20261222-folderbackup",
+      "title": "Two competing folderbackup branches cannot both land",
+      "result": "still present",
+      "scope_change": "none; PR #6 still open from DT-20261221-folderbackup"
+    },
+    {
+      "id": "DT-20261223-002",
+      "severity": "Low",
+      "location": "agent-improvement/* (20 contained branches plus DT-20261216-sitemap)",
+      "title": "21 dead improvement branches",
+      "result": "still present",
+      "scope_change": "21 of 31 improvement branches are dead (was 21 of 30)"
+    },
+    {
+      "id": "DT-20261224-001",
+      "severity": "Medium",
+      "location": "_scripts/tests/test_demo.py:32 and _scripts/tests/test_packaging.py:21 on agent-improvement/DT-20261223-logsum",
+      "title": "The new logsum branch conflicts pairwise with three gate-passing branches",
+      "result": "new",
+      "scope_change": "n/a"
+    }
+  ],
+  "branch_readiness": {
+    "audited_commit": "fb3830e",
+    "conflicts_found": 0,
+    "new_pairwise_conflicts": [
+      {
+        "branches": [
+          "DT-20261223-logsum",
+          "DT-20261217-cronlint"
+        ],
+        "paths": [
+          "_scripts/tests/test_demo.py",
+          "_scripts/tests/test_packaging.py"
+        ],
+        "type": "content"
+      },
+      {
+        "branches": [
+          "DT-20261223-logsum",
+          "DT-20261221-folderbackup"
+        ],
+        "paths": [
+          "_scripts/tests/test_demo.py",
+          "_scripts/tests/test_packaging.py"
+        ],
+        "type": "content"
+      },
+      {
+        "branches": [
+          "DT-20261223-logsum",
+          "DT-20261222-folderbackup"
+        ],
+        "paths": [
+          "_scripts/tests/test_demo.py",
+          "_scripts/tests/test_packaging.py"
+        ],
+        "type": "content"
+      }
+    ],
+    "ready": [
+      "DT-20261215-008-resolved",
+      "DT-20261215-054-resolved",
+      "DT-20261217-cronlint",
+      "DT-20261222-folderbackup",
+      "DT-20261223-logsum"
+    ],
+    "superseded": [
+      "DT-20261221-folderbackup"
+    ],
+    "nothing_to_merge": [
+      "DT-20261216-sitemap"
+    ],
+    "blocked_by_own_gate": [
+      "DT-20261216-logsum",
+      "DT-20261218-qrgen",
+      "DT-20261219-robots",
+      "DT-20261220-headers"
+    ],
+    "contained_in_main": [
+      "DT-20261215-001",
+      "DT-20261215-002",
+      "DT-20261215-003",
+      "DT-20261215-004",
+      "DT-20261215-005",
+      "DT-20261215-008",
+      "DT-20261215-010",
+      "DT-20261215-012",
+      "DT-20261215-013",
+      "DT-20261215-018",
+      "DT-20261215-024",
+      "DT-20261215-025",
+      "DT-20261215-027",
+      "DT-20261215-031",
+      "DT-20261215-035",
+      "DT-20261215-036",
+      "DT-20261215-038",
+      "DT-20261215-043",
+      "DT-20261215-048",
+      "DT-20261216-pause-schedule"
+    ],
+    "blocked_evidence": "After merging each branch into main: assert len(META_FILES) == 22 -> AssertionError: assert 23 == 22; assert len(names) == 22 -> assert 23 == 22. 2 failed, 81 passed. DT-20261223-logsum merges clean into main: 83 passed, own suite 27 passed; it touches _scripts/publish.py and _scripts/tests and needs owner approval for that change.",
+    "branch_shas": {
+      "main": "fb3830e3d0",
+      "super-smart-one-history": "5a7ecb0a05",
+      "DT-20261215-008-resolved": "62be6b5b50",
+      "DT-20261215-054-resolved": "66d845115e",
+      "DT-20261216-logsum": "2723678221",
+      "DT-20261216-pause-schedule": "be8ca415ee",
+      "DT-20261216-sitemap": "66fdc65015",
+      "DT-20261217-cronlint": "5864813181",
+      "DT-20261218-qrgen": "86b638a4e2",
+      "DT-20261219-robots": "fde6ac382c",
+      "DT-20261220-headers": "1634a15445",
+      "DT-20261221-folderbackup": "df6a136db9",
+      "DT-20261222-folderbackup": "d4ee9069e4",
+      "DT-20261223-logsum": "3f2b9bb639"
+    }
+  },
+  "publishing_readiness": {
+    "verdict": "ready",
+    "schedule": "disabled by owner request; workflow_dispatch only (.github/workflows/daily-publish.yml:15-16)",
+    "next_candidate_at_audited_tip": "15-subnet",
+    "next_candidate_at_write_tip": "16-dupfind",
+    "evidence": "_queue/15-subnet: meta.json present with 2 demo entries; python3 -m pytest -q -> 17 passed at fb3830e. It then shipped as 5656a97 (feat(subnet): publish subnet with demo) before this record was written."
+  },
+  "clean_checks": [
+    "no new secret, eval/exec or shell=True introduced by the commits seen this run; the previous sweep was not re-run in full"
+  ],
+  "limits": [
+    "read-only audit: git clone, git ls-remote, local merges in a scratch clone, local pytest, gh pr list",
+    "git and gh only, against ItsMeAbhishekRai/daily-tools; no web search, no other repository",
+    "Python 3.12.16 only; CI's 3.10 / 3.11 / 3.13 legs not run",
+    "no GitHub Actions run history read; no CI result claimed, only local pytest runs",
+    "Slack not authorised and no channel named; nothing posted",
+    "demo rendering not re-run; screenshot binaries and per-tool LICENSE/CHANGELOG text not inspected",
+    "the 4 dependabot branches were listed, not reviewed"
+  ]
+}
