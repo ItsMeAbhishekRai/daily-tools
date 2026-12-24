@@ -1,0 +1,44 @@
+{
+  "name": "datediff",
+  "description": "Count days and working days between two dates, skipping weekends and holidays.",
+  "category": "Daily Utilities",
+  "difficulty": "easy",
+  "language": "Python",
+  "added": "2026-12-16",
+  "demo": [
+    [
+      "python",
+      "src/main.py",
+      "2026-12-01",
+      "2026-12-31",
+      "--holidays",
+      "holidays.txt"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "2026-01-01",
+      "2026-01-31",
+      "--inclusive",
+      "--weekend",
+      "fri,sat"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "2026-12-01",
+      "2026-12-31",
+      "--holidays",
+      "holidays.txt",
+      "--json"
+    ]
+  ],
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "holidays.txt",
+        "text": "# Indian national holidays, 2026\n2026-01-26  # Republic Day\n2026-03-04  # Holi\n2026-08-15  # Independence Day\n2026-10-02  # Gandhi Jayanti\n2026-12-25  # Christmas\n"
+      }
+    }
+  ]
+}
