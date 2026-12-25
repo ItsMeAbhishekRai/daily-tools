@@ -39,6 +39,7 @@ and a recorded demo, and is short enough to read in one sitting.
 | 14 | [jsonfmt](tools/jsonfmt) | Format, minify and validate JSON, with the exact line and column when it breaks. | Developer Tools | easy | 2026-12-22 |
 | 15 | [passaudit](tools/passaudit) | Score a password, and explain every point it lost. | Cyber Security | easy | 2026-12-23 |
 | 16 | [subnet](tools/subnet) | IPv4 and IPv6 subnet calculator: mask, range, hosts, and splitting. | Networking | easy | 2026-12-24 |
+| 17 | [dupfind](tools/dupfind) | Find duplicate files by content, and see how much space they waste. | Automation | medium | 2026-12-25 |
 <!-- TOOLS:END -->
 
 ## What every tool folder contains

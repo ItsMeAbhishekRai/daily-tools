@@ -44,7 +44,7 @@ The still above is the final frame, saved as `screenshots/preview.png`.
 
 ```bash
 git clone https://github.com/ItsMeAbhishekRai/daily-tools.git
-cd daily-tools/_queue/16-dupfind
+cd daily-tools/tools/dupfind
 python src/main.py --help
 ```
 
@@ -84,7 +84,7 @@ CI runs from the repository root: GitHub only executes workflows stored in `.git
 
 ## Troubleshooting
 
-****no duplicates found but I can see them****
+**No duplicates found, but I can see them**
 
 Files must be byte-identical. Two photos that look the same are different files.
 
