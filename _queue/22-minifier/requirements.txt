@@ -1,0 +1,2 @@
+# minifier needs no external packages - it runs on the Python standard library.
+# Runtime dependencies: none.

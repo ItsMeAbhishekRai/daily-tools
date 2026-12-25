@@ -1,0 +1,43 @@
+{
+  "name": "minifier",
+  "description": "Strip whitespace and comments from HTML and CSS, with a size report.",
+  "category": "Developer Tools",
+  "difficulty": "easy",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    [
+      "python",
+      "src/main.py",
+      "index.html"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "style.css",
+      "-o",
+      "style.min.css"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "index.html",
+      "--check"
+    ],
+    "@exit"
+  ],
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "index.html",
+        "text": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <!-- analytics goes here -->\n    <title>  My   Shop  </title>\n  </head>\n  <body>\n    <h1 class=\"title\"   id=\"top\">   Hello,   world!   </h1>\n    <!--[if IE]><p>old browser</p><![endif]-->\n    <p>Price: <b>Rs 499</b>  only.</p>\n  </body>\n</html>\n"
+      }
+    },
+    {
+      "write": {
+        "path": "style.css",
+        "text": "/* base styles */\nbody {\n  margin: 0;\n  padding: 0;\n  font-family: \"Segoe UI\", sans-serif;\n}\n\n.title {\n  color: #222;\n  width: calc(100% - 20px);\n}\n"
+      }
+    }
+  ]
+}
