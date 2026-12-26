@@ -40,6 +40,7 @@ and a recorded demo, and is short enough to read in one sitting.
 | 15 | [passaudit](tools/passaudit) | Score a password, and explain every point it lost. | Cyber Security | easy | 2026-12-23 |
 | 16 | [subnet](tools/subnet) | IPv4 and IPv6 subnet calculator: mask, range, hosts, and splitting. | Networking | easy | 2026-12-24 |
 | 17 | [dupfind](tools/dupfind) | Find duplicate files by content, and see how much space they waste. | Automation | medium | 2026-12-25 |
+| 18 | [sslmon](tools/sslmon) | Certificate expiry, issuer and names for a host, with a warning threshold. | Cyber Security | medium | 2026-12-26 |
 <!-- TOOLS:END -->
 
 ## What every tool folder contains
