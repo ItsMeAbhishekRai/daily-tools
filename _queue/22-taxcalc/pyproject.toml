@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "taxcalc"
+version = "0.1.0"
+description = "Estimate Indian income tax under the old and new regimes, side by side."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abhishek Rai" }]
+keywords = ["tax", "income-tax", "india", "calculator", "salary", "finance", "cli"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+taxcalc = "taxcalc_main:main"
+
+[project.urls]
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/22-taxcalc"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["taxcalc_main"]
