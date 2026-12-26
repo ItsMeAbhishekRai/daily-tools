@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "folderbackup"
+version = "0.1.0"
+description = "Zip a folder with a timestamp, get its sha256, and list or verify the result."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abhishek Rai" }]
+keywords = ["backup", "zip", "archive", "sha256", "checksum", "cli", "automation"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+folderbackup = "folderbackup_main:main"
+
+[project.urls]
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/22-folderbackup"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["folderbackup_main"]

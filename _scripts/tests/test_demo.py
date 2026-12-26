@@ -20,8 +20,8 @@ META_FILES = sorted(ROOT.glob("tools/*/meta.json")) + sorted(ROOT.glob("_queue/*
 
 
 def test_every_meta_json_is_valid():
-    """All 22 shipped meta.json files use arrays and allowed programs."""
-    assert len(META_FILES) == 22
+    """All 23 shipped meta.json files use arrays and allowed programs."""
+    assert len(META_FILES) == 23
     for path in META_FILES:
         meta = json.loads(path.read_text())
         assert "demo_setup" not in meta, "{0} still has a shell demo_setup".format(path)
