@@ -1,0 +1,72 @@
+{
+  "name": "currency",
+  "description": "Convert between currencies from a rates file you keep, offline and with no API key.",
+  "category": "Daily Utilities",
+  "difficulty": "easy",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    [
+      "python",
+      "src/main.py",
+      "100",
+      "USD",
+      "INR",
+      "--rates",
+      "rates.json"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "2500",
+      "INR",
+      "EUR",
+      "--rates",
+      "rates.json"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "50",
+      "USD",
+      "--all",
+      "--rates",
+      "rates.json"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "--list",
+      "--rates",
+      "rates.json"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "100",
+      "USD",
+      "INR",
+      "--rates",
+      "rates.json",
+      "--json"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "100",
+      "USD",
+      "XYZ",
+      "--rates",
+      "rates.json"
+    ],
+    "@exit"
+  ],
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "rates.json",
+        "text": "{\n  \"base\": \"USD\",\n  \"date\": \"2026-12-26\",\n  \"rates\": {\n    \"USD\": 1,\n    \"INR\": 84.2,\n    \"EUR\": 0.92,\n    \"GBP\": 0.79,\n    \"JPY\": 157.5\n  }\n}\n"
+      }
+    }
+  ]
+}
