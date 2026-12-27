@@ -43,7 +43,7 @@ The still above is the final frame, saved as `screenshots/preview.png`.
 
 ```bash
 git clone https://github.com/ItsMeAbhishekRai/daily-tools.git
-cd daily-tools/_queue/18-sitehealth
+cd daily-tools/tools/sitehealth
 python src/main.py --help
 ```
 

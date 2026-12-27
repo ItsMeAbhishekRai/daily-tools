@@ -41,6 +41,7 @@ and a recorded demo, and is short enough to read in one sitting.
 | 16 | [subnet](tools/subnet) | IPv4 and IPv6 subnet calculator: mask, range, hosts, and splitting. | Networking | easy | 2026-12-24 |
 | 17 | [dupfind](tools/dupfind) | Find duplicate files by content, and see how much space they waste. | Automation | medium | 2026-12-25 |
 | 18 | [sslmon](tools/sslmon) | Certificate expiry, issuer and names for a host, with a warning threshold. | Cyber Security | medium | 2026-12-26 |
+| 19 | [sitehealth](tools/sitehealth) | Status, redirect, response time and certificate health for a URL, in one screen. | Networking | medium | 2026-12-27 |
 <!-- TOOLS:END -->
 
 ## What every tool folder contains
