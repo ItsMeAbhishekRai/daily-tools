@@ -45,7 +45,7 @@ The still above is the final frame, saved as `screenshots/preview.png`.
 
 ```bash
 git clone https://github.com/ItsMeAbhishekRai/daily-tools.git
-cd daily-tools/_queue/19-aitext
+cd daily-tools/tools/aitext
 python src/main.py --help
 ```
 

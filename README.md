@@ -42,6 +42,7 @@ and a recorded demo, and is short enough to read in one sitting.
 | 17 | [dupfind](tools/dupfind) | Find duplicate files by content, and see how much space they waste. | Automation | medium | 2026-12-25 |
 | 18 | [sslmon](tools/sslmon) | Certificate expiry, issuer and names for a host, with a warning threshold. | Cyber Security | medium | 2026-12-26 |
 | 19 | [sitehealth](tools/sitehealth) | Status, redirect, response time and certificate health for a URL, in one screen. | Networking | medium | 2026-12-27 |
+| 20 | [aitext](tools/aitext) | Summarise, rewrite or explain text with a model that runs on your machine. | AI Tools | medium | 2026-12-28 |
 <!-- TOOLS:END -->
 
 ## What every tool folder contains

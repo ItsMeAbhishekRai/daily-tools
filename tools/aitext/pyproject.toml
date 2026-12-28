@@ -20,7 +20,7 @@ dev = ["pytest>=7"]
 aitext = "aitext_main:main"
 
 [project.urls]
-Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/19-aitext"
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/tools/aitext"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
