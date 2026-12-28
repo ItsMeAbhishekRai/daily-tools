@@ -1,0 +1,59 @@
+{
+  "name": "organizer",
+  "description": "Sort a messy folder into subfolders by file type, with a dry run and collision-safe moves.",
+  "category": "Automation",
+  "difficulty": "easy",
+  "language": "Python",
+  "added": "",
+  "demo": [
+    [
+      "python",
+      "src/main.py",
+      "messy"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "messy",
+      "--by",
+      "ext"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "messy",
+      "--json"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "messy",
+      "--apply"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "messy"
+    ],
+    "@exit"
+  ],
+  "demo_fixture": [
+    {
+      "mkdir": [
+        "messy"
+      ]
+    },
+    {
+      "touch": [
+        "messy/photo.jpg",
+        "messy/report.pdf",
+        "messy/song.mp3",
+        "messy/notes.txt",
+        "messy/script.py",
+        "messy/archive.zip",
+        "messy/README",
+        "messy/.hidden"
+      ]
+    }
+  ]
+}

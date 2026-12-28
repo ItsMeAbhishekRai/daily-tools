@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "organizer"
+version = "0.1.0"
+description = "Sort a messy folder into subfolders by file type, with a dry run and collision-safe moves."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abhishek Rai" }]
+keywords = ["organizer", "files", "sort", "automation", "cleanup"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+organizer = "organizer_main:main"
+
+[project.urls]
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/22-organizer"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["organizer_main"]
