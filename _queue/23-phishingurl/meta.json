@@ -1,0 +1,36 @@
+{
+  "name": "phishingurl",
+  "description": "Score a URL for phishing signals, offline, and explain every point.",
+  "category": "Cyber Security",
+  "difficulty": "medium",
+  "language": "Python",
+  "added": "2026-12-29",
+  "demo": [
+    [
+      "cat",
+      "urls.txt"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "--from-file",
+      "urls.txt"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "http://paypal.com.account-verify.tk/login",
+      "--fail-over",
+      "50"
+    ],
+    "@exit"
+  ],
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "urls.txt",
+        "text": "https://www.example.com/pricing\nhttp://paypal.com.account-verify.tk/login\nhttps://192.168.0.7/account/verify\nhttps://example.com/setup.exe\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phishingurl"
+version = "0.1.0"
+description = "Score a URL for phishing signals, offline, and explain every point."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abhishek Rai" }]
+keywords = ["phishing", "url", "security", "scanner", "heuristic", "cli"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+phishingurl = "phishingurl_main:main"
+
+[project.urls]
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/23-phishingurl"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["phishingurl_main"]
