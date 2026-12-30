@@ -1,4 +1,4 @@
 # Dependencies for the repository pipeline scripts (_scripts/).
 # The tools themselves use only the Python standard library.
 Pillow>=10.0
-pytest>=8.0
+pytest>=9.2.0
