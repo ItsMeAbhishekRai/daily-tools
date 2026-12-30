@@ -1,0 +1,43 @@
+{
+  "name": "logtriage",
+  "description": "Cluster log lines into templates and point at the unusual ones.",
+  "category": "Cyber Security",
+  "difficulty": "hard",
+  "language": "Python",
+  "added": "2026-12-30",
+  "demo": [
+    [
+      "wc",
+      "-l",
+      "app.log"
+    ],
+    [
+      "head",
+      "-3",
+      "app.log"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "app.log",
+      "--top",
+      "4"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "app.log",
+      "--rare-max",
+      "2"
+    ],
+    "@exit"
+  ],
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "app.log",
+        "text": "Dec 30 09:01:11 web1 sshd[1200]: Accepted password for alice from 203.0.113.7 port 51234\nDec 30 09:01:12 web1 sshd[1201]: Accepted password for alice from 203.0.113.7 port 51235\nDec 30 09:01:13 web1 sshd[1202]: Accepted password for alice from 203.0.113.7 port 51236\nDec 30 09:02:14 web1 sshd[1203]: Accepted password for alice from 203.0.113.7 port 51237\nDec 30 09:02:15 web1 sshd[1204]: Accepted password for alice from 203.0.113.7 port 51238\nDec 30 09:02:16 web1 sshd[1205]: Accepted password for alice from 203.0.113.7 port 51239\nDec 30 09:03:17 web1 sshd[1206]: Accepted password for alice from 203.0.113.7 port 51240\nDec 30 09:03:18 web1 sshd[1207]: Accepted password for alice from 203.0.113.7 port 51241\nDec 30 09:03:19 web1 sshd[1208]: Accepted password for alice from 203.0.113.7 port 51242\nDec 30 09:04:20 web1 sshd[1209]: Accepted password for alice from 203.0.113.7 port 51243\nDec 30 09:04:21 web1 sshd[1210]: Accepted password for alice from 203.0.113.7 port 51244\nDec 30 09:04:22 web1 sshd[1211]: Accepted password for alice from 203.0.113.7 port 51245\nDec 30 09:05:20 web1 sshd[1300]: Connection closed by user root 192.0.2.5 port 41000 [preauth]\nDec 30 09:05:21 web1 sshd[1301]: Connection closed by user root 192.0.2.5 port 41001 [preauth]\nDec 30 09:05:22 web1 sshd[1302]: Connection closed by user root 192.0.2.5 port 41002 [preauth]\nDec 30 09:06:23 web1 sshd[1303]: Connection closed by user root 192.0.2.5 port 41003 [preauth]\nDec 30 09:06:24 web1 sshd[1304]: Connection closed by user root 192.0.2.5 port 41004 [preauth]\nDec 30 09:07:30 web1 sshd[1400]: Invalid user admin from 198.51.100.22 port 33000\nDec 30 09:07:31 web1 sshd[1401]: Invalid user admin from 198.51.100.22 port 33001\nDec 30 09:07:32 web1 sshd[1402]: Invalid user admin from 198.51.100.22 port 33002\nDec 30 09:07:33 web1 sshd[1403]: Invalid user admin from 198.51.100.22 port 33003\nDec 30 09:08:01 web1 kernel: Out of memory: Killed process 4242 (java) total-vm:8123kB\nDec 30 09:08:02 web1 cron[8812]: (root) CMD (/usr/local/bin/backup.sh)\nDec 30 09:09:01 web1 postfix/smtpd[9001]: connect from unknown[192.0.2.77]\nDec 30 09:09:02 web1 postfix/smtpd[9002]: connect from unknown[192.0.2.78]\n"
+      }
+    }
+  ]
+}
