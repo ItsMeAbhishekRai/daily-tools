@@ -1,0 +1,36 @@
+{
+  "name": "seoaudit",
+  "description": "Audit one page's on-page SEO basics: title, description, headings, alt text and size.",
+  "category": "Developer Tools",
+  "difficulty": "medium",
+  "language": "Python",
+  "added": "2026-12-31",
+  "demo": [
+    [
+      "python",
+      "src/main.py",
+      "good.html"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "bad.html",
+      "--strict"
+    ],
+    "@exit"
+  ],
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "good.html",
+        "text": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Daily tools - one small utility a day</title>\n  <meta name=\"description\" content=\"A clean sample page that passes every seoaudit check, so the demo shows a zero-issue report first.\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <link rel=\"canonical\" href=\"https://example.com/\">\n</head>\n<body>\n  <h1>One small tool a day</h1>\n  <h2>What you get</h2>\n  <p>Tests, a demo and docs for every tool.</p>\n  <img src=\"hero.png\" alt=\"A terminal showing the seoaudit report\">\n  <a href=\"/about\">About</a>\n</body>\n</html>\n"
+      }
+    },
+    {
+      "write": {
+        "path": "bad.html",
+        "text": "<html>\n<head>\n  <title>Hi</title>\n  <meta name=\"robots\" content=\"noindex\">\n</head>\n<body>\n  <h3>Jumped straight to h3</h3>\n  <p>No h1, no description, no viewport.</p>\n  <img src=\"chart.png\">\n  <img src=\"photo.png\" alt=\"\">\n</body>\n</html>\n"
+      }
+    }
+  ]
+}
