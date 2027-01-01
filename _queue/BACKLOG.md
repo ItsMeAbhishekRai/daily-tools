@@ -57,10 +57,10 @@ grouped; difficulty is about the amount of work, not the value.
 Local-first only: these use a local model or no model at all, and never require an
 API key to be committed anywhere.
 
-`aitext` and `docask` are built. Still planned:
+`aitext`, `docask` and `aierror` are built - `aierror` explains a stack trace
+from a built-in table, so it needs no model at all. Still planned:
 
 | Tool | What it will do | Difficulty |
 | --- | --- | --- |
 | logtriage | cluster log lines and label the unusual ones, using simple statistics | hard |
-| aierror | explain a stack trace or error log in plain language, locally | medium |
 | grammarly | grammar and clarity suggestions through a local model | medium |

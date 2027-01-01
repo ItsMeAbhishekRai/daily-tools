@@ -1,0 +1,46 @@
+{
+  "name": "aierror",
+  "description": "Explain a Python, JavaScript or Java stack trace in plain language, locally, with no model and no API key.",
+  "category": "AI Tools",
+  "difficulty": "medium",
+  "language": "Python",
+  "added": "2027-01-01",
+  "demo": [
+    [
+      "python",
+      "src/main.py",
+      "crash.log"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "web.log"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "notes.txt"
+    ],
+    "@exit"
+  ],
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "crash.log",
+        "text": "Traceback (most recent call last):\n  File \"/srv/app/report.py\", line 41, in <module>\n    main()\n  File \"/srv/app/report.py\", line 37, in main\n    totals = load_totals(\"sales.csv\")\n  File \"/srv/app/report.py\", line 12, in load_totals\n    return sum(int(row[\"amount\"]) for row in rows)\nValueError: invalid literal for int() with base 10: '1,250'\n"
+      }
+    },
+    {
+      "write": {
+        "path": "web.log",
+        "text": "TypeError: Cannot read properties of undefined (reading 'total')\n    at renderInvoice (/srv/web/src/invoice.js:42:18)\n    at async handler (/srv/web/src/routes.js:88:5)\n    at async Object.<anonymous> (/srv/web/src/server.js:12:3)\n"
+      }
+    },
+    {
+      "write": {
+        "path": "notes.txt",
+        "text": "release checklist\\n- bump the version\\n- tag the release\\n"
+      }
+    }
+  ]
+}
