@@ -1,0 +1,88 @@
+{
+  "name": "secaudit",
+  "description": "Server hardening checklist: sshd_config, open ports and world-writable files, scored in one screen.",
+  "category": "Cyber Security",
+  "difficulty": "hard",
+  "language": "Python",
+  "added": "2027-01-02",
+  "demo": [
+    [
+      "python",
+      "src/main.py",
+      "--sshd-config",
+      "sshd_config",
+      "--ports-file",
+      "tcp",
+      "--scan-dir",
+      "srv"
+    ],
+    [
+      "python",
+      "src/main.py",
+      "--sshd-config",
+      "sshd_hardened",
+      "--ports-file",
+      "tcp_clean"
+    ],
+    "@exit"
+  ],
+  "demo_fixture": [
+    {
+      "write": {
+        "path": "sshd_config",
+        "text": "# /etc/ssh/sshd_config - demo fixture\nPort 22\nPermitRootLogin yes\nPasswordAuthentication yes\nPermitEmptyPasswords no\nPubkeyAuthentication yes\nX11Forwarding yes\nMaxAuthTries 6\n"
+      }
+    },
+    {
+      "write": {
+        "path": "sshd_hardened",
+        "text": "Port 22\nPermitRootLogin no\nPasswordAuthentication no\nPubkeyAuthentication yes\nPermitEmptyPasswords no\nX11Forwarding no\nMaxAuthTries 3\n"
+      }
+    },
+    {
+      "write": {
+        "path": "tcp",
+        "text": "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n  0: 0100007F:0016 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0\n  0: 00000000:0017 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0\n  0: 00000000:0CEA 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0\n  0: 0100007F:18EB 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0\n  0: 00000000:1F90 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0\n"
+      }
+    },
+    {
+      "write": {
+        "path": "tcp_clean",
+        "text": "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n  0: 0100007F:0016 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0\n"
+      }
+    },
+    {
+      "write": {
+        "path": "srv/app/deploy.sh",
+        "text": "#!/bin/sh\nrsync -a build/ /var/www/app/\n"
+      }
+    },
+    {
+      "write": {
+        "path": "srv/app/.ssh/authorized_keys",
+        "text": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI demo key ops@laptop\n"
+      }
+    },
+    {
+      "write": {
+        "path": "srv/app/config.ini",
+        "text": "[app]\ndebug = false\n"
+      }
+    },
+    {
+      "write": {
+        "path": "srv/shared/notes.txt",
+        "text": "team notes\n"
+      }
+    },
+    {
+      "run": {
+        "argv": [
+          "python",
+          "-c",
+          "import os\nos.chmod('sshd_config', 0o644)\nos.chmod('sshd_hardened', 0o600)\nos.chmod('srv/app/deploy.sh', 0o666)\nos.chmod('srv/app/.ssh/authorized_keys', 0o666)\nos.chmod('srv/shared', 0o777)\n"
+        ]
+      }
+    }
+  ]
+}

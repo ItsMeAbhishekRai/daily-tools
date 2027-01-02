@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "secaudit"
+version = "0.1.0"
+description = "Server hardening checklist: sshd_config, open ports and world-writable files, scored in one screen."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abhishek Rai" }]
+keywords = ["security", "hardening", "sshd", "ports", "permissions", "audit", "linux"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+secaudit = "secaudit_main:main"
+
+[project.urls]
+Homepage = "https://github.com/ItsMeAbhishekRai/daily-tools/tree/main/_queue/26-secaudit"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["secaudit_main"]
