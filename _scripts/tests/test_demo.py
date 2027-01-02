@@ -17,11 +17,22 @@ sys.path.insert(0, str(ROOT / "_scripts"))
 import demo  # noqa: E402
 
 META_FILES = sorted(ROOT.glob("tools/*/meta.json")) + sorted(ROOT.glob("_queue/*/meta.json"))
+TOOL_FOLDERS = sorted(
+    folder for folder in list(ROOT.glob("tools/*")) + list(ROOT.glob("_queue/*"))
+    if (folder / "src" / "main.py").exists()
+)
 
 
 def test_every_meta_json_is_valid():
-    """All 22 shipped meta.json files use arrays and allowed programs."""
-    assert len(META_FILES) == 22
+    """Every tool's meta.json uses arrays and allowed programs.
+
+    The count used to be hard-coded at 22, so every new candidate turned this
+    test red (DT-20270102-001). It now checks coverage - one meta.json per tool
+    - and that the collection never shrinks below the 22 published tools.
+    """
+    assert len(META_FILES) >= 22, "the collection lost a tool"
+    assert {path.parent for path in META_FILES} == set(TOOL_FOLDERS), \
+        "every tool folder must carry a meta.json"
     for path in META_FILES:
         meta = json.loads(path.read_text())
         assert "demo_setup" not in meta, "{0} still has a shell demo_setup".format(path)

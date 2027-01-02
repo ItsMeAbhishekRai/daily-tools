@@ -15,9 +15,15 @@ def tool_name(folder: Path) -> str:
 
 
 def test_every_tool_has_a_unique_module():
+    """Uniqueness across however many tools exist.
+
+    The count used to be hard-coded at 22, so every new candidate turned this
+    test red (DT-20270102-001). The floor stays; the equality is against the
+    number of tools actually present.
+    """
     names = [tool_name(f) for f in FOLDERS if (f / "src" / "main.py").exists()]
-    assert len(names) == 22
-    assert len(set(names)) == 22, "two tools would install the same module name"
+    assert len(names) >= 22, "the collection should never shrink below its 22 published tools"
+    assert len(set(names)) == len(names), "two tools would install the same module name"
     assert "main" not in names
 
 
